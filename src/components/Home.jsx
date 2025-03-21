@@ -12,7 +12,7 @@ const Home = () => {
                 <Navbar />
                 <div className="hero">
                     {/* Hero Section */}
-                    <div className="relative  ">
+                    <div className="relative h-[100vh] ">
                         <div className="absolute inset-0 z-0">
                             <img
                                 src="https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&q=80"
@@ -50,7 +50,7 @@ const Home = () => {
                             </div>
                         </div>
 
-                        <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-[#F9FAFB] to-transparent" />
+                        {/* <div className="absolute bottom-0 left-0 right-0 h-18 bg-gradient-to-t from-[#f9fafb] to-transparent" /> */}
                     </div>
 
                     {/* Featured Doctors */}
