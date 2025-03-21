@@ -16,7 +16,7 @@ const Home = () => {
 
 
                     {/* Hero Section */}
-                    <div className="relative pt-20">
+                    <div className="relative  ">
                         <div className="absolute inset-0 z-0">
                             <img
                                 src="https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&q=80"
@@ -25,8 +25,7 @@ const Home = () => {
                             />
                             <div className="absolute inset-0 bg-gradient-to-r from-indigo-600/90 to-blue-600/90 mix-blend-multiply" />
                         </div>
-
-                        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32 md:py-48 ">
+                        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32 md:py-42 ">
                             <div className="max-w-3xl  mx-auto text-center">
                                 <h1 className="text-4xl md:text-6xl font-bold leading-6xl md:leading-tight text-white mb-6">
                                     의사와 병원을 평가하고 비교해보세요, <br /> DoctorHaus에서!
