@@ -22,17 +22,17 @@ const Navbar = () => {
              
             </div>
             <div className="hidden md:flex items-center space-x-4">
-              <button className="text-gray-50 hover:text-gray-900 px-4 py-3 rounded-lg transition-colors">
+              <Link to='/register' className="text-gray-50 hover:text-gray-900 px-4 py-3 rounded-lg transition-colors">
                 회원가입
-              </button>
-              <button className="bg-gradient-to-r from-blue-500 to-indigo-500 text-gray-50 px-6 py-3 rounded-lg hover:opacity-90 transition-opacity">
+              </Link>
+              <Link to='/login' className="bg-gradient-to-r from-blue-500 to-indigo-500 text-gray-50 px-6 py-3 rounded-lg hover:opacity-90 transition-opacity">
                 로그인
-              </button>
+              </Link>
             </div>
             <div className="md:hidden flex items-center">
-              <button onClick={() => setIsMobileMenuOpen(true)} className="text-gray-600">
+              <Link onClick={() => setIsMobileMenuOpen(true)} className="text-gray-600">
                 <Menu className="h-6 w-6" />
-              </button>
+              </Link>
             </div>
           </div>
         </div>

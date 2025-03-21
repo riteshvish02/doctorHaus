@@ -10,11 +10,7 @@ const Home = () => {
             <div className="min-h-screen bg-[#F9FAFB]">
                 {/* Navbar */}
                 <Navbar />
-
                 <div className="hero">
-                    {/* Navigation Bar */}
-
-
                     {/* Hero Section */}
                     <div className="relative  ">
                         <div className="absolute inset-0 z-0">
@@ -28,7 +24,7 @@ const Home = () => {
                         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32 md:py-42 ">
                             <div className="max-w-3xl  mx-auto text-center">
                                 <h1 className="text-4xl md:text-6xl font-bold leading-6xl md:leading-tight text-white mb-6">
-                                    의사와 병원을 평가하고 비교해보세요, <br /> DoctorHaus에서!
+                                    신뢰 리뷰로 병원 찾기 <br /> DoctorHaus
                                 </h1>
                                 <p className="text-xl text-blue-100 mb-12">
                                     신뢰할 수 있는 리뷰로 당신에게 맞는 의사와 병원을 찾아보세요
@@ -54,7 +50,7 @@ const Home = () => {
                             </div>
                         </div>
 
-                        <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-white to-transparent" />
+                        <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-[#F9FAFB] to-transparent" />
                     </div>
 
                     {/* Featured Doctors */}
@@ -103,7 +99,6 @@ const Home = () => {
                             </div>
                         </div>
                     </div>
-
                     {/* Features Section */}
                     <div className="bg-[#F9FAFB] py-14">
                         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -261,8 +256,6 @@ const Home = () => {
                     </div>
                 </section>
             </div>
-
-
         </>
     )
 }
