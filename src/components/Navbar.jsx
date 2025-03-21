@@ -1,54 +1,61 @@
 
 import React, { useState } from 'react'
 import { Link } from 'react-router-dom';
-import { Menu, X, Stethoscope } from 'lucide-react';
+import { Menu, X, Stethoscope, User } from 'lucide-react';
 
 const Navbar = () => {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
   return (
     <>
-      <nav className="bg-white shadow-sm fixed w-full top-0 z-50">
+     <nav className="bg-white/80 backdrop-blur-lg fixed w-full z-50 shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between h-16 items-center">
-            {/* Logo */}
-            <div className="flex items-center">
-              <Stethoscope className="h-8 w-8 text-green-500" />
-              <span className="ml-2 text-xl font-bold text-gray-800">DoctorHaus</span>
+          <div className="flex justify-between h-24">
+            <div className="flex items-center space-x-8">
+              <div className="flex items-center">
+                
+                <div className="ml-3">
+                  <span className="text-2xl font-bold bg-gradient-to-r from-indigo-600 to-blue-500 text-transparent bg-clip-text">DoctorHaus</span>
+                  <span className="hidden md:block text-xs text-gray-500 -mt-1">나에게 맞는 의사 찾기</span>
+                </div>
+              </div>
+             
             </div>
-
-            {/* Desktop Navigation */}
             <div className="hidden md:flex items-center space-x-4">
-              <Link className="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600 transition-colors">
+              <button className="text-gray-600 hover:text-gray-900 px-4 py-3 rounded-lg transition-colors">
                 회원가입
-              </Link>
-              <Link className="text-gray-600 hover:text-gray-900 px-3 py-2">
+              </button>
+              <button className="bg-gradient-to-r from-blue-500 to-indigo-500 text-white px-6 py-3 rounded-lg hover:opacity-90 transition-opacity">
                 로그인
-              </Link>
+              </button>
             </div>
-
-            {/* Mobile menu button */}
-            <div className="md:hidden">
-              <Link
-                onClick={() => setIsMenuOpen(!isMenuOpen)}
-                className="text-gray-600 hover:text-gray-900"
-              >
-                {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-              </Link>
+            <div className="md:hidden flex items-center">
+              <button onClick={() => setIsMobileMenuOpen(true)} className="text-gray-600">
+                <Menu className="h-6 w-6" />
+              </button>
             </div>
           </div>
         </div>
 
-        {/* Mobile Navigation */}
-        {isMenuOpen && (
-          <div className="md:hidden">
-            <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
-            
-              <Link className="w-full text-left bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600 transition-colors">
-                회원가입
-              </Link>
-              <Link className="w-full text-left text-gray-600 hover:text-gray-900 px-3 py-2">
-                로그인
-              </Link>
+        {/* Mobile Menu */}
+        {isMobileMenuOpen && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 z-50">
+            <div className="fixed inset-y-0 right-0 w-64 bg-white shadow-lg p-6">
+              <div className="flex justify-between items-center mb-8">
+                <span className="text-xl font-bold text-gray-900">메뉴</span>
+                <button onClick={() => setIsMobileMenuOpen(false)} className="text-gray-500">
+                  <X className="h-6 w-6" />
+                </button>
+              </div>
+              <div className="flex flex-col space-y-4">
+                
+                <button className="text-gray-600 hover:text-gray-900 py-2 text-left">
+                  회원가입
+                </button>
+                <button className="bg-gradient-to-r from-indigo-600 to-blue-500 text-white px-6 py-2 rounded-lg hover:opacity-90 transition-opacity">
+                  로그인
+                </button>
+              </div>
             </div>
           </div>
         )}

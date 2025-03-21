@@ -1,48 +1,174 @@
 import React, { useState } from 'react'
 import Navbar from './Navbar';
 import { Link } from 'react-router-dom';
+import { Search, Stethoscope, Star, Heart, Menu, ArrowRight, Building2, Award, Calendar, X } from 'lucide-react';
+
 const Home = () => {
+    const [searchQuery, setSearchQuery] = useState('');
     return (
         <>
-            <div className="min-h-screen">
+            <div className="min-h-screen bg-[#F9FAFB]">
                 {/* Navbar */}
                 <Navbar />
 
-                {/* Hero Section */}
-                <div
-                    className="pt-16 relative bg-cover bg-center h-screen"
-                    style={{
-                        backgroundImage: 'url("./banner.jpg")',
-                        backgroundSize: 'cover',
-                        backgroundPosition: 'center',
-                    }}
-                >
-                    <div className="absolute inset-0 bg-gradient-to-b from-transparent to-black opacity-50"></div>
-                    <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full flex flex-col justify-center items-center text-center">
-                        <h1 className="text-4xl md:text-6xl font-bold text-white mb-4">
-                            DOCTOR HAUS
-                        </h1>
-                        <p className="text-xl md:text-2xl text-white mb-8">
-                            당신의 이야기로 완성되는 당신만의 의료지도
-                        </p>
-                        <div className="w-full max-w-md">
-                            <div className="relative">
-                                <input
-                                    type="text"
-                                    placeholder="병원 이름을 입력하세요"
-                                    className="w-full px-4 py-3 rounded-lg bg-white shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                />
-                                <button className="absolute right-2 top-1/2 transform -translate-y-1/2 text-blue-500 hover:text-blue-600">
-                                    검색
-                                </button>
+                <div className="hero">
+                    {/* Navigation Bar */}
+
+
+                    {/* Hero Section */}
+                    <div className="relative pt-20">
+                        <div className="absolute inset-0 z-0">
+                            <img
+                                src="https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&q=80"
+                                alt="Background"
+                                className="w-full h-full object-cover"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-r from-indigo-600/90 to-blue-600/90 mix-blend-multiply" />
+                        </div>
+
+                        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32 md:py-48 ">
+                            <div className="max-w-3xl  mx-auto text-center">
+                                <h1 className="text-4xl md:text-6xl font-bold leading-6xl md:leading-tight text-white mb-6">
+                                    의사와 병원을 평가하고 비교해보세요, <br /> DoctorHaus에서!
+                                </h1>
+                                <p className="text-xl text-blue-100 mb-12">
+                                    신뢰할 수 있는 리뷰로 당신에게 맞는 의사와 병원을 찾아보세요
+                                </p>
+
+                                {/* Search Bar */}
+                                <div className="relative max-w-2xl mx-auto">
+                                    <div className="bg-white/10 backdrop-blur-xl rounded-2xl p-3 flex items-center border border-white/20">
+                                        <Search className="h-5 w-10 text-white ml-3" />
+                                        <input
+                                            type="text"
+                                            placeholder="의사 또는 병원 검색..."
+                                            className="w-full px-4 py-3 bg-transparent text-white placeholder-blue-200 focus:outline-none"
+                                            value={searchQuery}
+                                            onChange={(e) => setSearchQuery(e.target.value)}
+                                        />
+                                        <button className="bg-white text-indigo-600 font-bold px-6 py-3 rounded-xl hover:bg-blue-50 transition-colors whitespace-nowrap flex items-center">
+                                            검색
+                                            <ArrowRight className="ml-2 h-4 w-4" />
+                                        </button>
+                                    </div>
+                                </div>
                             </div>
-                            <a href="#" className="block mt-4 text-blue-400 hover:text-blue-300">
-                                의사 이름으로 검색하기
-                            </a>
+                        </div>
+
+                        <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-white to-transparent" />
+                    </div>
+
+                    {/* Featured Doctors */}
+                    <div className="relative bg-[#F9FAFB] py-14">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <h2 className="text-3xl font-bold text-gray-900 text-center mb-12">추천 의료진</h2>
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                                {[
+                                    {
+                                        image: "https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&q=80",
+                                        name: "김지훈 의사 (Dr. Ji-hoon Kim)",
+                                        hospital: "서울중앙병원",
+                                        specialty: "심장전문의 (Cardiologist)",
+                                        rating: 4.9
+                                    },
+                                    {
+                                        image: "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80",
+                                        name: "이서연 의사 (Dr. Seo-yeon Lee)",
+                                        hospital: "미래아동병원",
+                                        specialty: "소아과전문의 (Pediatrician)",
+                                        rating: 4.8
+                                    },
+                                    {
+                                        image: "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&q=80",
+                                        name: "박현우 의사 (Dr. Hyun-woo Park)",
+                                        hospital: "연세정형외과",
+                                        specialty: "정형외과전문의 (Orthopedic Surgeon)",
+                                        rating: 4.9
+                                    }
+                                ].map((doctor, index) => (
+                                    <div key={index} className="bg-white rounded-2xl shadow-lg overflow-hidden group hover:shadow-xl transition-shadow">
+                                        <div className="relative h-48 overflow-hidden">
+                                            <img src={doctor.image} alt={doctor.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                                        </div>
+                                        <div className="p-6">
+                                            <h3 className="text-xl font-semibold text-gray-900">{doctor.name}</h3>
+                                            <p className="text-gray-500 text-sm mb-1">{doctor.hospital}</p>
+                                            <p className="text-indigo-600 mb-2">{doctor.specialty}</p>
+                                            <div className="flex items-center">
+                                                <Star className="h-5 w-5 text-yellow-400 fill-current" />
+                                                <span className="ml-2 text-gray-600">{doctor.rating}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Features Section */}
+                    <div className="bg-[#F9FAFB] py-14">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <div className=" grid grid-cols-1 md:grid-cols-3 gap-8">
+                                <div className="bg-white rounded-2xl p-8 shadow-lg hover:shadow-xl transition-shadow">
+                                    <div className="bg-indigo-100 rounded-xl p-3 w-fit mb-6">
+                                        <Star className="h-8 w-8 text-indigo-600" />
+                                    </div>
+                                    <h3 className="text-xl font-semibold mb-4 text-gray-900">신뢰성 있는 평가</h3>
+                                    <p className="text-gray-600">실제 환자들의 경험을 바탕으로 한 솔직한 리뷰를 확인하세요</p>
+                                </div>
+
+                                <div className="bg-white rounded-2xl p-8 shadow-lg hover:shadow-xl transition-shadow">
+                                    <div className="bg-blue-100 rounded-xl p-3 w-fit mb-6">
+                                        <Building2 className="h-8 w-8 text-blue-600" />
+                                    </div>
+                                    <h3 className="text-xl font-semibold mb-4 text-gray-900">전국 병원 검색</h3>
+                                    <p className="text-gray-600">전국의 모든 병원 정보를 한눈에 확인하실 수 있습니다</p>
+                                </div>
+
+                                <div className="bg-white rounded-2xl p-8 shadow-lg hover:shadow-xl transition-shadow">
+                                    <div className="bg-purple-100 rounded-xl p-3 w-fit mb-6">
+                                        <Award className="h-8 w-8 text-purple-600" />
+                                    </div>
+                                    <h3 className="text-xl font-semibold mb-4 text-gray-900">검증된 전문의</h3>
+                                    <p className="text-gray-600">자격을 갖춘 전문의들이 최상의 진료를 제공합니다</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Stats Section */}
+                    <div className="relative bg-indigo-600 py-20">
+                        <div className="absolute inset-0">
+                            <img
+                                src="https://images.unsplash.com/photo-1504813184591-01572f98c85f?auto=format&fit=crop&q=80"
+                                alt="Background"
+                                className="w-full h-full object-cover opacity-10"
+                            />
+                        </div>
+                        <div className=" relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+                                <div>
+                                    <div className="text-4xl font-bold text-white">50,000+</div>
+                                    <div className="mt-2 text-indigo-200">등록된 의사</div>
+                                </div>
+                                <div>
+                                    <div className="text-4xl font-bold text-white">3,000+</div>
+                                    <div className="mt-2 text-indigo-200">제휴 병원</div>
+                                </div>
+                                <div>
+                                    <div className="text-4xl font-bold text-white">100,000+</div>
+                                    <div className="mt-2 text-indigo-200">월간 예약</div>
+                                </div>
+                                <div>
+                                    <div className="text-4xl font-bold text-white">98%</div>
+                                    <div className="mt-2 text-indigo-200">만족도</div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
-                <section className="py-12 px-2 bg-gray-50 font-montserrat">
+
+                <section className="py-12 px-2  font-montserrat">
                     {/* Main Content */}
                     <div className="text-center max-w-2xl mx-auto">
                         <h2 className="text-3xl font-bold md:text-4xl">
@@ -53,7 +179,7 @@ const Home = () => {
                             당신의 이야기와 경험은 대한민국 의료의 새로운 기준이 됩니다
                             {/* Your story and experience will become a new standard for medical care in Korea. */}
                         </p>
-                        {<button className="font-sans mt-6 px-6 py-3 text-white bg-blue-500 rounded-md hover:bg-blue-600">
+                        {<button className="bg-gradient-to-r from-blue-500 to-indigo-500 text-white px-8 py-4 rounded-xl hover:from-blue-600 hover:to-indigo-600 transition-all duration-300 mt-4 shadow-lg hover:shadow-indigo-200 text-lg font-medium">
                             <Link to={'/signup'}>
                                 회원가입
                                 {/* Join the Membership */}
@@ -101,7 +227,7 @@ const Home = () => {
                         </div>
                     </div>
                 </section>
-                <section className="py-12 bg-white font-montserrat">
+                <section className="py-12  font-montserrat">
                     {/* Main About Section */}
                     <div className="max-w-4xl mx-auto px-6">
                         <h2 className="text-center text-3xl font-bold md:text-4xl">About us</h2>
