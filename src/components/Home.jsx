@@ -1,10 +1,15 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import Navbar from './Navbar';
 import { Link } from 'react-router-dom';
 import { Search, Stethoscope, Star, Heart, Menu, ArrowRight, Building2, Award, Calendar, X } from 'lucide-react';
+import { useSnackbar } from 'notistack';
 
 const Home = () => {
+    const { enqueueSnackbar } = useSnackbar();
     const [searchQuery, setSearchQuery] = useState('');
+    useEffect(() =>{
+        // enqueueSnackbar('Welcome to Doctor Haus!', { variant: 'success' });
+    },[])
     return (
         <>
             <div className="min-h-screen bg-[#F9FAFB]">
@@ -15,11 +20,11 @@ const Home = () => {
                     <div className="relative h-[100vh] ">
                         <div className="absolute inset-0 z-0">
                             <img
-                                src="https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&q=80"
+                                src="./banner.jpg"
                                 alt="Background"
                                 className="w-full h-full object-cover"
                             />
-                            <div className="absolute inset-0 bg-gradient-to-r from-indigo-600/90 to-blue-600/90 mix-blend-multiply" />
+                            <div className="absolute inset-0 bg-gradient-to-r from-indigo-600/60 to-blue-600/90 mix-blend-multiply" />
                         </div>
                         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32 md:py-42 ">
                             <div className="max-w-3xl  mx-auto text-center">

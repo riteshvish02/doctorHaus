@@ -30,7 +30,7 @@ const Login = () => {
       LoginSchema.parse(formData);
       // Simulate API call for Login
       console.log('Form data submitted:', formData);
-      navigate('/home'); // Redirect to home page after successful Login
+      navigate('/'); // Redirect to home page after successful Login
     } catch (err) {
       setError(err.errors[0].message);
     }
@@ -49,11 +49,11 @@ const Login = () => {
     <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center">
         <div className="absolute inset-0 z-0">
                             <img
-                                src="https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&q=80"
+                                src="./banner.jpg"
                                 alt="Background"
                                 className="w-full h-full object-cover"
                             />
-                            <div className="absolute inset-0 bg-gradient-to-r from-indigo-600/90 to-blue-600/90 mix-blend-multiply" />
+                            <div className="absolute inset-0 bg-gradient-to-r from-indigo-600/60 to-blue-600/90 mix-blend-multiply" />
                         </div>
       {/* Header */}
      <div className='z-50'>

@@ -1,15 +1,19 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { z } from 'zod';
 import { Link, useNavigate } from 'react-router-dom';
-
+import { useDispatch, useSelector } from 'react-redux';
+import {userRegister} from '../store/actions/useraction'
+import { useSnackbar } from 'notistack';
 // Zod schema for validation
 const signUpSchema = z.object({
-  username: z.string().min(3, 'Username must be at least 3 characters'),
+  username: z.string().min(2, 'Username must be at least 3 characters').max(20, 'Username must be at most 20 characters'),
   email: z.string().email('Invalid email address'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
+  password: z.string().min(5, 'Password must be at least 5 characters'),
 });
 
-const Signup = () => {
+const Signup = () => { 
+  const userdets = useSelector((state) => state.User);
+  const { enqueueSnackbar } = useSnackbar(); 
   const [formData, setFormData] = useState({
     username: '',
     email: '',
@@ -17,6 +21,8 @@ const Signup = () => {
   });
   const [error, setError] = useState('');
   const navigate = useNavigate();
+  const dispatch = useDispatch()
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
@@ -29,8 +35,9 @@ const Signup = () => {
     // Validate form data using Zod
     try {
       signUpSchema.parse(formData);
-      // Simulate API call for signup
       console.log('Form data submitted:', formData);
+      dispatch(userRegister(formData, navigate));
+
     } catch (err) {
       setError(err.errors[0].message);
     }
@@ -44,12 +51,16 @@ const Signup = () => {
   const handleDummyKakaoLogin = () => {
     alert('Kakao login button clicked (dummy functionality)');
   };
-
+  useEffect(() => {
+    if(userdets.error){
+      enqueueSnackbar(userdets.error, { variant: 'error' });
+    }
+  },[userdets.error])
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center">
         <div className="absolute inset-0 z-0">
                             <img
-                                src="https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&q=80"
+                                src="./banner.jpg"
                                 alt="Background"
                                 className="w-full h-full object-cover"
                             />

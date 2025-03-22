@@ -5,6 +5,7 @@ const initialState = {
   loading: false,
   isAuthenticated: false,
   error: null,
+  message: null,
 };
 
 export const userSlice = createSlice({
@@ -39,8 +40,8 @@ export const userSlice = createSlice({
     isRegisterSuccess: (state, action) => {
       state.loading = false;
       state.isAuthenticated = true;
-      state.user = action.payload;
       state.error = null;
+      state.user = action.payload;
     },
     isRegisterFail: (state, action) => {
       state.loading = false;

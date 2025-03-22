@@ -16,14 +16,28 @@ export const userLogin = (info) => async (dispatch) => {
   }
 };
 
-export const userRegister = (info) => async (dispatch) => {
+export const userRegister = (info,navigate) => async (dispatch) => {
   dispatch(isRequest());
   try {
     const { data } = await axios.post("/api/v1/user/register", info);
-    localStorage.setItem('userToken', data.token);
-    dispatch(isRegisterSuccess(data.user));
+
+    if (data?.SuccessResponse?.success) {
+      console.log(data, "Registration Success ✅");
+      const token = data?.SuccessResponse?.data?.token?.accessToken;
+      localStorage.setItem('userToken', token);
+
+      dispatch(isRegisterSuccess(data.SuccessResponse.data.user));
+      navigate('/'); 
+    } else {
+      console.log(data, "Backend Error ❌");
+      const errorMessage = data?.ErrorResponse?.message || "Registration failed";
+      dispatch(isRegisterFail(errorMessage));
+      navigate('/register');
+    }
   } catch (error) {
-    dispatch(isRegisterFail(error.response?.data?.message || "Registration failed"));
+    console.log(error, "Full AxiosError ❌");
+    const errorMessage = error.response?.data?.ErrorResponse?.message || error.message || "Registration failed";
+    dispatch(isRegisterFail(errorMessage));
   }
 };
 

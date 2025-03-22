@@ -5,10 +5,16 @@ import App from './App.jsx'
 import { BrowserRouter } from 'react-router-dom'
 import { store } from './store/store.js'
 import { Provider } from 'react-redux'
+import { SnackbarProvider } from 'notistack'
 createRoot(document.getElementById('root')).render(
     <BrowserRouter>
      <Provider store={store}>
-      <App />
+      <SnackbarProvider
+         maxSnack={3} // Optional: Controls max visible snackbars
+         anchorOrigin={{ vertical: 'top', horizontal: 'right' }} // Optional: Toast position
+      >
+         <App />
+      </SnackbarProvider>
     </Provider>
     </BrowserRouter>
   ,
