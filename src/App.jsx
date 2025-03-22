@@ -6,6 +6,7 @@ import Signup from './components/Signup'
 import AddDoctor from './components/AddDoctor'
 import Protectedroute from './components/Protectedroute'
 import AddHospital from './components/AddHospital'
+import Hospitalreview from './components/Hospitalreview'
 const App = () => {
   return (
     <>
@@ -23,6 +24,12 @@ const App = () => {
           <Route path='/add/hospital' element={
             <>
                <AddHospital/>
+            </>
+           }>
+          </Route>
+          <Route path='/add/hospitalreview' element={
+            <>
+               <Hospitalreview/>
             </>
            }>
           </Route>

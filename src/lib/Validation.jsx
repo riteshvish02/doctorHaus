@@ -21,5 +21,4 @@ export const hospitalSchema = z.object({
   emergencyContact: z.string().regex(/^\d{10,11}$/, 'Please enter a valid emergency contact / 올바른 비상연락처를 입력해주세요'),
   providesUrgentCare: z.boolean(),
   operatingHours: z.string().min(1, 'Please enter operating hours / 운영 시간을 입력해주세요'),
-  insurance: z.array(z.string()).min(1, 'Please select accepted insurance / 취급 보험을 선택해주세요'),
 });

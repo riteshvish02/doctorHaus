@@ -11,11 +11,8 @@ export const userLogin = (info,navigate,enqueueSnackbar) => async (dispatch) => 
   dispatch(isLoginRequest());
   try {
     const { data } = await axios.post("/api/v1/user/login", info);
-    console.log(data);
     if (data?.SuccessResponse?.success) {
-
       const token = data?.SuccessResponse?.data?.accessToken;
-      
       localStorage.setItem('userToken', token);
       dispatch(isUserSuccess(data.SuccessResponse.data.user));
       enqueueSnackbar("LoggedIn successfully", { variant: 'success' });
@@ -71,7 +68,8 @@ export const fetchUserProfile = () => async (dispatch) => {
       }
     });
     if (data?.SuccessResponse?.success) {
-      dispatch(isUserSuccess(data.SuccessResponse.data.userData));
+      
+      dispatch(isUserSuccess(data.SuccessResponse.data));
     } else {
       const errorMessage = data?.ErrorResponse?.message || "Internal server Error";
       dispatch(isUserFail(errorMessage));
