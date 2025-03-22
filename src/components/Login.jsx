@@ -1,21 +1,25 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { z } from 'zod';
 import { Link, useNavigate } from 'react-router-dom';
-
+import { useDispatch, useSelector } from 'react-redux';
+import {userLogin} from '../store/actions/useraction'
+import { useSnackbar } from 'notistack';
 // Zod schema for validation
 const LoginSchema = z.object({
   email: z.string().email('Invalid email address'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
+  password: z.string().min(5, 'Password must be at least 5 characters'),
 });
 
 const Login = () => {
+  const userdets = useSelector((state) => state.User);
+  const dispatch = useDispatch();
+  const { enqueueSnackbar } = useSnackbar();
+  const [error, setError] = useState('');
+  const navigate = useNavigate();
   const [formData, setFormData] = useState({
     email: '',
     password: '',
   });
-  const [error, setError] = useState('');
-  const navigate = useNavigate();
-
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
@@ -28,9 +32,8 @@ const Login = () => {
     // Validate form data using Zod
     try {
       LoginSchema.parse(formData);
-      // Simulate API call for Login
       console.log('Form data submitted:', formData);
-      navigate('/'); // Redirect to home page after successful Login
+      dispatch(userLogin(formData,navigate,enqueueSnackbar));
     } catch (err) {
       setError(err.errors[0].message);
     }
@@ -44,7 +47,11 @@ const Login = () => {
   const handleDummyKakaoLogin = () => {
     alert('Kakao login button clicked (dummy functionality)');
   };
-
+  useEffect(() => {
+      if(userdets.error){
+        enqueueSnackbar(userdets.error, { variant: 'error' });
+      }
+  },[userdets.error])
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center">
         <div className="absolute inset-0 z-0">

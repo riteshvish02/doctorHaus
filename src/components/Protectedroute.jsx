@@ -4,7 +4,7 @@ import { fetchUserProfile } from '../store/actions/useraction'
 import { useNavigate } from 'react-router-dom';
 function Protectedroute({ children }) {
     const {
-        User,
+        user,
         loading,
         isAuthenticated,
         error

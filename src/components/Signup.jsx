@@ -36,7 +36,7 @@ const Signup = () => {
     try {
       signUpSchema.parse(formData);
       console.log('Form data submitted:', formData);
-      dispatch(userRegister(formData, navigate));
+      dispatch(userRegister(formData, navigate, enqueueSnackbar));
 
     } catch (err) {
       setError(err.errors[0].message);

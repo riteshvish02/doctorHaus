@@ -1,58 +1,84 @@
 import axios from "../../utils/Axios";
+
 import { 
-  isLoginRequest, isLoginSuccess, isLoginFail, 
-  isRequest, isRegisterSuccess, isRegisterFail, 
+  isLoginRequest, isUserFail, 
+  isRequest, 
   isUserSuccess,
   logoutUser 
 } from "../reducers/usersReducer";
 
-export const userLogin = (info) => async (dispatch) => {
+export const userLogin = (info,navigate,enqueueSnackbar) => async (dispatch) => {
   dispatch(isLoginRequest());
   try {
     const { data } = await axios.post("/api/v1/user/login", info);
-    dispatch(isUserSuccess(data.user));
+    console.log(data);
+    if (data?.SuccessResponse?.success) {
+
+      const token = data?.SuccessResponse?.data?.accessToken;
+      
+      localStorage.setItem('userToken', token);
+      dispatch(isUserSuccess(data.SuccessResponse.data.user));
+      enqueueSnackbar("LoggedIn successfully", { variant: 'success' });
+      navigate('/'); 
+    } else {
+      const errorMessage = data?.ErrorResponse?.message || "Login failed";
+      dispatch(isUserFail(errorMessage));
+      navigate('/login');
+    }
   } catch (error) {
-    dispatch(isLoginFail(error.response?.data?.message || "Login failed"));
+    const errorMessage = error?.ErrorResponse?.message || error.message || "Login failed";
+    dispatch(isUserFail(errorMessage));
   }
 };
 
-export const userRegister = (info,navigate) => async (dispatch) => {
+export const userRegister = (info,navigate,enqueueSnackbar) => async (dispatch) => {
   dispatch(isRequest());
   try {
     const { data } = await axios.post("/api/v1/user/register", info);
 
     if (data?.SuccessResponse?.success) {
-      console.log(data, "Registration Success ✅");
-      const token = data?.SuccessResponse?.data?.token?.accessToken;
+      const token = data?.SuccessResponse?.data?.accessToken;
       localStorage.setItem('userToken', token);
-
-      dispatch(isRegisterSuccess(data.SuccessResponse.data.user));
+      dispatch(isUserSuccess(data.SuccessResponse.data.user));
+      enqueueSnackbar("SignedUp successfully", { variant: 'success' });
       navigate('/'); 
     } else {
-      console.log(data, "Backend Error ❌");
       const errorMessage = data?.ErrorResponse?.message || "Registration failed";
-      dispatch(isRegisterFail(errorMessage));
+      dispatch(isUserFail(errorMessage));
       navigate('/register');
     }
   } catch (error) {
-    console.log(error, "Full AxiosError ❌");
-    const errorMessage = error.response?.data?.ErrorResponse?.message || error.message || "Registration failed";
-    dispatch(isRegisterFail(errorMessage));
+    const errorMessage = error?.ErrorResponse?.message || error.message || "Registration failed";
+    dispatch(isUserFail(errorMessage));
   }
 };
 
 export const fetchUserProfile = () => async (dispatch) => {
+  console.log("fetch chla");
+  
   dispatch(isLoginRequest());
   try {
     const token = localStorage.getItem('userToken');
-    const { data } = await axios.get("/api/v1/user/getuser", {
+    console.log(token,"tkn in fetch");
+    
+    if (!token) {
+      dispatch(isUserFail("Please login to continue"));
+      return;
+    }
+    const { data } = await axios.get("/api/v1/user/user", {
       headers: {
         Authorization: `Bearer ${token}`
       }
     });
-    dispatch(isUserSuccess(data.SuccessResponse.data));
+    if (data?.SuccessResponse?.success) {
+      dispatch(isUserSuccess(data.SuccessResponse.data.userData));
+    } else {
+      const errorMessage = data?.ErrorResponse?.message || "Internal server Error";
+      dispatch(isUserFail(errorMessage));
+    }
   } catch (error) {
-    dispatch(isLoginFail(error.response?.data?.message || "Failed to fetch user"));
+    const errorMessage = error?.ErrorResponse?.message || error.message ;
+    dispatch(isUserFail(errorMessage));
   }
 };
 
