@@ -118,14 +118,14 @@ const Navbar = () => {
                         My Ratings
                       </Link>
                       <Link
-                        to="/add-doctor"
+                        to="/add/doctor"
                         className="flex items-center px-4 py-2 cursor-pointer text-gray-700 hover:bg-gray-100"
                       >
                         <Stethoscope className="h-5 w-5 mr-2" />
                         Add a Doctor
                       </Link>
                       <Link
-                        to="/add-hospital"
+                        to="/add/hospital"
                         className="flex items-center px-4 py-2 cursor-pointer text-gray-700 hover:bg-gray-100"
                       >
                         <Building className="h-5 w-5 mr-2" />

@@ -5,6 +5,7 @@ import Login from './components/Login'
 import Signup from './components/Signup'
 import AddDoctor from './components/AddDoctor'
 import Protectedroute from './components/Protectedroute'
+import AddHospital from './components/AddHospital'
 const App = () => {
   return (
     <>
@@ -14,9 +15,15 @@ const App = () => {
            }>
           </Route>
           <Route path='/add/doctor' element={
-            <Protectedroute>
+            <>
                <AddDoctor/>
-            </Protectedroute>
+            </>
+           }>
+          </Route>
+          <Route path='/add/hospital' element={
+            <>
+               <AddHospital/>
+            </>
            }>
           </Route>
         <Route path='/login' element={<Login/>}></Route>
