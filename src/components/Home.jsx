@@ -24,7 +24,7 @@ const Home = () => {
                                 alt="Background"
                                 className="w-full h-full object-cover"
                             />
-                            <div className="absolute inset-0 bg-gradient-to-r from-indigo-600/50 to-blue-600/60 mix-blend-multiply" />
+                            <div className="absolute inset-0 bg-gradient-to-r  from-indigo-500/50 to-purple-300/60 mix-blend-multiply" />
                         </div>
                         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32 md:py-42 ">
                             <div className="max-w-3xl  mx-auto text-center">

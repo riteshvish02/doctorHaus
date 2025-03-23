@@ -1,155 +1,311 @@
 import React from 'react';
-import { Star, MapPin, Phone, Mail, Globe, Building2, Stethoscope, Clock, Users, Armchair as Wheelchair, ShieldCheck, Heart, Calendar, Award, Sparkles, ThumbsUp, Siren } from 'lucide-react';
+import { Star, MapPin, Phone, Mail, Globe, Building2, Stethoscope, Clock, Users, Armchair as Wheelchair, ShieldCheck, Heart, Calendar, Award, Sparkles, ThumbsUp, Siren, Flag } from 'lucide-react';
 import { Card, Title, Text, Metric } from "@tremor/react";
 import { motion } from "framer-motion";
 
 const hospitalData = {
-  name: "New York Presbyterian Hospital",
-  type: "General Hospital & Trauma Center",
-  location: "525 E 68th St, New York, NY 10065",
-  contact: {
-    phone: "+1 (212) 746-5454",
-    email: "contact@nyp.org",
-    website: "www.nyp.org"
-  },
-  ratings: {
-    overall: 4.2,
-    totalReviews: 856,
-    criteria: {
-      patientCare: 4.5,
-      waitingTime: 3.8,
-      facilities: 4.7,
-      staffBehavior: 4.3,
-      cleanliness: 4.6,
-      emergencyServices: 4.4,
-      valueForMoney: 4.1,
-      accessibility: 4.2,
-      technology: 4.5,
-      expertise: 4.7
-    }
-  },
-  features: [
-    "24/7 Emergency Services",
-    "Advanced Imaging Center",
-    "Level 1 Trauma Center",
-    "Teaching Hospital",
-    "Research Facility"
-  ]
+    name: "New York Presbyterian Hospital",
+    type: "General Hospital & Trauma Center",
+    location: "525 E 68th St, New York, NY 10065",
+    contact: {
+        phone: "+1 (212) 746-5454",
+        email: "contact@nyp.org",
+        website: "www.nyp.org"
+    },
+    ratings: {
+        overall: 4.2,
+        totalReviews: 856,
+        criteria: {
+            patientCare: 4.5,
+            waitingTime: 3.8,
+            facilities: 4.7,
+            staffBehavior: 4.3,
+            cleanliness: 4.6,
+            emergencyServices: 4.4,
+            accessibility: 4.2,
+            technology: 4.5,
+            expertise: 4.7
+        }
+    },
+    features: [
+        "24/7 Emergency Services",
+        "Advanced Imaging Center",
+        "Level 1 Trauma Center",
+        "Teaching Hospital",
+        "Research Facility"
+    ]
 };
 
 const ratingCards = [
-  { icon: Heart, label: "Patient Care", value: hospitalData.ratings.criteria.patientCare, color: "text-rose-500", bgColor: "bg-rose-100" },
-  { icon: Clock, label: "Waiting Time", value: hospitalData.ratings.criteria.waitingTime, color: "text-amber-500", bgColor: "bg-amber-100" },
-  { icon: Building2, label: "Facilities", value: hospitalData.ratings.criteria.facilities, color: "text-blue-500", bgColor: "bg-blue-100" },
-  { icon: Users, label: "Staff Behavior", value: hospitalData.ratings.criteria.staffBehavior, color: "text-indigo-500", bgColor: "bg-indigo-100" },
-  { icon: Sparkles, label: "Cleanliness", value: hospitalData.ratings.criteria.cleanliness, color: "text-green-500", bgColor: "bg-green-100" },
-  { icon: Siren, label: "Emergency Services", value: hospitalData.ratings.criteria.emergencyServices, color: "text-red-500", bgColor: "bg-red-100" },
-  { icon: Award, label: "Value for Money", value: hospitalData.ratings.criteria.valueForMoney, color: "text-purple-500", bgColor: "bg-purple-100" },
-  { icon: Wheelchair, label: "Accessibility", value: hospitalData.ratings.criteria.accessibility, color: "text-teal-500", bgColor: "bg-teal-100" },
-  { icon: Stethoscope, label: "Technology", value: hospitalData.ratings.criteria.technology, color: "text-cyan-500", bgColor: "bg-cyan-100" },
-  { icon: ThumbsUp, label: "Expertise", value: hospitalData.ratings.criteria.expertise, color: "text-emerald-500", bgColor: "bg-emerald-100" }
+    { icon: Heart, label: "Patient Care", value: hospitalData.ratings.criteria.patientCare, color: "text-rose-500", bgColor: "bg-rose-100" },
+    { icon: Clock, label: "Waiting Time", value: hospitalData.ratings.criteria.waitingTime, color: "text-amber-500", bgColor: "bg-amber-100" },
+    { icon: Building2, label: "Facilities", value: hospitalData.ratings.criteria.facilities, color: "text-blue-500", bgColor: "bg-blue-100" },
+    { icon: Users, label: "Staff Behavior", value: hospitalData.ratings.criteria.staffBehavior, color: "text-indigo-500", bgColor: "bg-indigo-100" },
+    { icon: Sparkles, label: "Cleanliness", value: hospitalData.ratings.criteria.cleanliness, color: "text-green-500", bgColor: "bg-green-100" },
+    { icon: Siren, label: "Emergency Services", value: hospitalData.ratings.criteria.emergencyServices, color: "text-red-500", bgColor: "bg-red-100" },
+    { icon: Wheelchair, label: "Accessibility", value: hospitalData.ratings.criteria.accessibility, color: "text-teal-500", bgColor: "bg-teal-100" },
+    { icon: Stethoscope, label: "Technology", value: hospitalData.ratings.criteria.technology, color: "text-cyan-500", bgColor: "bg-cyan-100" },
+    { icon: ThumbsUp, label: "Expertise", value: hospitalData.ratings.criteria.expertise, color: "text-emerald-500", bgColor: "bg-emerald-100" }
 ];
 
+const userReviews = [
+    {
+        id: 1,
+        date: "Jan 29th, 2025",
+        rating: 3.6,
+        comment: "FAMU is a good school if your main focus is social life and connections. In terms of dorms, not so much. In towers, the elevators haven't worked for 3+ months. Plus, the laundry rooms are kept dirty, and malfunction. We also deal with rude staff, especially in top-cafe. Lastly, financial aid who although are low-staffed rarely get anything done.",
+        ratings: {
+            patientCare: 4,
+            waitingTime: 3,
+            facilities: 4,
+            staffBehavior: 5,
+            cleanliness: 4,
+            emergencyServices: 3,
+            accessibility: 4,
+            technology: 5,
+            expertise: 5
+        },
+        helpful: 0,
+        notHelpful: 0
+    }
+];
+
+function RatingCard({ icon: Icon, label, value, color, bgColor }) {
+    return (
+        <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="bg-white rounded-xl shadow-sm p-4 flex items-center justify-between"
+        >
+            <div className="flex items-center space-x-3">
+                <div className={`p-3 rounded-lg ${bgColor}`}>
+                    <Icon className={`w-6 h-6 ${color}`} />
+                </div>
+                <div>
+                    <Text className="font-medium">{label}</Text>
+                    <div className="flex items-center mt-1">
+                        <Text className="text-xl font-bold mr-2">{value.toFixed(1)}</Text>
+                        <div className="flex">
+                            {[1, 2, 3, 4, 5].map((star) => (
+                                <Star
+                                    key={star}
+                                    className={`w-4 h-4 ${star <= value
+                                        ? 'fill-yellow-400 text-yellow-400'
+                                        : 'text-gray-200'
+                                        }`}
+                                />
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </motion.div>
+    );
+}
+
+function RatingBlocks({ label, value, color = "bg-green-400" }) {
+    return (
+        <div className="flex items-center justify-between gap-4">
+            <Text className="text-sm font-medium">{label}</Text>
+            <div className="flex gap-[2px]">
+                {[1, 2, 3, 4, 5].map((block) => (
+                    <div
+                        key={block}
+                        className={`h-5 w-8 rounded-sm ${block <= value
+                            ? color
+                            : 'bg-gray-200'
+                            }`}
+                    />
+                ))}
+            </div>
+        </div>
+    );
+}
+
+function UserReviewCard({ review }) {
+    const getRatingColor = (value) => {
+        if (value >= 4) return "bg-green-400";
+        if (value >= 3) return "bg-yellow-400";
+        return "bg-red-400";
+    };
+
+    return (
+        <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="bg-black/2 rounded-lg p-6"
+        >
+            <div className="flex justify-between items-start mb-4">
+                <Text className="text-sm text-gray-500">{review.date}</Text>
+                <div className="flex items-center">
+                    <div className="bg-yellow-200 px-4 py-2">
+                        <span className="text-2xl font-bold">{review.rating.toFixed(1)}</span>
+                    </div>
+                </div>
+            </div>
+
+            <Text className="text-gray-700 mb-6">{review.comment}</Text>
+
+            <div className="grid grid-cols-2 gap-x-12 gap-y-3">
+                <RatingBlocks
+                    label="Patient Care"
+                    value={review.ratings.patientCare}
+                    color={getRatingColor(review.ratings.patientCare)}
+                />
+                <RatingBlocks
+                    label="Waiting Time"
+                    value={review.ratings.waitingTime}
+                    color={getRatingColor(review.ratings.waitingTime)}
+                />
+                <RatingBlocks
+                    label="Facilities"
+                    value={review.ratings.facilities}
+                    color={getRatingColor(review.ratings.facilities)}
+                />
+                <RatingBlocks
+                    label="Staff Behavior"
+                    value={review.ratings.staffBehavior}
+                    color={getRatingColor(review.ratings.staffBehavior)}
+                />
+                <RatingBlocks
+                    label="Cleanliness"
+                    value={review.ratings.cleanliness}
+                    color={getRatingColor(review.ratings.cleanliness)}
+                />
+                <RatingBlocks
+                    label="Emergency Services"
+                    value={review.ratings.emergencyServices}
+                    color={getRatingColor(review.ratings.emergencyServices)}
+                />
+                <RatingBlocks
+                    label="Accessibility"
+                    value={review.ratings.accessibility}
+                    color={getRatingColor(review.ratings.accessibility)}
+                />
+                <RatingBlocks
+                    label="Technology"
+                    value={review.ratings.technology}
+                    color={getRatingColor(review.ratings.technology)}
+                />
+                <RatingBlocks
+                    label="Expertise"
+                    value={review.ratings.expertise}
+                    color={getRatingColor(review.ratings.expertise)}
+                />
+            </div>
+
+
+            <div className="mt-6 flex items-center gap-4 text-sm text-gray-600">
+                <span className="font-medium">Helpful</span>
+                <button className="flex items-center gap-1">
+                    <ThumbsUp className="w-4 h-4" /> {review.helpful}
+                </button>
+                <button className="flex items-center gap-1">
+                    <ThumbsUp className="w-4 h-4 rotate-180" /> {review.notHelpful}
+                </button>
+                <button className="ml-auto">
+                    <Flag className="w-4 h-4" />
+                </button>
+            </div>
+        </motion.div>
+    );
+}
 
 function Hospitalreview() {
-  return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <header className="bg-white shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center">
-            <h1 className="text-2xl font-bold text-gray-900">DoctorHaus</h1>
-            <div className="flex space-x-4">
-              <button className="px-4 py-2 rounded-md text-sm font-medium text-gray-700">Sign In</button>
-              <button className="px-4 py-2 rounded-md text-sm font-medium text-white bg-blue-600 hover:bg-blue-700">
-                Sign Up
-              </button>
-            </div>
-          </div>
+    return (
+        <div className="min-h-screen inset-0 bg-gradient-to-r  from-gray-200/20 to-purple-100">
+
+            <main className="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8 space-y-8">
+                <Card className="p-6">
+                    <div className="flex flex-col md:flex-row items-start md:items-center space-y-4 md:space-y-0 md:space-x-6 mb-8">
+                        <div className="w-32 h-32 bg-blue-100 rounded-xl flex items-center justify-center flex-shrink-0">
+                            <Building2 className="w-16 h-16 text-blue-600" />
+                        </div>
+                        <div className="flex-grow">
+                            <Title className="text-2xl mb-2">{hospitalData.name}</Title>
+                            <Text className="text-gray-600 mb-4">{hospitalData.type}</Text>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div className="flex items-center space-x-2">
+                                    <MapPin className="w-5 h-5 text-gray-400" />
+                                    <Text>{hospitalData.location}</Text>
+                                </div>
+                                <div className="flex items-center space-x-2">
+                                    <Phone className="w-5 h-5 text-gray-400" />
+                                    <Text>{hospitalData.contact.phone}</Text>
+                                </div>
+                                <div className="flex items-center space-x-2">
+                                    <Mail className="w-5 h-5 text-gray-400" />
+                                    <Text>{hospitalData.contact.email}</Text>
+                                </div>
+                                <div className="flex items-center space-x-2">
+                                    <Globe className="w-5 h-5 text-gray-400" />
+                                    <Text>{hospitalData.contact.website}</Text>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="text-center md:text-right">
+                            <div className="bg-blue-50 rounded-xl p-6">
+                                <Metric className="text-4xl mb-2">{hospitalData.ratings.overall.toFixed(1)}</Metric>
+                                <div className="flex justify-center space-x-1 mb-2">
+                                    {[1, 2, 3, 4, 5].map((star) => (
+                                        <Star
+                                            key={star}
+                                            className={`w-6 h-6 ${star <= hospitalData.ratings.overall
+                                                ? 'fill-yellow-400 text-yellow-400'
+                                                : 'text-gray-200'
+                                                }`}
+                                        />
+                                    ))}
+                                </div>
+                                <Text className="text-gray-600">{hospitalData.ratings.totalReviews} reviews</Text>
+                            </div>
+                            <button className="mt-4 w-full bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors">
+                                Write a Review
+                            </button>
+                        </div>
+                    </div>
+
+                    <div className="mb-8">
+                        <Title className="mb-4">Hospital Features</Title>
+                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+                            {hospitalData.features.map((feature, index) => (
+                                <div
+                                    key={index}
+                                    className="bg-gray-50 rounded-lg p-3 flex items-center space-x-2"
+                                >
+                                    <ShieldCheck className="w-5 h-5 text-green-500" />
+                                    <Text className="text-sm">{feature}</Text>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div>
+                        <Title className="mb-6">Detailed Ratings</Title>
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            {ratingCards.map((card, index) => (
+                                <RatingCard key={index} {...card} />
+                            ))}
+                        </div>
+                    </div>
+                </Card>
+
+                <div className="space-y-4">
+                    <div className="flex justify-between items-center">
+                        <Title className="text-xl font-bold">270 ratings</Title>
+                    </div>
+
+                    <div className="space-y-4">
+                        {userReviews.map((review) => (
+                            <UserReviewCard key={review.id} review={review} />
+                        ))}
+                    </div>
+                </div>
+            </main>
         </div>
-      </header>
-
-      {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
-        <Card className="p-6">
-          {/* Hospital Info Section */}
-          <div className="flex flex-col md:flex-row items-start md:items-center space-y-4 md:space-y-0 md:space-x-6 mb-8">
-            <div className="w-32 h-32 bg-blue-100 rounded-xl flex items-center justify-center flex-shrink-0">
-              <Building2 className="w-16 h-16 text-blue-600" />
-            </div>
-            <div className="flex-grow">
-              <Title className="text-2xl mb-2">{hospitalData.name}</Title>
-              <Text className="text-gray-600 mb-4">{hospitalData.type}</Text>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="flex items-center space-x-2">
-                  <Text>{hospitalData.location}</Text>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <Phone className="w-5 h-5 text-gray-400" />
-                  <Text>{hospitalData.contact.phone}</Text>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <Mail className="w-5 h-5 text-gray-400" />
-                  <Text>{hospitalData.contact.email}</Text>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <Globe className="w-5 h-5 text-gray-400" />
-                  <Text>{hospitalData.contact.website}</Text>
-                </div>
-              </div>
-            </div>
-            <div className="text-center md:text-right">
-              <div className="bg-blue-50 rounded-xl p-6">
-                <Metric className="text-4xl mb-2">{hospitalData.ratings.overall.toFixed(1)}</Metric>
-                <div className="flex justify-center space-x-1 mb-2">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <Star
-                      key={star}
-                      className={`w-6 h-6 ${
-                        star <= hospitalData.ratings.overall
-                          ? 'fill-yellow-400 text-yellow-400'
-                          : 'text-gray-200'
-                      }`}
-                    />
-                  ))}
-                </div>
-                <Text className="text-gray-600">{hospitalData.ratings.totalReviews} reviews</Text>
-              </div>
-              <button className="mt-4 w-full bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors">
-                Write a Review
-              </button>
-            </div>
-          </div>
-
-          {/* Features Section */}
-          <div className="mb-8">
-            <Title className="mb-4">Hospital Features</Title>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-              {hospitalData.features.map((feature, index) => (
-                <div
-                  key={index}
-                  className="bg-gray-50 rounded-lg p-3 flex items-center space-x-2"
-                >
-                  <ShieldCheck className="w-5 h-5 text-green-500" />
-                  <Text className="text-sm">{feature}</Text>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Rating Cards Grid */}
-          <div>
-            <Title className="mb-6">Detailed Ratings</Title>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {ratingCards.map((card, index) => (
-                <RatingCard key={index} {...card} />
-              ))}
-            </div>
-          </div>
-        </Card>
-      </main>
-    </div>
-  );
+    );
 }
 
 export default Hospitalreview;
