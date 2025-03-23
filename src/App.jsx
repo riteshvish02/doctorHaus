@@ -16,15 +16,15 @@ const App = () => {
            }>
           </Route>
           <Route path='/add/doctor' element={
-            <>
+            <Protectedroute>
                <AddDoctor/>
-            </>
+            </Protectedroute>
            }>
           </Route>
           <Route path='/add/hospital' element={
-            <>
+            <Protectedroute>
                <AddHospital/>
-            </>
+            </Protectedroute>
            }>
           </Route>
           <Route path='/add/hospitalreview' element={

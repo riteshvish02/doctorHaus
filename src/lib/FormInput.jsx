@@ -2,34 +2,33 @@ import React from 'react';
 import { useFormContext } from 'react-hook-form';
 import { clsx } from 'clsx';
 
-export function FormInput({ label, name, icon, type = 'text', ...props }) {
+export function FormInput({ label, name, type = 'text', icon, min }) {
   const { register, formState: { errors } } = useFormContext();
   const error = errors[name]?.message;
 
   return (
     <div className="mb-6">
-      <label className="block text-sm font-medium text-gray-700 mb-2" htmlFor={name}>
+      <label className="block text-sm font-medium text-gray-700 mb-2">
         {label}
       </label>
       <div className="relative">
         {icon && (
-          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-500">
+          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
             {icon}
           </div>
         )}
         <input
-          {...register(name)}
-          {...props}
+          {...register(name, type === 'number' ? { valueAsNumber: true } : {})}
           type={type}
+          min={min}
           className={clsx(
             "w-full bg-gray-50 border-2 transition-all duration-200",
-            "rounded-xl py-3 px-4",
+            "rounded-xl py-3 px-4 appearance-none",
             icon && "pl-10",
             "focus:ring-4 focus:ring-blue-100 focus:border-blue-500 focus:bg-white",
-            "placeholder:text-gray-400",
             error
               ? "border-red-300 focus:border-red-500 focus:ring-red-100"
-              : "border-gray-400 hover:border-gray-300"
+              : "border-gray-200 hover:border-gray-300"
           )}
         />
       </div>
