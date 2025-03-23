@@ -1,15 +1,21 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Stethoscope, User, Calendar, GraduationCap, Plus, X, Award } from 'lucide-react';
 import { clsx } from 'clsx';
 import { doctorSchema } from '../lib/Validation';
 import { FormInput, FormToggle } from '../lib/FormInput';
-
+import { useDispatch, useSelector } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
+import {createDoctor} from "../store/actions/doctoraction"
+import { useSnackbar } from 'notistack';
 export default function AddDoctor() {
   const [specialtyInput, setSpecialtyInput] = useState('');
   const [certificationInput, setCertificationInput] = useState('');
-
+  const { enqueueSnackbar } = useSnackbar(); 
+  const {error,doctor} = useSelector((state) => state.Doctor);
+  const dispatch = useDispatch();
+  const navigate = useNavigate()
   const methods = useForm({
     resolver: zodResolver(doctorSchema),
     defaultValues: {
@@ -49,14 +55,20 @@ export default function AddDoctor() {
     methods.setValue('certifications', current.filter((_, i) => i !== index));
   };
 
+  
+  const specialties = methods.watch('specialties') || [];
+  const certifications = methods.watch('certifications') || [];
+  
   const onSubmit = (data) => {
     console.log(data);
     // Handle form submission
+    dispatch(createDoctor(data,navigate,enqueueSnackbar));
   };
-
-  const specialties = methods.watch('specialties') || [];
-  const certifications = methods.watch('certifications') || [];
-
+   useEffect(()=>{
+      if(error){
+        enqueueSnackbar(error, { variant: 'error' });
+      }
+  },[error])
   return (
     <div className="min-h-screen inset-0 bg-gradient-to-r from-gray-200/50 to-purple-200/30 py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-2xl mx-auto">
