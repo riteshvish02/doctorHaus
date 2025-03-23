@@ -29,7 +29,7 @@ export function FormInput({ label, name, icon, type = 'text', ...props }) {
             "placeholder:text-gray-400",
             error
               ? "border-red-300 focus:border-red-500 focus:ring-red-100"
-              : "border-gray-200 hover:border-gray-300"
+              : "border-gray-400 hover:border-gray-300"
           )}
         />
       </div>
@@ -89,7 +89,7 @@ export function FormCheckboxGroup({ label, name, options }) {
       </label>
       <div className="grid grid-cols-2 gap-3">
         {options.map((option) => (
-          <label key={option} className="relative flex items-start p-3 rounded-lg border-2 border-gray-200 hover:border-gray-300 cursor-pointer transition-all duration-200">
+          <label key={option} className="relative flex items-start p-3 rounded-lg border-2 border-gray-300 hover:border-gray-300 cursor-pointer transition-all duration-200">
             <input
               type="checkbox"
               value={option}

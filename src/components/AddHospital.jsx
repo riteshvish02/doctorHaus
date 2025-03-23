@@ -1,10 +1,13 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Building2, Phone, MapPin, PhoneCall, Clock, Shield } from 'lucide-react';
 import { hospitalSchema } from '../lib/Validation';
 import { FormInput, FormCheckboxGroup, FormToggle } from '../lib/FormInput';
-
+import {createHospital} from '../store/actions/hospitalaction'
+import { useDispatch, useSelector } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
+import { useSnackbar } from 'notistack';
 const facilities = [
   { en: 'MRI', ko: 'MRI' },
   { en: 'CT Scan', ko: 'CT' },
@@ -76,6 +79,10 @@ const specialties = [
 
 
 export default function AddHospital() {
+  const {error,message} = useSelector(state => state.Hospital);
+   const { enqueueSnackbar } = useSnackbar(); 
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
   const methods = useForm({
     resolver: zodResolver(hospitalSchema),
     defaultValues: {
@@ -87,21 +94,26 @@ export default function AddHospital() {
 
   const onSubmit = (data) => {
     console.log(data);
+    dispatch(createHospital(data,navigate,enqueueSnackbar));
     // Handle form submission
   };
-
+  useEffect(()=>{
+    if(error){
+      enqueueSnackbar(error, { variant: 'error' });
+    }
+  },[error])
   return (
-    <div className="min-h-screen inset-0 bg-gradient-to-r from-indigo-500/30 to-blue-300/30 py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen inset-0 bg-gradient-to-r from-indigo-400/50 to-purple-400/30 py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-3xl mx-auto">
         <div className="text-center mb-8">
           <div className="inline-flex p-4 bg-purple-100 rounded-full mb-4">
-            <Building2 className="h-12 w-12 text-purple-600" />
+            <Building2 className="h-12 w-12 text-indigo-700" />
           </div>
           <h2 className="text-3xl font-bold text-gray-900 mb-2">Hospital Registration / 병원 등록</h2>
           <p className="text-gray-600">Join DoctorHaus network / DoctorHaus에서 더 많은 환자들을 만나보세요</p>
         </div>
 
-        <div className="bg-white/70 backdrop-blur-lg p-8 rounded-2xl shadow-xl">
+        <div className="bg-white backdrop-blur-lg p-8 rounded-2xl shadow-xl">
           <FormProvider {...methods}>
             <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-6">
               <FormInput
@@ -173,7 +185,7 @@ export default function AddHospital() {
 
               <button
                 type="submit"
-                className="w-full bg-gradient-to-r from-purple-600 to-blue-600 text-white py-3 px-4 rounded-xl font-medium hover:from-purple-700 hover:to-blue-700 transition duration-200 shadow-lg shadow-purple-500/30"
+                className="w-full bg-gradient-to-r from-indigo-300 to-blue-500 text-white py-3 px-4 rounded-xl font-medium hover:from-indigo-600 cursor-pointer hover:to-blue-600 transition duration-200 shadow-lg shadow-purple-500/30"
               >
                 Register / 등록하기
               </button>

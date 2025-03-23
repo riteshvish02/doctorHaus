@@ -12,7 +12,7 @@ const Home = () => {
     },[])
     return (
         <>
-            <div className="min-h-screen bg-[#F9FAFB]">
+            <div className="min-h-screen bg-indigo-300/20">
                 {/* Navbar */}
                 <Navbar />
                 <div className="hero">
@@ -55,11 +55,11 @@ const Home = () => {
                             </div>
                         </div>
 
-                        {/* <div className="absolute bottom-0 left-0 right-0 h-18 bg-gradient-to-t from-[#f9fafb] to-transparent" /> */}
+                        {/* <div className="absolute bottom-0 left-0 right-0 h-18 bg-gradient-to-t from-indigo-bg-indigo-300/20 to-transparent" /> */}
                     </div>
 
                     {/* Featured Doctors */}
-                    <div className="relative bg-[#F9FAFB] py-14">
+                    <div className="relative bg-indigo-300/20 py-14">
                         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                             <h2 className="text-3xl font-bold text-gray-900 text-center mb-12">추천 의료진</h2>
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -105,7 +105,7 @@ const Home = () => {
                         </div>
                     </div>
                     {/* Features Section */}
-                    <div className="bg-[#F9FAFB] py-14">
+                    <div className="bg-indigo-300/20 py-14">
                         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                             <div className=" grid grid-cols-1 md:grid-cols-3 gap-8">
                                 <div className="bg-white rounded-2xl p-8 shadow-lg hover:shadow-xl transition-shadow">
