@@ -27,7 +27,7 @@ const App = () => {
             </Protectedroute>
            }>
           </Route>
-          <Route path='/add/hospitalreview' element={
+          <Route path='/hospitalreview' element={
             <>
                <Hospitalreview/>
             </>
