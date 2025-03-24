@@ -3,6 +3,7 @@ import Navbar from './Navbar';
 import { Link } from 'react-router-dom';
 import { Search, Stethoscope, Star, Heart, Menu, ArrowRight, Building2, Award, Calendar, X } from 'lucide-react';
 import { useSnackbar } from 'notistack';
+import Nav from './Nav';
 
 const Home = () => {
     const { enqueueSnackbar } = useSnackbar();
@@ -14,7 +15,7 @@ const Home = () => {
         <>
             <div className="min-h-screen bg-indigo-300/20">
                 {/* Navbar */}
-                <Navbar />
+                <Nav/>
                 <div className="hero">
                     {/* Hero Section */}
                     <div className="relative h-[100vh] ">

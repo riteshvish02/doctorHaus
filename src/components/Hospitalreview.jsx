@@ -56,7 +56,7 @@ const userReviews = [
         comment: "FAMU is a good school if your main focus is social life and connections. In terms of dorms, not so much. In towers, the elevators haven't worked for 3+ months. Plus, the laundry rooms are kept dirty, and malfunction. We also deal with rude staff, especially in top-cafe. Lastly, financial aid who although are low-staffed rarely get anything done.",
         ratings: {
             patientCare: 4,
-            waitingTime: 3,
+            waitingTime: 1,
             facilities: 4,
             staffBehavior: 5,
             cleanliness: 4,
@@ -114,7 +114,7 @@ function RatingBlocks({ label, value, color = "bg-green-400" }) {
                         key={block}
                         className={`h-5 w-8 rounded-sm ${block <= value
                             ? color
-                            : 'bg-gray-200'
+                            : 'bg-[#c8c5c5]'
                             }`}
                     />
                 ))}
@@ -125,8 +125,9 @@ function RatingBlocks({ label, value, color = "bg-green-400" }) {
 
 function UserReviewCard({ review }) {
     const getRatingColor = (value) => {
-        if (value >= 4) return "bg-green-400";
-        if (value >= 3) return "bg-yellow-400";
+        if (value > 2 && value < 4) return "bg-yellow-400";
+        else if (value === 4) return "bg-green-400";
+        else if (value > 4) return "bg-green-500";
         return "bg-red-400";
     };
 
@@ -135,69 +136,32 @@ function UserReviewCard({ review }) {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="bg-black/2 rounded-lg p-6"
+            className="bg-black/5 rounded-lg p-4 md:p-6"
         >
-            <div className="flex justify-between items-start mb-4">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-2">
                 <Text className="text-sm text-gray-500">{review.date}</Text>
                 <div className="flex items-center">
-                    <div className="bg-yellow-200 px-4 py-2">
-                        <span className="text-2xl font-bold">{review.rating.toFixed(1)}</span>
+                    <div className="bg-yellow-200 px-3 py-1 sm:px-4 sm:py-2 rounded">
+                        <span className="text-lg sm:text-2xl font-bold">{review.rating.toFixed(1)}</span>
                     </div>
                 </div>
             </div>
 
-            <Text className="text-gray-700 mb-6">{review.comment}</Text>
+            <Text className="text-gray-700 mb-6 text-sm sm:text-base">{review.comment}</Text>
 
-            <div className="grid grid-cols-2 gap-x-12 gap-y-3">
-                <RatingBlocks
-                    label="Patient Care"
-                    value={review.ratings.patientCare}
-                    color={getRatingColor(review.ratings.patientCare)}
-                />
-                <RatingBlocks
-                    label="Waiting Time"
-                    value={review.ratings.waitingTime}
-                    color={getRatingColor(review.ratings.waitingTime)}
-                />
-                <RatingBlocks
-                    label="Facilities"
-                    value={review.ratings.facilities}
-                    color={getRatingColor(review.ratings.facilities)}
-                />
-                <RatingBlocks
-                    label="Staff Behavior"
-                    value={review.ratings.staffBehavior}
-                    color={getRatingColor(review.ratings.staffBehavior)}
-                />
-                <RatingBlocks
-                    label="Cleanliness"
-                    value={review.ratings.cleanliness}
-                    color={getRatingColor(review.ratings.cleanliness)}
-                />
-                <RatingBlocks
-                    label="Emergency Services"
-                    value={review.ratings.emergencyServices}
-                    color={getRatingColor(review.ratings.emergencyServices)}
-                />
-                <RatingBlocks
-                    label="Accessibility"
-                    value={review.ratings.accessibility}
-                    color={getRatingColor(review.ratings.accessibility)}
-                />
-                <RatingBlocks
-                    label="Technology"
-                    value={review.ratings.technology}
-                    color={getRatingColor(review.ratings.technology)}
-                />
-                <RatingBlocks
-                    label="Expertise"
-                    value={review.ratings.expertise}
-                    color={getRatingColor(review.ratings.expertise)}
-                />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4">
+                <RatingBlocks label="Patient Care" value={review.ratings.patientCare} color={getRatingColor(review.ratings.patientCare)} />
+                <RatingBlocks label="Waiting Time" value={review.ratings.waitingTime} color={getRatingColor(review.ratings.waitingTime)} />
+                <RatingBlocks label="Facilities" value={review.ratings.facilities} color={getRatingColor(review.ratings.facilities)} />
+                <RatingBlocks label="Staff Behavior" value={review.ratings.staffBehavior} color={getRatingColor(review.ratings.staffBehavior)} />
+                <RatingBlocks label="Cleanliness" value={review.ratings.cleanliness} color={getRatingColor(review.ratings.cleanliness)} />
+                <RatingBlocks label="Emergency Services" value={review.ratings.emergencyServices} color={getRatingColor(review.ratings.emergencyServices)} />
+                <RatingBlocks label="Accessibility" value={review.ratings.accessibility} color={getRatingColor(review.ratings.accessibility)} />
+                <RatingBlocks label="Technology" value={review.ratings.technology} color={getRatingColor(review.ratings.technology)} />
+                <RatingBlocks label="Expertise" value={review.ratings.expertise} color={getRatingColor(review.ratings.expertise)} />
             </div>
 
-
-            <div className="mt-6 flex items-center gap-4 text-sm text-gray-600">
+            <div className="mt-6 flex flex-wrap items-center gap-4 text-sm text-gray-600">
                 <span className="font-medium">Helpful</span>
                 <button className="flex items-center gap-1">
                     <ThumbsUp className="w-4 h-4" /> {review.helpful}
@@ -212,6 +176,7 @@ function UserReviewCard({ review }) {
         </motion.div>
     );
 }
+
 
 function Hospitalreview() {
     return (

@@ -51,12 +51,10 @@ export const userRegister = (info,navigate,enqueueSnackbar) => async (dispatch) 
 };
 
 export const fetchUserProfile = () => async (dispatch) => {
-  console.log("fetch chla");
   
   dispatch(isLoginRequest());
   try {
     const token = localStorage.getItem('userToken');
-    console.log(token,"tkn in fetch");
     
     if (!token) {
       dispatch(isUserFail("Please login to continue"));
