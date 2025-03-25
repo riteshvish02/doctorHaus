@@ -8,6 +8,8 @@ import Protectedroute from './components/Protectedroute'
 import AddHospital from './components/AddHospital'
 import Hospitalreview from './components/Hospitalreview'
 import Doctorreview from './components/Doctorreview'
+import RateDoctor from './components/RateDoctor'
+import RateHospital from './components/RateHospital'
 const App = () => {
   return (
     <>
@@ -37,6 +39,18 @@ const App = () => {
           <Route path='/doctorreview' element={
             <>
                <Doctorreview/>
+            </>
+           }>
+          </Route>
+          <Route path='/ratedoctor' element={
+            <>
+               <RateDoctor/>
+            </>
+           }>
+          </Route>
+          <Route path='/ratehospital' element={
+            <>
+               <RateHospital/>
             </>
            }>
           </Route>
