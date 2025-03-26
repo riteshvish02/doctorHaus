@@ -2,8 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { z } from 'zod';
 import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import {userLogin} from '../store/actions/useraction'
+import {userLogin,clearError} from '../store/actions/useraction'
 import { useSnackbar } from 'notistack';
+
 // Zod schema for validation
 const LoginSchema = z.object({
   email: z.string().email('Invalid email address'),
@@ -50,6 +51,7 @@ const Login = () => {
   useEffect(() => {
       if(userdets.error){
         enqueueSnackbar(userdets.error, { variant: 'error' });
+        dispatch(clearError())
       }
   },[userdets.error])
   return (

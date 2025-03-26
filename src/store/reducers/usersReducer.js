@@ -37,6 +37,9 @@ export const userSlice = createSlice({
       state.loading = false;
       state.error = null;
     },
+    clearError: (state) => {
+      state.error = null;
+    },
   },
 });
 
@@ -46,6 +49,7 @@ export const {
   isRequest,
   logoutUser,
   isUserSuccess,
+  clearError
  
 } = userSlice.actions;
 

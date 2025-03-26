@@ -18,7 +18,7 @@ const Home = () => {
                 <Nav/>
                 <div className="hero">
                     {/* Hero Section */}
-                    <div className="relative h-[100vh] ">
+                    <div className="relative h-[100vh] max-md:pt-[15vh]">
                         <div className="absolute inset-0 z-0">
                             <img
                                 src="./banner.jpg"

@@ -6,7 +6,7 @@ import {
   isUserSuccess,
   logoutUser 
 } from "../reducers/usersReducer";
-
+export {clearError} from '../reducers/usersReducer'
 export const userLogin = (info,navigate,enqueueSnackbar) => async (dispatch) => {
   dispatch(isLoginRequest());
   try {

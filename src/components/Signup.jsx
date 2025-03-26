@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { z } from 'zod';
 import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import {userRegister} from '../store/actions/useraction'
+import {userRegister,clearError} from '../store/actions/useraction'
 import { useSnackbar } from 'notistack';
 // Zod schema for validation
 const signUpSchema = z.object({
@@ -54,6 +54,7 @@ const Signup = () => {
   useEffect(() => {
     if(userdets.error){
       enqueueSnackbar(userdets.error, { variant: 'error' });
+      dispatch(clearError())
     }
   },[userdets.error])
   return (
