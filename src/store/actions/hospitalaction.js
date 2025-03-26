@@ -1,5 +1,6 @@
 import axios from "../../utils/Axios";
 import { isRequest, isHospitalFail, isHospitalSuccess, isHospitalsSuccess } from "../reducers/hospitalReducer";
+export {clearError} from '../reducers/hospitalReducer';
 export const createHospital = (info, navigate, enqueueSnackbar) => async (dispatch) => {
     dispatch(isRequest());
     try {

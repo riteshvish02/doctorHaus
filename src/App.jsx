@@ -30,10 +30,10 @@ const App = () => {
             </Protectedroute>
            }>
           </Route>
-          <Route path='/hospitalreview' element={
-            <>
+          <Route path='/:id/hospitalreview' element={
+            <Protectedroute>
                <Hospitalreview/>
-            </>
+            </Protectedroute>
            }>
           </Route>
           <Route path='/doctorreview' element={
@@ -48,10 +48,10 @@ const App = () => {
             </>
            }>
           </Route>
-          <Route path='/ratehospital' element={
-            <>
+          <Route path='/:id/ratehospital' element={
+            <Protectedroute>
                <RateHospital/>
-            </>
+            </Protectedroute>
            }>
           </Route>
         <Route path='/login' element={<Login/>}></Route>

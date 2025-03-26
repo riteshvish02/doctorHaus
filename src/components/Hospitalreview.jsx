@@ -1,8 +1,11 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Star, MapPin, Phone, Mail, Globe, Building2, Stethoscope, Clock, Users, Armchair as Wheelchair, ShieldCheck, Heart, Calendar, Award, Sparkles, ThumbsUp, Siren, Flag } from 'lucide-react';
 import { Card, Title, Text, Metric } from "@tremor/react";
 import { motion } from "framer-motion";
-
+import {fetchSingleHospital,clearError} from "../store/actions/hospitalaction"
+import { useDispatch, useSelector } from 'react-redux';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useSnackbar } from 'notistack';
 const hospitalData = {
     name: "New York Presbyterian Hospital",
     type: "General Hospital & Trauma Center",
@@ -179,7 +182,24 @@ function UserReviewCard({ review }) {
 
 
 function Hospitalreview() {
-    return (
+    const { enqueueSnackbar } = useSnackbar();
+    const dispatch = useDispatch();
+    const navigate = useNavigate();
+    const {error,hospital} = useSelector(state => state.Hospital)
+    const hospitalId = useParams().id;
+    useEffect(() => {
+        dispatch(fetchSingleHospital(hospitalId));
+    },[dispatch])
+
+    useEffect(()=>{
+        if(error){
+            enqueueSnackbar(error, { variant: "error" });
+            dispatch(clearError());
+            navigate('/')
+        }
+    },[error])
+
+    return hospital && (
         <div className="min-h-screen inset-0 bg-gradient-to-r  from-gray-200/20 to-purple-100">
 
             <main className="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8 space-y-8">
@@ -189,16 +209,19 @@ function Hospitalreview() {
                             <Building2 className="w-16 h-16 text-blue-600" />
                         </div>
                         <div className="flex-grow">
-                            <Title className="text-2xl mb-2">{hospitalData.name}</Title>
-                            <Text className="text-gray-600 mb-4">{hospitalData.type}</Text>
+                            <Title className="text-2xl mb-2">{hospital.name}</Title>
+                            <Text className="text-gray-600 mb-4 flex items-center space-x-2">
+                                <h2 className='text-gray-900 text-lg'>Specialties :</h2>
+                                <span className="text-gray-600">{hospital.specialties.join(',  ')}</span>
+                            </Text>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div className="flex items-center space-x-2">
                                     <MapPin className="w-5 h-5 text-gray-400" />
-                                    <Text>{hospitalData.location}</Text>
+                                    <Text>{hospital.address}</Text>
                                 </div>
                                 <div className="flex items-center space-x-2">
                                     <Phone className="w-5 h-5 text-gray-400" />
-                                    <Text>{hospitalData.contact.phone}</Text>
+                                    <Text>+91 {hospital.emergencyContact}</Text>
                                 </div>
                                 <div className="flex items-center space-x-2">
                                     <Mail className="w-5 h-5 text-gray-400" />
@@ -226,9 +249,9 @@ function Hospitalreview() {
                                 </div>
                                 <Text className="text-gray-600">{hospitalData.ratings.totalReviews} reviews</Text>
                             </div>
-                            <button className="mt-4 w-full bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors">
+                            <Link to={`/${hospital._id}/ratehospital`} className="mt-4 w-full bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors">
                                 Write a Review
-                            </button>
+                            </Link>
                         </div>
                     </div>
 
