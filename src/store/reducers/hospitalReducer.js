@@ -29,13 +29,21 @@ export const hospitalSlice = createSlice({
     isRequest: (state, action) => {
       state.loading = true;
     },
+    isSuccess: (state, action) => {
+      state.loading = false;
+      state.message = action.payload;
+      state.error = null;
+    },
     clearError: (state) => {
       state.error = null;
     },
     clearHospital: (state) => {
       state.hospital = null;
     },
-  },
+    clearMessage: (state) => {
+      state.message = null;
+   }
+  }
 });
 
 export const { 
@@ -44,7 +52,10 @@ export const {
     isHospitalsSuccess,
     isRequest,
     clearError,
-    clearHospital } =
+    clearHospital,
+    isSuccess,
+    clearMessage
+   } =
   hospitalSlice.actions;
 
 export default hospitalSlice.reducer;

@@ -6,6 +6,8 @@ import {fetchSingleHospital,clearError} from "../store/actions/hospitalaction"
 import { useDispatch, useSelector } from 'react-redux';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useSnackbar } from 'notistack';
+import { format } from "date-fns";
+
 const hospitalData = {
     name: "New York Presbyterian Hospital",
     type: "General Hospital & Trauma Center",
@@ -142,35 +144,36 @@ function UserReviewCard({ review }) {
             className="bg-black/5 rounded-lg p-4 md:p-6"
         >
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-2">
-                <Text className="text-sm text-gray-500">{review.date}</Text>
-                <div className="flex items-center">
+                <Text className="text-sm text-gray-500"><span className='text-black font-medium'>Created At</span> : {format(new Date(review.createdAt), "PPpp")}</Text>
+                <div className="flex flex-col items-center">
+                        <span className='font-medium'>Overall</span>
                     <div className="bg-yellow-200 px-3 py-1 sm:px-4 sm:py-2 rounded">
                         <span className="text-lg sm:text-2xl font-bold">{review.rating.toFixed(1)}</span>
                     </div>
                 </div>
             </div>
 
-            <Text className="text-gray-700 mb-6 text-sm sm:text-base">{review.comment}</Text>
+            <Text className="text-gray-900 mb-6 text-sm sm:text-base">{review.comment}</Text>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4">
-                <RatingBlocks label="Patient Care" value={review.ratings.patientCare} color={getRatingColor(review.ratings.patientCare)} />
-                <RatingBlocks label="Waiting Time" value={review.ratings.waitingTime} color={getRatingColor(review.ratings.waitingTime)} />
-                <RatingBlocks label="Facilities" value={review.ratings.facilities} color={getRatingColor(review.ratings.facilities)} />
-                <RatingBlocks label="Staff Behavior" value={review.ratings.staffBehavior} color={getRatingColor(review.ratings.staffBehavior)} />
-                <RatingBlocks label="Cleanliness" value={review.ratings.cleanliness} color={getRatingColor(review.ratings.cleanliness)} />
-                <RatingBlocks label="Emergency Services" value={review.ratings.emergencyServices} color={getRatingColor(review.ratings.emergencyServices)} />
-                <RatingBlocks label="Accessibility" value={review.ratings.accessibility} color={getRatingColor(review.ratings.accessibility)} />
-                <RatingBlocks label="Technology" value={review.ratings.technology} color={getRatingColor(review.ratings.technology)} />
-                <RatingBlocks label="Expertise" value={review.ratings.expertise} color={getRatingColor(review.ratings.expertise)} />
+                <RatingBlocks label="Patient Care" value={review.patientCare} color={getRatingColor(review.patientCare)} />
+                <RatingBlocks label="Waiting Time" value={review.waitingTime} color={getRatingColor(review.waitingTime)} />
+                <RatingBlocks label="Facilities" value={review.facilities} color={getRatingColor(review.facilities)} />
+                <RatingBlocks label="Staff Behavior" value={review.staffBehavior} color={getRatingColor(review.staffBehavior)} />
+                <RatingBlocks label="Cleanliness" value={review.cleanliness} color={getRatingColor(review.cleanliness)} />
+                <RatingBlocks label="Emergency Services" value={review.emergencyServices} color={getRatingColor(review.emergencyServices)} />
+                <RatingBlocks label="Accessibility" value={review.accessibility} color={getRatingColor(review.accessibility)} />
+                <RatingBlocks label="Technology" value={review.technology} color={getRatingColor(review.technology)} />
+                <RatingBlocks label="Expertise" value={review.expertise} color={getRatingColor(review.expertise)} />
             </div>
 
             <div className="mt-6 flex flex-wrap items-center gap-4 text-sm text-gray-600">
                 <span className="font-medium">Helpful</span>
                 <button className="flex items-center gap-1">
-                    <ThumbsUp className="w-4 h-4" /> {review.helpful}
+                    <ThumbsUp className="w-4 h-4" /> {}
                 </button>
                 <button className="flex items-center gap-1">
-                    <ThumbsUp className="w-4 h-4 rotate-180" /> {review.notHelpful}
+                    <ThumbsUp className="w-4 h-4 rotate-180" /> {}
                 </button>
                 <button className="ml-auto">
                     <Flag className="w-4 h-4" />
@@ -210,8 +213,8 @@ function Hospitalreview() {
                         </div>
                         <div className="flex-grow">
                             <Title className="text-2xl mb-2">{hospital.name}</Title>
-                            <Text className="text-gray-600 mb-4 flex items-center space-x-2">
                                 <h2 className='text-gray-900 text-lg'>Specialties :</h2>
+                            <Text className="text-gray-600 mb-4 flex items-center space-x-2">
                                 <span className="text-gray-600">{hospital.specialties.join(',  ')}</span>
                             </Text>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -225,40 +228,40 @@ function Hospitalreview() {
                                 </div>
                                 <div className="flex items-center space-x-2">
                                     <Mail className="w-5 h-5 text-gray-400" />
-                                    <Text>{hospitalData.contact.email}</Text>
+                                    <Text>{hospital.email}</Text>
                                 </div>
                                 <div className="flex items-center space-x-2">
                                     <Globe className="w-5 h-5 text-gray-400" />
-                                    <Text>{hospitalData.contact.website}</Text>
+                                    <Text>{hospital.website}</Text>
                                 </div>
                             </div>
                         </div>
                         <div className="text-center md:text-right">
                             <div className="bg-blue-50 rounded-xl p-6">
-                                <Metric className="text-4xl mb-2">{hospitalData.ratings.overall.toFixed(1)}</Metric>
+                                <Metric className="text-4xl mb-2">{hospital.rating.toFixed(1)}</Metric>
                                 <div className="flex justify-center space-x-1 mb-2">
                                     {[1, 2, 3, 4, 5].map((star) => (
                                         <Star
                                             key={star}
-                                            className={`w-6 h-6 ${star <= hospitalData.ratings.overall
+                                            className={`w-6 h-6 ${star <= hospital.rating
                                                 ? 'fill-yellow-400 text-yellow-400'
                                                 : 'text-gray-200'
                                                 }`}
                                         />
                                     ))}
                                 </div>
-                                <Text className="text-gray-600">{hospitalData.ratings.totalReviews} reviews</Text>
+                                <Text className="text-gray-600">{hospital.reviews.length} reviews</Text>
                             </div>
-                            <Link to={`/${hospital._id}/ratehospital`} className="mt-4 w-full bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors">
+                            <Link to={`/${hospital._id}/ratehospital`} className="mt-4 w-full justify-center flex items-center bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors">
                                 Write a Review
                             </Link>
                         </div>
                     </div>
 
                     <div className="mb-8">
-                        <Title className="mb-4">Hospital Features</Title>
+                        <Title className="mb-4">Hospital Facilites</Title>
                         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-                            {hospitalData.features.map((feature, index) => (
+                            {hospital.facilities.map((feature, index) => (
                                 <div
                                     key={index}
                                     className="bg-gray-50 rounded-lg p-3 flex items-center space-x-2"
@@ -282,15 +285,16 @@ function Hospitalreview() {
 
                 <div className="space-y-4">
                     <div className="flex justify-between items-center">
-                        <Title className="text-xl font-bold">270 ratings</Title>
+                        <Title className="text-xl font-bold">{hospital.reviews.length} reviews</Title>
                     </div>
 
                     <div className="space-y-4">
-                        {userReviews.map((review) => (
+                        {hospital.reviews.map((review) => (
                             <UserReviewCard key={review.id} review={review} />
                         ))}
                     </div>
                 </div>
+                
             </main>
         </div>
     );

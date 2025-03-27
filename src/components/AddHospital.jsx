@@ -1,13 +1,14 @@
 import React, { useEffect } from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Building2, Phone, MapPin, PhoneCall, Clock, Shield } from 'lucide-react';
+import { Building2, Phone, MapPin, PhoneCall, Clock, Shield, Mail, Globe} from 'lucide-react';
 import { hospitalSchema } from '../lib/Validation';
 import { FormInput, FormCheckboxGroup, FormToggle } from '../lib/FormInput';
-import {createHospital} from '../store/actions/hospitalaction'
+import { createHospital } from '../store/actions/hospitalaction';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { useSnackbar } from 'notistack';
+
 const facilities = [
   { en: 'MRI', ko: 'MRI' },
   { en: 'CT Scan', ko: 'CT' },
@@ -77,10 +78,9 @@ const specialties = [
   { en: 'Geriatrics', ko: '노인의학과' }
 ].map(s => `${s.en} / ${s.ko}`);
 
-
 export default function AddHospital() {
-  const {error,message} = useSelector(state => state.Hospital);
-   const { enqueueSnackbar } = useSnackbar(); 
+  const { error, message } = useSelector(state => state.Hospital);
+  const { enqueueSnackbar } = useSnackbar(); 
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const methods = useForm({
@@ -94,16 +94,18 @@ export default function AddHospital() {
 
   const onSubmit = (data) => {
     console.log(data);
-    dispatch(createHospital(data,navigate,enqueueSnackbar));
+    dispatch(createHospital(data, navigate, enqueueSnackbar));
     // Handle form submission
   };
-  useEffect(()=>{
-    if(error){
+
+  useEffect(() => {
+    if(error) {
       enqueueSnackbar(error, { variant: 'error' });
     }
-  },[error])
+  }, [error]);
+
   return (
-    <div className="min-h-screen inset-0 bg-gradient-to-r  from-gray-200/20 to-purple-100 py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen inset-0 bg-gradient-to-r from-gray-200/20 to-purple-100 py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-3xl mx-auto">
         <div className="text-center mb-8">
           <div className="inline-flex p-4 bg-purple-100 rounded-full mb-4">
@@ -158,6 +160,7 @@ export default function AddHospital() {
                 placeholder="Mon-Fri 9:00-18:00 / 월-금 9:00-18:00"
                 icon={<Clock size={20} />}
               />
+
               <FormInput
                 label="Emergency Contact / 응급 연락처"
                 name="emergencyContact"
@@ -165,10 +168,27 @@ export default function AddHospital() {
                 icon={<PhoneCall size={20} />}
               />
 
+              {/* New Website Field */}
+              <FormInput
+                label="Website / 웹사이트"
+                name="website"
+                placeholder="https://www.example.com / https://www.example.com"
+                icon={<Globe size={20} />}
+              />
+
+              {/* New Email Field */}
+              <FormInput
+                label="Email / 이메일"
+                name="email"
+                placeholder="contact@example.com / contact@example.com"
+                icon={<Mail size={20} />}
+              />
+
               <FormToggle
                 label="Available for urgent care / 응급 진료 가능"
                 name="providesUrgentCare"
               />
+
               <FormCheckboxGroup
                 label="Specialties / 전문 분야"
                 name="specialties"
@@ -180,8 +200,6 @@ export default function AddHospital() {
                 name="facilities"
                 options={facilities}
               />
-
-
 
               <button
                 type="submit"

@@ -1,6 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Star, Clock, Building2, Heart, Users, Sparkles, Armchair as Wheelchair, Stethoscope, Brain, Hash, MapPin, Phone, Mail, Award } from 'lucide-react';
-
+import { fetchSingleHospital, clearError,clearMessage,addHospitalReview } from "../store/actions/hospitalaction"
+import { useDispatch, useSelector } from 'react-redux';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useSnackbar } from 'notistack';
 const RatingBox = ({ title, titleKo, value, onChange, icon, description, descriptionKo, error }) => {
   const getBackgroundColor = (rating, currentValue) => {
     if (rating === 1) return currentValue >= 1 ? 'bg-red-500' : 'bg-gray-200';
@@ -20,7 +23,7 @@ const RatingBox = ({ title, titleKo, value, onChange, icon, description, descrip
   };
 
   return (
-    <div className="bg-white rounded-xl p-4 shadow-md mb-4 max-w-2xl mx-auto">
+    <div className="bg-white  rounded-xl p-4 shadow-md mb-4 max-w-2xl mx-auto">
       <div className="flex items-center gap-3 mb-3">
         <div className="p-2 bg-blue-50 rounded-lg text-blue-600">{icon}</div>
         <div>
@@ -43,7 +46,7 @@ const RatingBox = ({ title, titleKo, value, onChange, icon, description, descrip
               key={rating}
               type="button"
               onClick={() => onChange(rating)}
-              className={`h-8 flex-1 rounded-md transition-all duration-200 ${getBackgroundColor(rating, value)}`}
+              className={`h-8 flex-1 cursor-pointer rounded-md transition-all duration-200 ${getBackgroundColor(rating, value)}`}
             />
           ))}
         </div>
@@ -60,6 +63,7 @@ const RatingBox = ({ title, titleKo, value, onChange, icon, description, descrip
 
 
 const HospitalInfo = () => (
+
   <div className="bg-white rounded-xl p-6 shadow-md mb-8 max-w-2xl mx-auto">
     <div className="flex items-start gap-6">
       <div className="w-24 h-24 rounded-full bg-blue-50 flex items-center justify-center shrink-0">
@@ -71,7 +75,7 @@ const HospitalInfo = () => (
           <Award className="w-5 h-5 text-blue-500" />
         </div>
         <p className="text-gray-600 text-sm mb-4">General Hospital • Established 1885</p>
-        
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div className="flex items-center gap-2 bg-gray-50 rounded-full p-2 text-sm">
             <MapPin className="w-4 h-4 text-blue-500" />
@@ -111,7 +115,11 @@ function RateHospital() {
     },
     comment: '',
   });
-
+  const { enqueueSnackbar } = useSnackbar();
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const { error, hospital,message } = useSelector(state => state.Hospital)
+  const hospitalId = useParams().id;
   const [errors, setErrors] = useState({});
   const [isSubmitted, setIsSubmitted] = useState(false);
 
@@ -130,8 +138,8 @@ function RateHospital() {
       const newTags = prev.tags.includes(tag)
         ? prev.tags.filter(t => t !== tag)
         : prev.tags.length >= 4
-        ? prev.tags
-        : [...prev.tags, tag];
+          ? prev.tags
+          : [...prev.tags, tag];
       return { ...prev, tags: newTags };
     });
   };
@@ -151,7 +159,7 @@ function RateHospital() {
       newErrors.comment = 'Comment must be at least 10 characters';
     }
 
-   
+
 
     return newErrors;
   };
@@ -164,10 +172,27 @@ function RateHospital() {
 
     if (Object.keys(newErrors).length === 0) {
       console.log('Form submitted successfully:', formData);
+      dispatch(addHospitalReview(formData,hospitalId));
       // Handle successful submission
     }
+    
   };
 
+  useEffect(() => {
+    dispatch(fetchSingleHospital(hospitalId));
+  }, [dispatch])
+
+  useEffect(() => {
+    if (error) {
+      enqueueSnackbar(error, { variant: "error" });
+      dispatch(clearError());
+    }
+    if(message) {
+      enqueueSnackbar(message, { variant: "success" });
+      dispatch(clearMessage());
+      navigate(`/${hospitalId}/hospitalreview`);
+    }
+  }, [error,message]);
   return (
     <div className="min-h-screen bg-gradient-to-r  from-gray-200/20 to-purple-100 py-8 px-4">
       <div className="max-w-4xl mx-auto">
@@ -181,6 +206,7 @@ function RateHospital() {
         <HospitalInfo />
 
         <form onSubmit={handleSubmit} className="space-y-4 max-w-2xl mx-auto">
+          
           <RatingBox
             title="Overall Rating"
             titleKo="전체 평가"
@@ -194,7 +220,7 @@ function RateHospital() {
             descriptionKo="전반적인 경험은 어떠셨나요?"
             error={isSubmitted ? errors['ratings.overall'] : null}
           />
-
+          
           <RatingBox
             title="Patient Care"
             titleKo="환자 케어"
