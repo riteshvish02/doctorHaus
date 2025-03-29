@@ -25,11 +25,11 @@ const RatingBox = ({ title, titleKo, value, onChange, icon, description, descrip
   return (
     <div className="bg-white  rounded-xl p-4 shadow-md mb-4 max-w-2xl mx-auto">
       <div className="flex items-center gap-3 mb-3">
-        <div className="p-2 bg-blue-50 rounded-lg text-blue-600">{icon}</div>
+        <div className="p-2 bg-blue-50 rounded-lg scale-[1.5] mr-3 text-blue-600">{icon}</div>
         <div>
           <div className="flex flex-col">
-            <h3 className="font-medium text-gray-800 text-sm">{title}</h3>
-            <h4 className="text-gray-600 text-xs">{titleKo}</h4>
+            <h3 className="font-medium text-gray-800 text-md">{title}</h3>
+            <h4 className="text-gray-600 text-md">{titleKo}</h4>
           </div>
           {(description || descriptionKo) && (
             <div className="text-gray-500 text-xs">
@@ -39,18 +39,18 @@ const RatingBox = ({ title, titleKo, value, onChange, icon, description, descrip
           )}
         </div>
       </div>
-      <div className="space-y-2">
-        <div className="flex gap-1">
+      <div className="space-y-2 ">
+        <div className="flex gap-1 w-[35vh] mt-8 mx-auto">
           {[1, 2, 3, 4, 5].map((rating) => (
             <button
               key={rating}
               type="button"
               onClick={() => onChange(rating)}
-              className={`h-8 flex-1 cursor-pointer rounded-md transition-all duration-200 ${getBackgroundColor(rating, value)}`}
+              className={`h-8  flex-1 cursor-pointer rounded-lg transition-all duration-200 ${getBackgroundColor(rating, value)}`}
             />
           ))}
         </div>
-        <div className="flex justify-between items-center">
+        <div className="flex justify-between w-[35vh] items-center mx-auto">
           <span className="text-xs text-gray-500">1</span>
           <span className="text-sm font-medium text-gray-700">{getRatingText(value)}</span>
           <span className="text-xs text-gray-500">5</span>
@@ -62,7 +62,7 @@ const RatingBox = ({ title, titleKo, value, onChange, icon, description, descrip
 };
 
 
-const HospitalInfo = () => (
+const HospitalInfo = ({data}) => (
 
   <div className="bg-white rounded-xl p-6 shadow-md mb-8 max-w-2xl mx-auto">
     <div className="flex items-start gap-6">
@@ -71,27 +71,27 @@ const HospitalInfo = () => (
       </div>
       <div className="flex-1">
         <div className="flex items-center gap-2 mb-2">
-          <h2 className="text-2xl font-bold text-gray-800">Seoul National University Hospital</h2>
+          <h2 className="text-2xl font-bold text-gray-800">{data.name}</h2>
           <Award className="w-5 h-5 text-blue-500" />
         </div>
-        <p className="text-gray-600 text-sm mb-4">General Hospital • Established 1885</p>
+        <p className="text-gray-600 text-sm mb-4">{data.specialties.join(',  ')}</p>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div className="flex items-center gap-2 bg-gray-50 rounded-full p-2 text-sm">
             <MapPin className="w-4 h-4 text-blue-500" />
-            <span className="text-gray-700">101 Daehak-ro, Seoul</span>
+            <span className="text-gray-700">{data.address}</span>
           </div>
           <div className="flex items-center gap-2 bg-gray-50 rounded-full p-2 text-sm">
             <Phone className="w-4 h-4 text-blue-500" />
-            <span className="text-gray-700">+82-2-2072-2114</span>
+            <span className="text-gray-700">{data.emergencyContact}</span>
           </div>
           <div className="flex items-center gap-2 bg-gray-50 rounded-full p-2 text-sm">
             <Mail className="w-4 h-4 text-blue-500" />
-            <span className="text-gray-700">contact@snuh.org</span>
+            <span className="text-gray-700">{data.email}</span>
           </div>
           <div className="flex items-center gap-2 bg-gray-50 rounded-full p-2 text-sm">
             <Star className="w-4 h-4 text-yellow-400" />
-            <span className="text-gray-700">4.7/5 (1,256 reviews)</span>
+            <span className="text-gray-700">{data.rating}/5 ({data.reviews.length} reviews)</span>
           </div>
         </div>
       </div>
@@ -123,15 +123,7 @@ function RateHospital() {
   const [errors, setErrors] = useState({});
   const [isSubmitted, setIsSubmitted] = useState(false);
 
-  const hashtags = [
-    { en: "#ModernFacilities", ko: "#현대적시설" },
-    { en: "#ExcellentCare", ko: "#우수한케어" },
-    { en: "#CleanEnvironment", ko: "#청결한환경" },
-    { en: "#QuickService", ko: "#신속한서비스" },
-    { en: "#FriendlyStaff", ko: "#친절한직원" },
-    { en: "#AdvancedTechnology", ko: "#첨단기술" },
-    { en: "#GoodLocation", ko: "#좋은위치" }
-  ];
+ 
 
   const toggleTag = (tag) => {
     setFormData(prev => {
@@ -193,7 +185,7 @@ function RateHospital() {
       navigate(`/${hospitalId}/hospitalreview`);
     }
   }, [error,message]);
-  return (
+  return hospital && (
     <div className="min-h-screen bg-gradient-to-r  from-gray-200/20 to-purple-100 py-8 px-4">
       <div className="max-w-4xl mx-auto">
         <div className="text-center mb-8">
@@ -203,7 +195,7 @@ function RateHospital() {
           <p className="text-gray-600">귀하의 피드백은 의료 서비스 개선에 도움이 됩니다</p>
         </div>
 
-        <HospitalInfo />
+        <HospitalInfo data={hospital} />
 
         <form onSubmit={handleSubmit} className="space-y-4 max-w-2xl mx-auto">
           

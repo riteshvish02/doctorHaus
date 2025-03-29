@@ -8,74 +8,66 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useSnackbar } from 'notistack';
 import { format } from "date-fns";
 
-const hospitalData = {
-    name: "New York Presbyterian Hospital",
-    type: "General Hospital & Trauma Center",
-    location: "525 E 68th St, New York, NY 10065",
-    contact: {
-        phone: "+1 (212) 746-5454",
-        email: "contact@nyp.org",
-        website: "www.nyp.org"
-    },
-    ratings: {
-        overall: 4.2,
-        totalReviews: 856,
-        criteria: {
-            patientCare: 4.5,
-            waitingTime: 3.8,
-            facilities: 4.7,
-            staffBehavior: 4.3,
-            cleanliness: 4.6,
-            emergencyServices: 4.4,
-            accessibility: 4.2,
-            technology: 4.5,
-            expertise: 4.7
-        }
-    },
-    features: [
-        "24/7 Emergency Services",
-        "Advanced Imaging Center",
-        "Level 1 Trauma Center",
-        "Teaching Hospital",
-        "Research Facility"
-    ]
+const AverageData = {
+    patientCare: 0,
+    waitingTime: 0,
+    facilities: 0,
+    staffBehavior: 0,
+    cleanliness: 0,
+    emergencyServices: 0,
+    accessibility: 0,
+    technology: 0,
+    expertise: 0,
 };
 
+function calculateAvgreviews(hospital){
+    console.log(hospital);
+    
+    if(hospital.reviews.length > 0 ){
+        hospital.reviews.forEach((review,index)=>{
+            AverageData['patientCare'] += review.patientCare;
+            AverageData['waitingTime'] += review.waitingTime;
+            AverageData['facilities'] += review.facilities;
+            AverageData['staffBehavior'] += review.staffBehavior;
+            AverageData['cleanliness'] += review.cleanliness;
+            AverageData['emergencyServices'] += review.emergencyServices;
+            AverageData['accessibility'] += review.accessibility;
+            AverageData['technology'] += review.technology;
+            AverageData['expertise'] += review.expertise;
+        })
+        const length = hospital.reviews.length;
+        AverageData['patientCare'] = AverageData['patientCare']/length;
+        AverageData['waitingTime'] = AverageData['waitingTime']/length;
+        AverageData['facilities'] = AverageData['facilities']/length;
+        AverageData['staffBehavior'] = AverageData['staffBehavior']/length;
+        AverageData['cleanliness'] = AverageData['cleanliness']/length;
+        AverageData['emergencyServices'] = AverageData['emergencyServices']/length;
+        AverageData['accessibility'] = AverageData['accessibility']/length;
+        AverageData['technology'] = AverageData['technology']/length;
+        AverageData['expertise'] = AverageData['expertise']/length;
+        }
+        console.log(AverageData);
+        
+}
+
 const ratingCards = [
-    { icon: Heart, label: "Patient Care", value: hospitalData.ratings.criteria.patientCare, color: "text-rose-500", bgColor: "bg-rose-100" },
-    { icon: Clock, label: "Waiting Time", value: hospitalData.ratings.criteria.waitingTime, color: "text-amber-500", bgColor: "bg-amber-100" },
-    { icon: Building2, label: "Facilities", value: hospitalData.ratings.criteria.facilities, color: "text-blue-500", bgColor: "bg-blue-100" },
-    { icon: Users, label: "Staff Behavior", value: hospitalData.ratings.criteria.staffBehavior, color: "text-indigo-500", bgColor: "bg-indigo-100" },
-    { icon: Sparkles, label: "Cleanliness", value: hospitalData.ratings.criteria.cleanliness, color: "text-green-500", bgColor: "bg-green-100" },
-    { icon: Siren, label: "Emergency Services", value: hospitalData.ratings.criteria.emergencyServices, color: "text-red-500", bgColor: "bg-red-100" },
-    { icon: Wheelchair, label: "Accessibility", value: hospitalData.ratings.criteria.accessibility, color: "text-teal-500", bgColor: "bg-teal-100" },
-    { icon: Stethoscope, label: "Technology", value: hospitalData.ratings.criteria.technology, color: "text-cyan-500", bgColor: "bg-cyan-100" },
-    { icon: ThumbsUp, label: "Expertise", value: hospitalData.ratings.criteria.expertise, color: "text-emerald-500", bgColor: "bg-emerald-100" }
+    { icon: Heart, label: "Patient Care", value:AverageData.patientCare, color: "text-rose-500", bgColor: "bg-rose-100" },
+    { icon: Clock, label: "Waiting Time", value:AverageData.waitingTime, color: "text-amber-500", bgColor: "bg-amber-100" },
+    { icon: Building2, label: "Facilities", value:AverageData.facilities, color: "text-blue-500", bgColor: "bg-blue-100" },
+    { icon: Users, label: "Staff Behavior", value:AverageData.staffBehavior, color: "text-indigo-500", bgColor: "bg-indigo-100" },
+    { icon: Sparkles, label: "Cleanliness", value:AverageData.cleanliness, color: "text-green-500", bgColor: "bg-green-100" },
+    { icon: Siren, label: "Emergency Services", value:AverageData.emergencyServices, color: "text-red-500", bgColor: "bg-red-100" },
+    { icon: Wheelchair, label: "Accessibility", value:AverageData.accessibility, color: "text-teal-500", bgColor: "bg-teal-100" },
+    { icon: Stethoscope, label: "Technology", value:AverageData.technology, color: "text-cyan-500", bgColor: "bg-cyan-100" },
+    { icon: ThumbsUp, label: "Expertise", value:AverageData.expertise, color: "text-emerald-500", bgColor: "bg-emerald-100" }
 ];
 
-const userReviews = [
-    {
-        id: 1,
-        date: "Jan 29th, 2025",
-        rating: 3.6,
-        comment: "FAMU is a good school if your main focus is social life and connections. In terms of dorms, not so much. In towers, the elevators haven't worked for 3+ months. Plus, the laundry rooms are kept dirty, and malfunction. We also deal with rude staff, especially in top-cafe. Lastly, financial aid who although are low-staffed rarely get anything done.",
-        ratings: {
-            patientCare: 4,
-            waitingTime: 1,
-            facilities: 4,
-            staffBehavior: 5,
-            cleanliness: 4,
-            emergencyServices: 3,
-            accessibility: 4,
-            technology: 5,
-            expertise: 5
-        },
-        helpful: 0,
-        notHelpful: 0
-    }
-];
+
 
 function RatingCard({ icon: Icon, label, value, color, bgColor }) {
+    let str = label.replace(/\s+/g, "");
+    let rate = str.charAt(0).toLowerCase() + str.slice(1);
+    const newValue = value+AverageData[rate];
     return (
         <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -90,14 +82,14 @@ function RatingCard({ icon: Icon, label, value, color, bgColor }) {
                 <div>
                     <Text className="font-medium">{label}</Text>
                     <div className="flex items-center mt-1">
-                        <Text className="text-xl font-bold mr-2">{value.toFixed(1)}</Text>
+                        <Text className="text-xl font-bold mr-2">{newValue.toFixed(1)}</Text>
                         <div className="flex">
                             {[1, 2, 3, 4, 5].map((star) => (
                                 <Star
                                     key={star}
-                                    className={`w-4 h-4 ${star <= value
+                                    className={`w-4 h-4 ${star <= newValue
                                         ? 'fill-yellow-400 text-yellow-400'
-                                        : 'text-gray-200'
+                                        : 'text-black/25'
                                         }`}
                                 />
                             ))}
@@ -141,7 +133,7 @@ function UserReviewCard({ review }) {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="bg-black/5 rounded-lg p-4 md:p-6"
+            className="bg-black/4 rounded-lg p-4 md:p-6"
         >
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-2">
                 <Text className="text-sm text-gray-500"><span className='text-black font-medium'>Created At</span> : {format(new Date(review.createdAt), "PPpp")}</Text>
@@ -153,7 +145,7 @@ function UserReviewCard({ review }) {
                 </div>
             </div>
 
-            <Text className="text-gray-900 mb-6 text-sm sm:text-base">{review.comment}</Text>
+            <Text className="text-gray-900 mb-6 text-sm sm:text-base p-3 bg-gray-50 rounded-lg">{review.comment}</Text>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4">
                 <RatingBlocks label="Patient Care" value={review.patientCare} color={getRatingColor(review.patientCare)} />
@@ -189,6 +181,9 @@ function Hospitalreview() {
     const dispatch = useDispatch();
     const navigate = useNavigate();
     const {error,hospital} = useSelector(state => state.Hospital)
+    if(hospital){
+        calculateAvgreviews(hospital);
+    }
     const hospitalId = useParams().id;
     useEffect(() => {
         dispatch(fetchSingleHospital(hospitalId));
@@ -214,38 +209,38 @@ function Hospitalreview() {
                         <div className="flex-grow">
                             <Title className="text-2xl mb-2">{hospital.name}</Title>
                                 <h2 className='text-gray-900 text-lg'>Specialties :</h2>
-                            <Text className="text-gray-600 mb-4 flex items-center space-x-2">
-                                <span className="text-gray-600">{hospital.specialties.join(',  ')}</span>
+                            <Text className="text-gray-600 text-sm mb-4 flex items-center space-x-2">
+                                <span className="text-gray-600 text-sm">{hospital.specialties.join(',  ')}</span>
                             </Text>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div className="flex items-center space-x-2">
+                                <div className="flex items-center space-x-2 bg-black/4 p-3 rounded-lg">
                                     <MapPin className="w-5 h-5 text-gray-400" />
                                     <Text>{hospital.address}</Text>
                                 </div>
-                                <div className="flex items-center space-x-2">
+                                <div className="flex items-center space-x-2 bg-black/4 p-3 rounded-lg">
                                     <Phone className="w-5 h-5 text-gray-400" />
                                     <Text>+91 {hospital.emergencyContact}</Text>
                                 </div>
-                                <div className="flex items-center space-x-2">
+                                <div className="flex items-center space-x-2 bg-black/4 p-3 rounded-lg">
                                     <Mail className="w-5 h-5 text-gray-400" />
                                     <Text>{hospital.email}</Text>
                                 </div>
-                                <div className="flex items-center space-x-2">
+                                <div className="flex items-center space-x-2 bg-black/4 p-3 rounded-lg">
                                     <Globe className="w-5 h-5 text-gray-400" />
-                                    <Text>{hospital.website}</Text>
+                                    <Text><Link to={`${hospital.website}`}>{hospital.website}</Link></Text>
                                 </div>
                             </div>
                         </div>
                         <div className="text-center md:text-right">
-                            <div className="bg-blue-50 rounded-xl p-6">
+                            <div className="bg-black/4 rounded-xl p-6">
                                 <Metric className="text-4xl mb-2">{hospital.rating.toFixed(1)}</Metric>
-                                <div className="flex justify-center space-x-1 mb-2">
+                                <div className="flex justify-center  space-x-1 mb-2">
                                     {[1, 2, 3, 4, 5].map((star) => (
                                         <Star
                                             key={star}
                                             className={`w-6 h-6 ${star <= hospital.rating
                                                 ? 'fill-yellow-400 text-yellow-400'
-                                                : 'text-gray-200'
+                                                : 'text-black/20'
                                                 }`}
                                         />
                                     ))}
@@ -264,7 +259,7 @@ function Hospitalreview() {
                             {hospital.facilities.map((feature, index) => (
                                 <div
                                     key={index}
-                                    className="bg-gray-50 rounded-lg p-3 flex items-center space-x-2"
+                                    className="bg-black/4 rounded-lg p-3 flex items-center space-x-2"
                                 >
                                     <ShieldCheck className="w-5 h-5 text-green-500" />
                                     <Text className="text-sm">{feature}</Text>
@@ -283,14 +278,14 @@ function Hospitalreview() {
                     </div>
                 </Card>
 
-                <div className="space-y-4">
+                <div className="space-y-4 w-[80%] mx-auto">
                     <div className="flex justify-between items-center">
                         <Title className="text-xl font-bold">{hospital.reviews.length} reviews</Title>
                     </div>
 
                     <div className="space-y-4">
                         {hospital.reviews.map((review) => (
-                            <UserReviewCard key={review.id} review={review} />
+                            <UserReviewCard key={review._id} review={review} />
                         ))}
                     </div>
                 </div>
