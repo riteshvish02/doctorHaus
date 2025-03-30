@@ -1,6 +1,9 @@
-import React, { useState } from 'react';
-import { Star, Clock, Stethoscope, MessageSquare, Brain, Hash, User, MapPin, Phone, Mail, Award } from 'lucide-react';
-
+import React, { useEffect, useState } from 'react';
+import { Star, Clock, Stethoscope, MessageSquare, Brain, Hash, User, MapPin, Phone, Mail, Award, Briefcase } from 'lucide-react';
+import { fetchSingleDoctor, clearError, clearMessage, addDoctorReview } from "../store/actions/doctoraction"
+import { useDispatch, useSelector } from 'react-redux';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useSnackbar } from 'notistack';
 const RatingBox = ({ title, titleKo, value, onChange, icon, description, descriptionKo, error }) => {
   const getBackgroundColor = (rating, currentValue) => {
     if (rating === 1) return currentValue >= 1 ? 'bg-red-500' : 'bg-gray-200';
@@ -20,13 +23,13 @@ const RatingBox = ({ title, titleKo, value, onChange, icon, description, descrip
   };
 
   return (
-    <div className="bg-white rounded-xl p-4 shadow-md mb-4 max-w-2xl mx-auto">
+    <div className="bg-white  rounded-xl p-4 shadow-md mb-4 max-w-2xl mx-auto">
       <div className="flex items-center gap-3 mb-3">
-        <div className="p-2 bg-blue-50 rounded-lg text-blue-600">{icon}</div>
+        <div className="p-2 bg-blue-50 rounded-lg scale-[1.5] mr-3 text-blue-600">{icon}</div>
         <div>
           <div className="flex flex-col">
-            <h3 className="font-medium text-gray-800 text-sm">{title}</h3>
-            <h4 className="text-gray-600 text-xs">{titleKo}</h4>
+            <h3 className="font-medium text-gray-800 text-md">{title}</h3>
+            <h4 className="text-gray-600 text-md">{titleKo}</h4>
           </div>
           {(description || descriptionKo) && (
             <div className="text-gray-500 text-xs">
@@ -36,18 +39,18 @@ const RatingBox = ({ title, titleKo, value, onChange, icon, description, descrip
           )}
         </div>
       </div>
-      <div className="space-y-2">
-        <div className="flex gap-1">
+      <div className="space-y-2 ">
+        <div className="flex gap-1 w-[35vh] mt-8 mx-auto">
           {[1, 2, 3, 4, 5].map((rating) => (
             <button
               key={rating}
               type="button"
               onClick={() => onChange(rating)}
-              className={`h-8 flex-1 rounded-md transition-all duration-200 ${getBackgroundColor(rating, value)}`}
+              className={`h-8  flex-1 cursor-pointer rounded-lg transition-all duration-200 ${getBackgroundColor(rating, value)}`}
             />
           ))}
         </div>
-        <div className="flex justify-between items-center">
+        <div className="flex justify-between w-[35vh] items-center mx-auto">
           <span className="text-xs text-gray-500">1</span>
           <span className="text-sm font-medium text-gray-700">{getRatingText(value)}</span>
           <span className="text-xs text-gray-500">5</span>
@@ -63,13 +66,12 @@ const HashtagButton = ({ tag, tagKo, selected, onClick, disabled }) => (
     type="button"
     onClick={onClick}
     disabled={disabled}
-    className={`px-4 py-1.5 rounded-full text-xs font-medium transition-all duration-200 ${
-      selected
-        ? 'bg-blue-500 text-white'
-        : disabled
+    className={`px-4 py-1.5 rounded-full text-xs font-medium transition-all duration-200 ${selected
+      ? 'bg-blue-500 text-white'
+      : disabled
         ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
         : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-    }`}
+      }`}
   >
     <div className="flex flex-col items-center">
       <span>{tag}</span>
@@ -78,7 +80,7 @@ const HashtagButton = ({ tag, tagKo, selected, onClick, disabled }) => (
   </button>
 );
 
-const DoctorInfo = () => (
+const DoctorInfo = ({ doctor }) => (
   <div className="bg-white rounded-xl p-6 shadow-md mb-8 max-w-2xl mx-auto">
     <div className="flex items-start gap-6">
       <div className="w-24 h-24 rounded-full bg-blue-50 flex items-center justify-center shrink-0">
@@ -86,27 +88,27 @@ const DoctorInfo = () => (
       </div>
       <div className="flex-1">
         <div className="flex items-center gap-2 mb-2">
-          <h2 className="text-2xl font-bold text-gray-800">Dr. Sarah Johnson</h2>
+          <h2 className="text-2xl font-bold text-gray-800">{doctor.name}</h2>
           <Award className="w-5 h-5 text-blue-500" />
         </div>
-        <p className="text-gray-600 text-sm mb-4">Cardiologist • 15 years experience</p>
-        
+        <p className="text-gray-600 text-sm mb-4">{doctor.specialty.join(', ')} specialist • {doctor.experience} years experience</p>
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div className="flex items-center gap-2 bg-gray-50 rounded-full p-2 text-sm">
             <MapPin className="w-4 h-4 text-blue-500" />
-            <span className="text-gray-700">123 Medical Center, NY</span>
+            <span className="text-gray-700">work for {doctor.hospital.name},{doctor.country}</span>
           </div>
           <div className="flex items-center gap-2 bg-gray-50 rounded-full p-2 text-sm">
             <Phone className="w-4 h-4 text-blue-500" />
-            <span className="text-gray-700">(555) 123-4567</span>
+            <span className="text-gray-700">{doctor.phone}</span>
           </div>
           <div className="flex items-center gap-2 bg-gray-50 rounded-full p-2 text-sm">
             <Mail className="w-4 h-4 text-blue-500" />
-            <span className="text-gray-700">dr.johnson@medical.com</span>
+            <span className="text-gray-700">{doctor.email}</span>
           </div>
           <div className="flex items-center gap-2 bg-gray-50 rounded-full p-2 text-sm">
             <Star className="w-4 h-4 text-yellow-400" />
-            <span className="text-gray-700">4.8/5 (256 reviews)</span>
+            <span className="text-gray-700">{doctor.rating}/5 ({doctor.reviews.length} reviews)</span>
           </div>
         </div>
       </div>
@@ -132,7 +134,11 @@ function RateDoctor() {
 
   const [errors, setErrors] = useState({});
   const [isSubmitted, setIsSubmitted] = useState(false);
-
+  const { enqueueSnackbar } = useSnackbar();
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const { error, doctor, message } = useSelector(state => state.Doctor)
+  const doctorId = useParams().id;
   const hashtags = [
     { en: "#KindAndCaring", ko: "#친절함" },
     { en: "#GreatListener", ko: "#경청" },
@@ -148,15 +154,15 @@ function RateDoctor() {
     { en: "#Late", ko: "#지각" },
     { en: "#PoorCommunication", ko: "#소통부족" }
   ];
-  
+
 
   const toggleTag = (tag) => {
     setFormData(prev => {
       const newTags = prev.tags.includes(tag)
         ? prev.tags.filter(t => t !== tag)
         : prev.tags.length >= 4
-        ? prev.tags
-        : [...prev.tags, tag];
+          ? prev.tags
+          : [...prev.tags, tag];
       return { ...prev, tags: newTags };
     });
   };
@@ -192,11 +198,26 @@ function RateDoctor() {
 
     if (Object.keys(newErrors).length === 0) {
       console.log('Form submitted successfully:', formData);
+      dispatch(addDoctorReview(formData, doctorId));
       // Handle successful submission
     }
   };
+  useEffect(() => {
+    dispatch(fetchSingleDoctor(doctorId));
+  }, [dispatch])
 
-  return (
+  useEffect(() => {
+    if (error) {
+      enqueueSnackbar(error, { variant: "error" });
+      dispatch(clearError());
+    }
+    if (message) {
+      enqueueSnackbar(message, { variant: "success" });
+      dispatch(clearMessage());
+      navigate(`/${doctorId}/doctorreview`);
+    }
+  }, [error, message]);
+  return doctor && (
     <div className="min-h-screen bg-gradient-to-r  from-gray-200/20 to-purple-100 py-8 px-4">
       <div className="max-w-4xl mx-auto">
         <div className="text-center mb-8">
@@ -206,7 +227,7 @@ function RateDoctor() {
           <p className="text-gray-600">귀하의 피드백은 다른 사람들의 현명한 결정에 도움이 됩니다</p>
         </div>
 
-        <DoctorInfo />
+        <DoctorInfo doctor={doctor} />
 
         <form onSubmit={handleSubmit} className="space-y-4 max-w-2xl mx-auto">
           <RatingBox
@@ -246,7 +267,17 @@ function RateDoctor() {
             icon={<MessageSquare className="w-4 h-4" />}
             error={isSubmitted ? errors['ratings.clarityInExplanation'] : null}
           />
-
+          <RatingBox
+            title="Experience & Expertise"
+            titleKo="경험 및 전문성"
+            value={formData.ratings.experienceAndExpertise}
+            onChange={(value) => setFormData(prev => ({
+              ...prev,
+              ratings: { ...prev.ratings, experienceAndExpertise: value }
+            }))}
+            icon={<Briefcase className="w-4 h-4" />}
+            error={isSubmitted ? errors['ratings.experienceAndExpertise'] : null}
+          />
           <RatingBox
             title="Communication Skills"
             titleKo="의사소통 능력"

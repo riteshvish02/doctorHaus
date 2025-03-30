@@ -125,16 +125,6 @@ function RateHospital() {
 
  
 
-  const toggleTag = (tag) => {
-    setFormData(prev => {
-      const newTags = prev.tags.includes(tag)
-        ? prev.tags.filter(t => t !== tag)
-        : prev.tags.length >= 4
-          ? prev.tags
-          : [...prev.tags, tag];
-      return { ...prev, tags: newTags };
-    });
-  };
 
   const validateForm = () => {
     const newErrors = {};

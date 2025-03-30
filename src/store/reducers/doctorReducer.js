@@ -26,6 +26,11 @@ export const doctorSlice = createSlice({
       state.doctors = action.payload;
       state.error = null;
     },
+    isSuccess: (state, action) => {
+      state.loading = false;
+      state.message = action.payload;
+      state.error = null;
+    },
     isRequest: (state, action) => {
       state.loading = true;
     },
@@ -35,6 +40,9 @@ export const doctorSlice = createSlice({
     clearDoctor: (state) => {
       state.doctor = null;
     },
+    clearMessage: (state) => {
+      state.message = null;
+   }
   },
 });
 
@@ -44,7 +52,11 @@ export const {
     isDoctorsSuccess,
     isRequest,
     clearError,
-    clearDoctor } =
+    clearDoctor,
+    clearMessage,
+    isSuccess
+
+   } =
   doctorSlice.actions;
 
 export default doctorSlice.reducer;

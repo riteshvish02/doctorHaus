@@ -1,12 +1,14 @@
 import axios from "../../utils/Axios";
-import { isRequest, isDoctorFail, isDoctorSuccess, isDoctorsSuccess } from "../reducers/doctorReducer";
+import { isRequest, isDoctorFail, isDoctorSuccess, isDoctorsSuccess,isSuccess } from "../reducers/doctorReducer";
+export { clearError, clearMessage } from "../reducers/doctorReducer";
+import { isUserFail } from "../reducers/usersReducer";
 export const createDoctor = (info, navigate, enqueueSnackbar) => async (dispatch) => {
     dispatch(isRequest());
     try {
       const { data } = await axios.post("/api/v1/doctors/add-doctor", info);
       if (data?.SuccessResponse?.success) {
         dispatch(isDoctorSuccess(data.SuccessResponse.data));
-        enqueueSnackbar("doctor added successfully", { variant: "success" });
+        enqueueSnackbar("Doctor added successfully", { variant: "success" });
         navigate("/");
       } else {
         throw new Error(data?.ErrorResponse?.message || "Failed to create");
@@ -44,3 +46,30 @@ export const createDoctor = (info, navigate, enqueueSnackbar) => async (dispatch
     }
   };
   
+  export const addDoctorReview = (info, id) => async (dispatch) => {
+    dispatch(isRequest());
+    try {
+      const token = localStorage.getItem("userToken");
+  
+      if (!token) {
+        dispatch(isUserFail("Please login to continue"));
+        return;
+      }
+      const { data } = await axios.post(`/api/v1/doctor-reviews/${id}`,info,{
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      });
+      console.log(data, "rate data");
+  
+      if (data?.SuccessResponse?.success) {
+        dispatch(isSuccess(data.SuccessResponse.message));
+      } else {
+        throw new Error(
+          data?.ErrorResponse?.message || "something wrong happened"
+        );
+      }
+    } catch (error) {
+      dispatch(isDoctorFail(error.message));
+    }
+  };

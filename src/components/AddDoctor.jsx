@@ -1,19 +1,19 @@
 import React, { useEffect, useState } from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Stethoscope, User, Calendar, GraduationCap, Plus, X, Award } from 'lucide-react';
+import { Stethoscope, User, Calendar, GraduationCap, Plus, X, Award, UserCheck, Clock, Mail, Phone } from 'lucide-react';
 import { clsx } from 'clsx';
 import { doctorSchema } from '../lib/Validation';
 import { FormInput, FormToggle } from '../lib/FormInput';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-import {createDoctor} from "../store/actions/doctoraction"
+import { createDoctor } from "../store/actions/doctoraction"
 import { useSnackbar } from 'notistack';
 export default function AddDoctor() {
   const [specialtyInput, setSpecialtyInput] = useState('');
   const [certificationInput, setCertificationInput] = useState('');
-  const { enqueueSnackbar } = useSnackbar(); 
-  const {error,doctor} = useSelector((state) => state.Doctor);
+  const { enqueueSnackbar } = useSnackbar();
+  const { error, doctor } = useSelector((state) => state.Doctor);
   const dispatch = useDispatch();
   const navigate = useNavigate()
   const methods = useForm({
@@ -55,20 +55,20 @@ export default function AddDoctor() {
     methods.setValue('certifications', current.filter((_, i) => i !== index));
   };
 
-  
+
   const specialties = methods.watch('specialties') || [];
   const certifications = methods.watch('certifications') || [];
-  
+
   const onSubmit = (data) => {
     console.log(data);
     // Handle form submission
-    dispatch(createDoctor(data,navigate,enqueueSnackbar));
+    dispatch(createDoctor(data, navigate, enqueueSnackbar));
   };
-   useEffect(()=>{
-      if(error){
-        enqueueSnackbar(error, { variant: 'error' });
-      }
-  },[error])
+  useEffect(() => {
+    if (error) {
+      enqueueSnackbar(error, { variant: 'error' });
+    }
+  }, [error])
   return (
     <div className="min-h-screen inset-0 bg-gradient-to-r from-gray-200/20 to-purple-100 py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-2xl mx-auto">
@@ -96,7 +96,12 @@ export default function AddDoctor() {
                 placeholder="e.g., Seoul Medical Center / 예: 서울의료원"
                 icon={<Stethoscope size={20} />}
               />
-
+              <FormInput
+                label="Availability / 이용 가능 시간"
+                name="availability"
+                placeholder="Mon-Fri 9:00-18:00 / 월-금 9:00-18:00"
+                icon={<Clock size={20} />}
+              />
               <FormInput
                 label="Country / 국가"
                 name="country"
@@ -197,6 +202,14 @@ export default function AddDoctor() {
                 min="0"
                 icon={<Calendar size={20} />}
               />
+              <FormInput
+                label="Patients Handled / 진료 환자 수"
+                name="patientsHandled"
+                type="number"
+                min="0"
+                placeholder="Enter number of patients / 환자 수 입력"
+                icon={<UserCheck size={20} />}
+              />
 
               <FormInput
                 label="Education / 학력"
@@ -204,7 +217,18 @@ export default function AddDoctor() {
                 placeholder="e.g., Seoul National University Medical School / 예: 서울대학교 의과대학"
                 icon={<GraduationCap size={20} />}
               />
-
+              <FormInput
+                label="Email / 이메일"
+                name="email"
+                placeholder="contact@example.com / contact@example.com"
+                icon={<Mail size={20} />}
+              />
+              <FormInput
+                label="Phone Number / 전화번호"
+                name="phone"
+                placeholder="02-1234-5678"
+                icon={<Phone size={20} />}
+              />
               <FormToggle
                 label="Available for urgent care / 응급 진료 가능"
                 name="providesUrgentCare"
