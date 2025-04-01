@@ -219,15 +219,7 @@ function Hospitalreview() {
                                 </div>
                                 <div className="flex items-center space-x-2 bg-black/4 p-3 rounded-lg">
                                     <Phone className="w-5 h-5 text-gray-400" />
-                                    <Text>+91 {hospital.emergencyContact}</Text>
-                                </div>
-                                <div className="flex items-center space-x-2 bg-black/4 p-3 rounded-lg">
-                                    <Mail className="w-5 h-5 text-gray-400" />
-                                    <Text>{hospital.email}</Text>
-                                </div>
-                                <div className="flex items-center space-x-2 bg-black/4 p-3 rounded-lg">
-                                    <Globe className="w-5 h-5 text-gray-400" />
-                                    <Text><Link to={`${hospital.website}`}>{hospital.website}</Link></Text>
+                                    <Text>+91 {hospital.phone}</Text>
                                 </div>
                             </div>
                         </div>
@@ -250,21 +242,6 @@ function Hospitalreview() {
                             <Link to={`/${hospital._id}/ratehospital`} className="mt-4 w-full justify-center flex items-center bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors">
                                 Write a Review
                             </Link>
-                        </div>
-                    </div>
-
-                    <div className="mb-8">
-                        <Title className="mb-4">Hospital Facilites</Title>
-                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-                            {hospital.facilities.map((feature, index) => (
-                                <div
-                                    key={index}
-                                    className="bg-black/4 rounded-lg p-3 flex items-center space-x-2"
-                                >
-                                    <ShieldCheck className="w-5 h-5 text-green-500" />
-                                    <Text className="text-sm">{feature}</Text>
-                                </div>
-                            ))}
                         </div>
                     </div>
 

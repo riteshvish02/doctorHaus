@@ -6,6 +6,7 @@ const initialState = {
   loading: false,
   error: null,
   message: null,
+  searchResults: [],
 };
 
 export const hospitalSlice = createSlice({
@@ -15,6 +16,11 @@ export const hospitalSlice = createSlice({
     isHospitalSuccess: (state, action) => {
       state.loading = false;
       state.hospital = action.payload;
+      state.error = null;
+    },
+    isSearchSuccess: (state, action) => {
+      state.loading = false;
+      state.searchResults = action.payload;
       state.error = null;
     },
     isHospitalFail: (state, action) => {
@@ -40,6 +46,9 @@ export const hospitalSlice = createSlice({
     clearHospital: (state) => {
       state.hospital = null;
     },
+    clearHospitals: (state) => {
+      state.hospitals = [];
+    },
     clearMessage: (state) => {
       state.message = null;
    }
@@ -54,7 +63,9 @@ export const {
     clearError,
     clearHospital,
     isSuccess,
-    clearMessage
+    clearMessage,
+    isSearchSuccess,
+    clearHospitals
    } =
   hospitalSlice.actions;
 

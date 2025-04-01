@@ -83,12 +83,9 @@ const HospitalInfo = ({data}) => (
           </div>
           <div className="flex items-center gap-2 bg-gray-50 rounded-full p-2 text-sm">
             <Phone className="w-4 h-4 text-blue-500" />
-            <span className="text-gray-700">{data.emergencyContact}</span>
+            <span className="text-gray-700">{data.phone}</span>
           </div>
-          <div className="flex items-center gap-2 bg-gray-50 rounded-full p-2 text-sm">
-            <Mail className="w-4 h-4 text-blue-500" />
-            <span className="text-gray-700">{data.email}</span>
-          </div>
+         
           <div className="flex items-center gap-2 bg-gray-50 rounded-full p-2 text-sm">
             <Star className="w-4 h-4 text-yellow-400" />
             <span className="text-gray-700">{data.rating}/5 ({data.reviews.length} reviews)</span>

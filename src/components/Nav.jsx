@@ -126,64 +126,20 @@ const Nav = () => {
       }
     }, [dispatch]);
   return (
-    <div className="md:p-3 w-full h-fit z-50 fixed">
-      <nav className="bg-gray-600/40 md:border md:border-gray-400 backdrop-blur-lg w-full md:rounded-3xl shadow-sm">
+    <div className=" w-full z-50 fixed">
+      <nav className="bg-white h-full shadow-2xl">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-24">
+          <div className="flex items-center justify-between h-18">
             {/* Logo */}
-            <div className="flex items-center space-x-8">
+            <div className="flex items-center space-x-8 bg-amber-300">
               <div className="flex items-center">
                 <div className="ml-3">
-                  <span className="text-2xl font-bold bg-gradient-to-r from-indigo-600 to-blue-500 text-transparent bg-clip-text">
-                    DoctorHaus
-                  </span>
-                  <span className="hidden md:block text-xs text-gray-50 -mt-1">
-                    나에게 맞는 의사 찾기
-                  </span>
+                <img src="./logo.png" className=" w-28 md:w-32 absolute top-[-2px] md:top-[5px] left-[-5px] md:left-[] rounded-r-[40px]"/>
                 </div>
               </div>
             </div>
 
-            {/* Search Bar */}
-            <div className="hidden md:block flex-1 max-w-lg mx-8 relative">
-              <form onSubmit={handleSearch} className="relative">
-                <div
-                  ref={searchRef}
-                  className="relative transition-all duration-300 ease-in-out"
-                >
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={handleSearchChange}
-                    onFocus={handleSearchFocus}
-                    onBlur={handleSearchBlur}
-                    placeholder="Search for doctors, specialties, or hospitals..."
-                    className={`w-full px-12 py-3 rounded-full bg-white/10 border ${
-                      searchError ? 'border-red-400' : isSearchFocused ? 'border-blue-400' : 'border-gray-300/30'
-                    } text-white placeholder-gray-300 focus:outline-none focus:ring-2 ${
-                      searchError ? 'focus:ring-red-400' : 'focus:ring-blue-500'
-                    } transition-all duration-300`}
-                  />
-                  <div className="absolute left-4 top-1/2 transform -translate-y-1/2">
-                    <Search className={`h-5 w-5 ${searchError ? 'text-red-400' : isSearchFocused ? 'text-blue-400' : 'text-gray-300'}`} />
-                  </div>
-                  {searchQuery && (
-                    <button
-                      type="button"
-                      onClick={() => setSearchQuery('')}
-                      className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-300 hover:text-white"
-                    >
-                      <X className="h-5 w-5" />
-                    </button>
-                  )}
-                </div>
-                {searchError && (
-                  <div className="absolute -bottom-6 left-0 text-sm text-red-400">
-                    {searchError}
-                  </div>
-                )}
-              </form>
-            </div>
+           
 
             {/* Desktop Navigation */}
             <div className="hidden md:flex items-center space-x-4">
@@ -191,16 +147,16 @@ const Nav = () => {
                 <div className="relative">
                   <button
                     onClick={() => setIsProfileOpen(!isProfileOpen)}
-                    className="flex items-center cursor-pointer text-white hover:text-gray-200 transition-colors"
+                    className="flex items-center cursor-pointer  hover:text-gray-200 transition-colors"
                   >
-                    <User className="h-7 w-7" />
+                    <User className="h-7 w-7 text-black/45" />
                   </button>
 
                   {/* Profile Dropdown */}
                   {isProfileOpen && (
                     <div
                       ref={profileRef}
-                      className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg py-2"
+                      className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg border-2 border-black/25  py-2"
                     >
                       <Link
                         to="/profile"
@@ -255,16 +211,16 @@ const Nav = () => {
                   )}
                 </div>
               ) : (
-                <div className="flex items-center space-x-4">
+                <div className="flex items-center  space-x-4">
                   <Link
                     to="/register"
-                    className="text-gray-50 cursor-pointer hover:text-gray-200 px-4 py-3 rounded-lg transition-colors"
+                    className="px-4 py-2 text-sm font-medium text-gray-700 border border-gray-300 rounded hover:bg-gray-100"
                   >
                     회원가입
                   </Link>
                   <Link
                     to="/login"
-                    className="bg-gradient-to-r from-blue-500 to-indigo-500 text-gray-50 px-6 py-3 cursor-pointer rounded-lg hover:opacity-90 transition-opacity"
+                    className="px-4 py-2 text-sm font-medium text-white bg-blue-500 rounded hover:bg-blue-600"
                   >
                     로그인
                   </Link>
@@ -278,118 +234,83 @@ const Nav = () => {
                 onClick={() => setIsOpen(!isOpen)}
                 className="text-white hover:text-gray-200 focus:outline-none transition-colors p-2"
               >
-                {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+                {isOpen ? <X className="h-6 w-6 text-black/45" /> : <Menu className="h-6 w-6 text-black/45" />}
               </button>
             </div>
           </div>
 
-          {/* Mobile Search Bar */}
-          <div className="md:hidden pb-4">
-            <form onSubmit={handleSearch} className="relative">
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={handleSearchChange}
-                onFocus={handleSearchFocus}
-                onBlur={handleSearchBlur}
-                placeholder="의사 또는 병원 검색..."
-                className={`w-full px-12 py-3 rounded-full bg-white/10 border ${
-                  searchError ? 'border-red-400' : isSearchFocused ? 'border-blue-400' : 'border-gray-300/30'
-                } text-white placeholder-gray-300 focus:outline-none focus:ring-2 ${
-                  searchError ? 'focus:ring-red-400' : 'focus:ring-blue-500'
-                } transition-all duration-300`}
-              />
-              <div className="absolute left-4 top-1/2 transform -translate-y-1/2">
-                <Search className={`h-5 w-5 ${searchError ? 'text-red-400' : isSearchFocused ? 'text-blue-400' : 'text-gray-300'}`} />
-              </div>
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery('')}
-                  className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-300 hover:text-white"
-                >
-                  <X className="h-5 w-5" />
-                </button>
-              )}
-              {searchError && (
-                <div className="absolute -bottom-6 left-0 text-sm text-red-400">
-                  {searchError}
-                </div>
-              )}
-            </form>
-          </div>
         </div>
 
         {/* Mobile menu */}
         {isOpen && (
           <div 
             ref={menuRef} 
-            className="md:hidden bg-gray-600/40 backdrop-blur-lg border-t border-gray-500/30"
+            className="md:hidden bg-white backdrop-blur-lg border-t border-gray-500/30"
           >
             <div className="px-4 py-3 space-y-2">
               {isAuthenticated ? (
                 <>
                   <Link
                     to="/profile"
-                    className="flex items-center px-4 py-3 text-white hover:bg-white/10 rounded-lg transition-colors"
+                    className="flex items-center px-4 py-3 text-gray-700 hover:bg-white/10 rounded-lg transition-colors"
                   >
                     <UserCircle className="h-5 w-5 mr-3" />
                     프로필
                   </Link>
                   <Link
                     to="/edit-profile"
-                    className="flex items-center px-4 py-3 text-white hover:bg-white/10 rounded-lg transition-colors"
+                    className="flex items-center px-4 py-3 text-gray-700 hover:bg-white/10 rounded-lg transition-colors"
                   >
                     <Edit className="h-5 w-5 mr-3" />
                     프로필 수정
                   </Link>
                   <Link
                     to="/my-ratings"
-                    className="flex items-center px-4 py-3 text-white hover:bg-white/10 rounded-lg transition-colors"
+                    className="flex items-center px-4 py-3 text-gray-700 hover:bg-white/10 rounded-lg transition-colors"
                   >
                     <Star className="h-5 w-5 mr-3" />
                     내 평가
                   </Link>
                   <Link
                     to="/add/doctor"
-                    className="flex items-center px-4 py-3 text-white hover:bg-white/10 rounded-lg transition-colors"
+                    className="flex items-center px-4 py-3 text-gray-700 hover:bg-white/10 rounded-lg transition-colors"
                   >
                     <Stethoscope className="h-5 w-5 mr-3" />
                     의사 추가
                   </Link>
                   <Link
                     to="/add/hospital"
-                    className="flex items-center px-4 py-3 text-white hover:bg-white/10 rounded-lg transition-colors"
+                    className="flex items-center px-4 py-3 text-gray-700 hover:bg-white/10 rounded-lg transition-colors"
                   >
                     <Building className="h-5 w-5 mr-3" />
                     병원 추가
                   </Link>
                   <Link
                     to="/saved-doctors"
-                    className="flex items-center px-4 py-3 text-white hover:bg-white/10 rounded-lg transition-colors"
+                    className="flex items-center px-4 py-3 text-gray-700 hover:bg-white/10 rounded-lg transition-colors"
                   >
                     <Heart className="h-5 w-5 mr-3" />
                     저장된 의사
                   </Link>
                   <button
                     onClick={handleLogout}
-                    className="flex items-center w-full px-4 py-3 text-white hover:bg-white/10 rounded-lg transition-colors"
+                    className="flex items-center w-full px-4 py-3 text-gray-700 hover:bg-white/10 rounded-lg transition-colors"
                   >
                     <LogOut className="h-5 w-5 mr-3" />
                     로그아웃
                   </button>
                 </>
               ) : (
-                <div className="flex flex-col space-y-2 px-4 py-2">
+                <div className="flex flex-col  space-y-2 px-4 py-2">
                   <Link
                     to="/register"
-                    className="w-full text-center text-white hover:bg-white/10 px-4 py-3 rounded-lg transition-colors"
+                    className="w-full text-center text-black/55 border hover:bg-white/10 px-4 py-3 rounded-lg transition-colors"
                   >
                     회원가입
                   </Link>
                   <Link
                     to="/login"
-                    className="w-full text-center bg-gradient-to-r from-blue-500 to-indigo-500 text-white px-4 py-3 rounded-lg hover:opacity-90 transition-opacity"
+                    className="w-full text-center bg-gradient-to-r from-blue-500 to-indigo-500 text-white border px-4 py-3 rounded-lg hover:opacity-90 transition-opacity"
                   >
                     로그인
                   </Link>

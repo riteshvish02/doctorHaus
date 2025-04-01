@@ -1,47 +1,13 @@
 import React, { useEffect } from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Building2, Phone, MapPin, PhoneCall, Clock, Shield, Mail, Globe} from 'lucide-react';
+import { Building2, Phone, MapPin, Clock } from 'lucide-react';
 import { hospitalSchema } from '../lib/Validation';
-import { FormInput, FormCheckboxGroup, FormToggle } from '../lib/FormInput';
-import { createHospital } from '../store/actions/hospitalaction';
+import { FormInput, FormCheckboxGroup, FormToggle, FormSelect } from '../lib/FormInput';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { useSnackbar } from 'notistack';
-
-const facilities = [
-  { en: 'MRI', ko: 'MRI' },
-  { en: 'CT Scan', ko: 'CT' },
-  { en: 'X-ray', ko: 'X-ray' },
-  { en: 'Ultrasound', ko: '초음파실' },
-  { en: 'Emergency Room', ko: '응급실' },
-  { en: 'ICU', ko: '중환자실' },
-  { en: 'Operating Room', ko: '수술실' },
-  { en: 'Laboratory', ko: '검사실' },
-  { en: 'Rehabilitation', ko: '재활치료실' },
-  { en: 'Pharmacy', ko: '약국' },
-  { en: 'Parking', ko: '주차장' },
-  { en: 'Blood Bank', ko: '혈액은행' },
-  { en: 'Dialysis Center', ko: '투석실' },
-  { en: 'Radiology', ko: '영상의학과' },
-  { en: 'Endoscopy Unit', ko: '내시경실' },
-  { en: 'Chemotherapy Room', ko: '항암치료실' },
-  { en: 'Maternity Ward', ko: '산부인과 병동' },
-  { en: 'Neonatal ICU (NICU)', ko: '신생아 중환자실' },
-  { en: 'Pediatric ICU (PICU)', ko: '소아 중환자실' },
-  { en: 'Burn Unit', ko: '화상 치료실' },
-  { en: 'Cath Lab', ko: '심혈관 촬영실' },
-  { en: 'Physiotherapy Center', ko: '물리치료실' },
-  { en: 'Cafeteria', ko: '식당' },
-  { en: 'Ambulance Service', ko: '구급차 서비스' },
-  { en: 'Counseling Center', ko: '상담실' },
-  { en: 'Sleep Lab', ko: '수면센터' },
-  { en: 'Medical Imaging', ko: '의료 영상실' },
-  { en: 'Bone Densitometry', ko: '골밀도 검사실' },
-  { en: 'Pain Clinic', ko: '통증 클리닉' },
-  { en: 'Sterilization Unit', ko: '멸균실' }
-].map(f => `${f.en} / ${f.ko}`);
-
+import { createHospital } from '../store/actions/hospitalaction';
 const specialties = [
   { en: 'General Hospital', ko: '종합병원' },
   { en: 'Internal Medicine', ko: '내과' },
@@ -78,6 +44,13 @@ const specialties = [
   { en: 'Geriatrics', ko: '노인의학과' }
 ].map(s => `${s.en} / ${s.ko}`);
 
+const hospitalTypes = [
+  { value: 'university', label: 'University Hospital / 대학병원' },
+  { value: 'general', label: 'General Hospital / 종합병원' },
+  { value: 'local clinic', label: 'Local Clinic / 동네의원/개인병원' },
+  { value: 'traditional korean medicine clinic', label: 'Traditional Korean Medicine Clinic / 한의원' }
+];
+
 export default function AddHospital() {
   const { error, message } = useSelector(state => state.Hospital);
   const { enqueueSnackbar } = useSnackbar(); 
@@ -87,22 +60,21 @@ export default function AddHospital() {
     resolver: zodResolver(hospitalSchema),
     defaultValues: {
       specialties: [],
-      facilities: [],
-      insurance: []
+      insurance: [],
+      hospitalType: ''
     }
   });
 
   const onSubmit = (data) => {
     console.log(data);
     dispatch(createHospital(data, navigate, enqueueSnackbar));
-    // Handle form submission
   };
 
   useEffect(() => {
     if(error) {
       enqueueSnackbar(error, { variant: 'error' });
     }
-  }, [error]);
+  }, [error, enqueueSnackbar]);
 
   return (
     <div className="min-h-screen inset-0 bg-gradient-to-r from-gray-200/20 to-purple-100 py-12 px-4 sm:px-6 lg:px-8">
@@ -122,6 +94,13 @@ export default function AddHospital() {
                 label="Hospital Name / 병원명"
                 name="name"
                 placeholder="Seoul Central Hospital / 서울 중앙 병원"
+                icon={<Building2 size={20} />}
+              />
+
+              <FormSelect
+                label="Hospital Type / 병원 유형"
+                name="hospitalType"
+                options={hospitalTypes}
                 icon={<Building2 size={20} />}
               />
 
@@ -161,29 +140,6 @@ export default function AddHospital() {
                 icon={<Clock size={20} />}
               />
 
-              <FormInput
-                label="Emergency Contact / 응급 연락처"
-                name="emergencyContact"
-                placeholder="010-1234-5678"
-                icon={<PhoneCall size={20} />}
-              />
-
-              {/* New Website Field */}
-              <FormInput
-                label="Website / 웹사이트"
-                name="website"
-                placeholder="https://www.example.com / https://www.example.com"
-                icon={<Globe size={20} />}
-              />
-
-              {/* New Email Field */}
-              <FormInput
-                label="Email / 이메일"
-                name="email"
-                placeholder="contact@example.com / contact@example.com"
-                icon={<Mail size={20} />}
-              />
-
               <FormToggle
                 label="Available for urgent care / 응급 진료 가능"
                 name="providesUrgentCare"
@@ -193,12 +149,6 @@ export default function AddHospital() {
                 label="Specialties / 전문 분야"
                 name="specialties"
                 options={specialties}
-              />
-
-              <FormCheckboxGroup
-                label="Facilities / 시설 및 장비"
-                name="facilities"
-                options={facilities}
               />
 
               <button

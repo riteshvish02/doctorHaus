@@ -41,7 +41,7 @@ export function FormInput({ label, name, type = 'text', icon, min }) {
   );
 }
 
-export function FormSelect({ label, name, options, placeholder }) {
+export function FormSelect({ label, name, options, icon }) {
   const { register, formState: { errors } } = useFormContext();
   const error = errors[name]?.message;
 
@@ -50,24 +50,37 @@ export function FormSelect({ label, name, options, placeholder }) {
       <label className="block text-sm font-medium text-gray-700 mb-2">
         {label}
       </label>
-      <select
-        {...register(name)}
-        className={clsx(
-          "w-full bg-gray-50 border-2 transition-all duration-200",
-          "rounded-xl py-3 px-4 appearance-none",
-          "focus:ring-4 focus:ring-blue-100 focus:border-blue-500 focus:bg-white",
-          error
-            ? "border-red-300 focus:border-red-500 focus:ring-red-100"
-            : "border-gray-200 hover:border-gray-300"
+      <div className="relative">
+        {icon && (
+          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+            {icon}
+          </div>
         )}
-      >
-        {placeholder && <option value="">{placeholder}</option>}
-        {options.map((option) => (
-          <option key={option} value={option}>
-            {option}
-          </option>
-        ))}
-      </select>
+        <select
+          {...register(name)}
+          className={clsx(
+            "w-full bg-gray-50 border-2 transition-all duration-200",
+            "rounded-xl py-3 px-4 appearance-none",
+            icon && "pl-10",
+            "focus:ring-4 focus:ring-blue-100 focus:border-blue-500 focus:bg-white",
+            error
+              ? "border-red-300 focus:border-red-500 focus:ring-red-100"
+              : "border-gray-200 hover:border-gray-300"
+          )}
+        >
+          <option value="">Select a type / 유형 선택</option>
+          {options.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+        <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+          <svg className="h-5 w-5 text-gray-400" viewBox="0 0 20 20" fill="none" stroke="currentColor">
+            <path d="M7 7l3-3 3 3m0 6l-3 3-3-3" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </div>
+      </div>
       {error && (
         <p className="mt-2 text-sm text-red-600 flex items-center">
           <span className="mr-1">⚠️</span> {error}

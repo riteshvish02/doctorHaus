@@ -42,7 +42,10 @@ export const doctorSlice = createSlice({
     },
     clearMessage: (state) => {
       state.message = null;
-   }
+   },
+   clearDoctors: (state) => {
+    state.doctors = [];
+  },
   },
 });
 
@@ -54,7 +57,8 @@ export const {
     clearError,
     clearDoctor,
     clearMessage,
-    isSuccess
+    isSuccess,
+    clearDoctors
 
    } =
   doctorSlice.actions;

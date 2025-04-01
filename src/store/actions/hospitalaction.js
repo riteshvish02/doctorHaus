@@ -5,8 +5,9 @@ import {
   isHospitalFail,
   isHospitalSuccess,
   isHospitalsSuccess,
+  isSearchSuccess,
 } from "../reducers/hospitalReducer";
-export { clearError, clearMessage } from "../reducers/hospitalReducer";
+export { clearError, clearMessage ,clearHospitals} from "../reducers/hospitalReducer";
 import { isUserFail } from "../reducers/usersReducer";
 export const createHospital =
   (info, navigate, enqueueSnackbar) => async (dispatch) => {
@@ -78,6 +79,23 @@ export const addHospitalReview = (info, id) => async (dispatch) => {
       throw new Error(
         data?.ErrorResponse?.message || "something wrong happened"
       );
+    }
+  } catch (error) {
+    dispatch(isHospitalFail(error.message));
+  }
+};
+
+export const searchHospitals = (searchQuery) => async (dispatch) => {
+  dispatch(isRequest());
+  try {
+    const { data } = await axios.get("/api/v1/hospitals/find-hospitals", {
+      params: searchQuery, // Send search parameters in the query string
+    });
+
+    if (data?.SuccessResponse?.success !== false) {
+      dispatch(isHospitalsSuccess(data.SuccessResponse.data));
+    } else {
+      throw new Error(data?.ErrorResponse?.message || "Failed to fetch hospitals");
     }
   } catch (error) {
     dispatch(isHospitalFail(error.message));

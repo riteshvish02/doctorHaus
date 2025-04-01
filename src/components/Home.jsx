@@ -1,168 +1,212 @@
 import React, { useEffect, useState } from 'react'
 import Navbar from './Navbar';
-import { Link } from 'react-router-dom';
-import { Search, Stethoscope, Star, Heart, Menu, ArrowRight, Building2, Award, Calendar, X } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Building2, Search, Stethoscope } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import Nav from './Nav';
+import { useDispatch, useSelector } from 'react-redux';
+import { searchHospitals, clearError ,clearHospitals} from '../store/actions/hospitalaction'
+import {searchDoctors,clearDoctors} from '../store/actions/doctoraction'
+
 
 const Home = () => {
     const { enqueueSnackbar } = useSnackbar();
-    const [searchQuery, setSearchQuery] = useState('');
-    useEffect(() =>{
-        // enqueueSnackbar('Welcome to Doctor Haus!', { variant: 'success' });
-    },[])
+
+    const dispatch = useDispatch();
+    const navigate = useNavigate();
+    const { hospitals, error } = useSelector((state) => state.Hospital); 
+    const {doctors} = useSelector((state) => state.Doctor); 
+    const doctorError = useSelector((state) => state.Doctor.error); 
+    const [searchTerm, setSearchTerm] = useState("");
+    const [results, setResults] = useState([]);
+    const [selectedIndex, setSelectedIndex] = useState(-1);
+    const [showResults, setShowResults] = useState(false);
+    const [showDocResults, setShowDocResults] = useState(false);
+    const [isDoctorSearch,setIsDoctorSearch] = useState(false);
+    console.log(isDoctorSearch);
+    
+    useEffect(() => {
+        if (searchTerm.trim() === "") {
+            setResults([]);
+            setShowResults(false);
+            setShowDocResults(false);
+            dispatch(clearHospitals());
+            dispatch(clearDoctors());
+            return; 
+        }
+    
+        dispatch(clearHospitals());
+        dispatch(clearDoctors());
+    
+        if (isDoctorSearch) {
+            dispatch(searchDoctors({ name: searchTerm }));
+        } else {
+            dispatch(searchHospitals({ name: searchTerm }));
+        }
+    }, [searchTerm, isDoctorSearch, dispatch])
+    
+    useEffect(() => {
+        if (error) {
+            enqueueSnackbar(error, { variant: "error" });
+            dispatch(clearError());
+        }else if(doctorError){
+            enqueueSnackbar(doctorError, { variant: "error" });
+        }
+    }, [error,doctorError])
+    
+    useEffect(() => {
+        if (isDoctorSearch) {
+            if (doctors.length > 0) {
+                setResults(doctors);
+                setShowDocResults(true);
+                setShowResults(false);
+            } else {
+                setResults([]);
+                setShowDocResults(false);
+                setShowResults(false); 
+            }
+        } else {
+            if (hospitals.length > 0) {
+                setResults(hospitals);
+                setShowResults(true);
+                setShowDocResults(false);
+            } else {
+                setResults([]);
+                setShowResults(false);
+                setShowDocResults(false);
+            }
+        }
+        console.log(isDoctorSearch,"isdc");
+        
+    }, [hospitals, doctors, isDoctorSearch]);
+    
+    const handleKeyDown = (e) => {
+        if (!showResults) return;
+        
+        switch (e.key) {
+            case "ArrowDown":
+                e.preventDefault();
+                setSelectedIndex((prev) => (prev < results.length - 1 ? prev + 1 : prev));
+                break;
+            case "ArrowUp":
+                e.preventDefault();
+                setSelectedIndex((prev) => (prev > 0 ? prev - 1 : prev));
+                break;
+            case "Enter":
+                if (selectedIndex+1 >= 0) {
+                    if(isDoctorSearch){
+                        navigate(`/${results[selectedIndex+1]._id}/doctorreview`);
+                        setShowResults(false);
+                    }else{
+                        navigate(`/${results[selectedIndex+1]._id}/hospitalreview`);
+                        setShowResults(false);
+                    }
+                }
+                break;
+            case "Escape":
+                setShowResults(false);
+                break;
+            default:
+                break;
+        }
+    };
     return (
         <>
             <div className="min-h-screen bg-indigo-300/20">
                 {/* Navbar */}
-                <Nav/>
-                <div className="hero">
+                <Nav />
+                <div className="min-h-screen bg-amber-300">
+
                     {/* Hero Section */}
-                    <div className="relative h-[100vh] max-md:pt-[15vh]">
-                        <div className="absolute inset-0 z-0">
-                            <img
-                                src="./banner.jpg"
-                                alt="Background"
-                                className="w-full h-full object-cover"
-                            />
-                            <div className="absolute inset-0 bg-gradient-to-r  from-indigo-500/50 to-purple-300/60 mix-blend-multiply" />
-                        </div>
-                        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32 md:py-42 ">
-                            <div className="max-w-3xl  mx-auto text-center">
-                                <h1 className="text-4xl md:text-6xl font-bold leading-6xl md:leading-tight text-white mb-6">
-                                    신뢰 리뷰로 병원 찾기 <br /> DoctorHaus
+                    <div
+                        className="relative h-screen bg-cover bg-center"
+                        style={{
+                            backgroundImage: "url('./banner.jpg')",
+                            backgroundSize: 'cover',
+                            backgroundPosition: 'center',
+                        }}
+                    >
+                        <div className="absolute inset-0 bg-black/42 bg-opacity-50">
+                            <div className="h-full flex flex-col items-center justify-center px-4">
+                                <h1 className="text-6xl font-bold text-white mb-4 text-center">
+                                    DOCTOR HAUS
                                 </h1>
-                                <p className="text-xl text-blue-100 mb-12">
-                                    신뢰할 수 있는 리뷰로 당신에게 맞는 의사와 병원을 찾아보세요
+                                <p className="text-xl text-white mb-8 text-center">
+                                    당신의 이야기로 완성되는 당신만의 의료지도
                                 </p>
 
-                                {/* Search Bar */}
-                                <div className="relative max-w-2xl mx-auto">
-                                    <div className="bg-white/10 backdrop-blur-xl rounded-2xl p-3 flex items-center border border-white/20">
-                                        <Search className="h-5 w-10 text-white ml-3" />
+                                <div className="w-full max-w-md relative">
+                                    <div className="relative">
                                         <input
                                             type="text"
-                                            placeholder="의사 또는 병원 검색..."
-                                            className="w-full px-4 py-3 bg-transparent text-white placeholder-blue-200 focus:outline-none"
-                                            value={searchQuery}
-                                            onChange={(e) => setSearchQuery(e.target.value)}
+                                            value={searchTerm}
+                                            onChange={(e) => setSearchTerm(e.target.value)}
+                                            onKeyDown={handleKeyDown}
+                                            placeholder={isDoctorSearch?"의사 이름으로 검색하기 " :"다른 지역에서 의사를 찾고 싶어요"}
+                                            className="w-full px-4 py-3 pl-12 text-lg rounded-lg border-2 border-white bg-white bg-opacity-10 text-black placeholder-gray-400 focus:outline-none focus:border-white"
                                         />
-                                        <button className="bg-white text-indigo-600 font-bold px-6 py-3 rounded-xl hover:bg-blue-50 transition-colors whitespace-nowrap flex items-center">
-                                            검색
-                                            <ArrowRight className="ml-2 h-4 w-4" />
-                                        </button>
+                                        <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-black" size={20} />
                                     </div>
-                                </div>
-                            </div>
-                        </div>
 
-                        {/* <div className="absolute bottom-0 left-0 right-0 h-18 bg-gradient-to-t from-indigo-bg-indigo-300/20 to-transparent" /> */}
-                    </div>
-
-                    {/* Featured Doctors */}
-                    <div className="relative bg-indigo-300/20 py-14">
-                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                            <h2 className="text-3xl font-bold text-gray-900 text-center mb-12">추천 의료진</h2>
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                                {[
-                                    {
-                                        image: "https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&q=80",
-                                        name: "김지훈 의사 (Dr. Ji-hoon Kim)",
-                                        hospital: "서울중앙병원",
-                                        specialty: "심장전문의 (Cardiologist)",
-                                        rating: 4.9
-                                    },
-                                    {
-                                        image: "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80",
-                                        name: "이서연 의사 (Dr. Seo-yeon Lee)",
-                                        hospital: "미래아동병원",
-                                        specialty: "소아과전문의 (Pediatrician)",
-                                        rating: 4.8
-                                    },
-                                    {
-                                        image: "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&q=80",
-                                        name: "박현우 의사 (Dr. Hyun-woo Park)",
-                                        hospital: "연세정형외과",
-                                        specialty: "정형외과전문의 (Orthopedic Surgeon)",
-                                        rating: 4.9
-                                    }
-                                ].map((doctor, index) => (
-                                    <div key={index} className="bg-white rounded-2xl shadow-lg overflow-hidden group hover:shadow-xl transition-shadow">
-                                        <div className="relative h-48 overflow-hidden">
-                                            <img src={doctor.image} alt={doctor.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                                    {showResults && results.length > 0 && (
+                                        <div className="absolute w-full mt-2 bg-white  rounded-lg shadow-lg border border-gray-200 max-h-80 overflow-y-auto">
+                                            {results.slice(0, 5).map((result, index) => (
+                                                <Link to={`/${result._id}/hospitalreview`}
+                                                    key={result._id}
+                                                    className={`px-4 block  cursor-pointer border-t-2 border-gray-300 py-6  ${index === selectedIndex
+                                                        ? 'bg-blue-400 text-white'
+                                                        : 'hover:bg-blue-400'
+                                                        }`}
+                                                    onClick={() => {
+                                                        setSearchTerm(result.name);
+                                                        setShowResults(false);
+                                                    }}
+                                                >
+                                                    <div className='flex gap-3'>
+                                                        <span className='font-bold flex items-center gap-2 text-gray-700'><Building2 /></span>
+                                                        <span className='my-2  text-gray-700 flex flex-col'> <span className='font-bold text-lg'>{result.name}</span> <span className='text-sm text-gray-600'>{result.address}</span></span>
+                                                    </div>
+                                                </Link>
+                                            ))}
                                         </div>
-                                        <div className="p-6">
-                                            <h3 className="text-xl font-semibold text-gray-900">{doctor.name}</h3>
-                                            <p className="text-gray-500 text-sm mb-1">{doctor.hospital}</p>
-                                            <p className="text-indigo-600 mb-2">{doctor.specialty}</p>
-                                            <div className="flex items-center">
-                                                <Star className="h-5 w-5 text-yellow-400 fill-current" />
-                                                <span className="ml-2 text-gray-600">{doctor.rating}</span>
+                                    )}
+
+                                    {(showResults || showDocResults) && results.length === 0 && (
+                                        <div className="absolute w-full mt-2 bg-white rounded-lg shadow-lg border border-gray-200">
+                                            <div className="px-4 py-3 text-gray-500">
+                                                No results found
                                             </div>
                                         </div>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    </div>
-                    {/* Features Section */}
-                    <div className="bg-indigo-300/20 py-14">
-                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                            <div className=" grid grid-cols-1 md:grid-cols-3 gap-8">
-                                <div className="bg-white rounded-2xl p-8 shadow-lg hover:shadow-xl transition-shadow">
-                                    <div className="bg-indigo-100 rounded-xl p-3 w-fit mb-6">
-                                        <Star className="h-8 w-8 text-indigo-600" />
-                                    </div>
-                                    <h3 className="text-xl font-semibold mb-4 text-gray-900">신뢰성 있는 평가</h3>
-                                    <p className="text-gray-600">실제 환자들의 경험을 바탕으로 한 솔직한 리뷰를 확인하세요</p>
+                                    )}
+                                    {showDocResults && results.length > 0 && (
+                                        <div className="absolute w-full mt-2 bg-white  rounded-lg shadow-lg border border-gray-200 max-h-80 overflow-y-auto">
+                                            {results.slice(0, 5).map((result, index) => (
+                                                <Link to={`/${result._id}/doctorreview`}
+                                                    key={result._id}
+                                                    className={`px-4 block  cursor-pointer border-t-2 border-gray-300 py-6  ${index === selectedIndex
+                                                        ? 'bg-blue-400 text-white'
+                                                        : 'hover:bg-blue-400'
+                                                        }`}
+                                                    onClick={() => {
+                                                        setSearchTerm(result.name);
+                                                        setShowResults(false);
+                                                    }}
+                                                >
+                                                    <div className='flex gap-3'>
+                                                        <span className='font-bold flex items-center gap-2 text-gray-700'><Stethoscope /></span>
+                                                        <span className='my-2  text-gray-700 flex flex-col'> <span className='font-bold text-lg'>{result.name}</span> <span className='text-sm text-gray-600 flex items-center gap-1'><Building2 className='scale-[.8]' /> {result.hospital.name}</span></span>
+                                                    </div>
+                                                </Link>
+                                            ))}
+                                        </div>
+                                    )}
+
+                                   
                                 </div>
 
-                                <div className="bg-white rounded-2xl p-8 shadow-lg hover:shadow-xl transition-shadow">
-                                    <div className="bg-blue-100 rounded-xl p-3 w-fit mb-6">
-                                        <Building2 className="h-8 w-8 text-blue-600" />
-                                    </div>
-                                    <h3 className="text-xl font-semibold mb-4 text-gray-900">전국 병원 검색</h3>
-                                    <p className="text-gray-600">전국의 모든 병원 정보를 한눈에 확인하실 수 있습니다</p>
-                                </div>
-
-                                <div className="bg-white rounded-2xl p-8 shadow-lg hover:shadow-xl transition-shadow">
-                                    <div className="bg-purple-100 rounded-xl p-3 w-fit mb-6">
-                                        <Award className="h-8 w-8 text-purple-600" />
-                                    </div>
-                                    <h3 className="text-xl font-semibold mb-4 text-gray-900">검증된 전문의</h3>
-                                    <p className="text-gray-600">자격을 갖춘 전문의들이 최상의 진료를 제공합니다</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Stats Section */}
-                    <div className="relative bg-indigo-600 py-20">
-                        <div className="absolute inset-0">
-                            <img
-                                src="https://images.unsplash.com/photo-1504813184591-01572f98c85f?auto=format&fit=crop&q=80"
-                                alt="Background"
-                                className="w-full h-full object-cover opacity-10"
-                            />
-                        </div>
-                        <div className=" relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                            <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-                                <div>
-                                    <div className="text-4xl font-bold text-white">50,000+</div>
-                                    <div className="mt-2 text-indigo-200">등록된 의사</div>
-                                </div>
-                                <div>
-                                    <div className="text-4xl font-bold text-white">3,000+</div>
-                                    <div className="mt-2 text-indigo-200">제휴 병원</div>
-                                </div>
-                                <div>
-                                    <div className="text-4xl font-bold text-white">100,000+</div>
-                                    <div className="mt-2 text-indigo-200">월간 예약</div>
-                                </div>
-                                <div>
-                                    <div className="text-4xl font-bold text-white">98%</div>
-                                    <div className="mt-2 text-indigo-200">만족도</div>
-                                </div>
+                                <button onClick={()=>setIsDoctorSearch((prev)=>!prev)} className="mt-4 text-blue-300 text-lg hover:text-blue-400 transition-colors">
+                                    {isDoctorSearch ? "다른 지역에서 의사를 찾고 싶어요": "다른 지역에서 병원을 찾고 싶어요"}
+                                </button>
                             </div>
                         </div>
                     </div>

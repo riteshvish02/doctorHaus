@@ -115,16 +115,6 @@ function CalculateRatingDistribution(reviews){
    })
 }
 
-const sampleReview = {
-  courseName: "NSG51",
-  date: "Jan 3rd, 2013",
-  quality: 5.0,
-  difficulty: 2.0,
-  hasTextbook: true,
-  reviewText: "Mrs. Frederick's is a very good instructor. She presents things in a very clear and organized manner. I was afraid of having her because of part reviews, but after taking this class I see that if you just pay attention and not talk while she is talking..everything is fine!!",
-  helpfulCount: 0,
-  unhelpfulCount: 0,
-};
 
 function StarRating({ rating, size = 20 }) {
   return (
@@ -168,24 +158,6 @@ function RatingDistribution({ ratings, total }) {
   );
 }
 
-function InfoCard({ icon: Icon, label, value }) {
-  return (
-    <motion.div
-      whileHover={{ scale: 1.02 }}
-      className="bg-gray-50 border-gray-100 border-2 p-4 rounded-lg shadow-md"
-    >
-      <div className="flex items-center gap-3">
-        <div className="p-2 bg-blue-50 rounded-lg">
-          <Icon className="text-blue-500" size={20} />
-        </div>
-        <div>
-          <p className="text-sm text-gray-600">{label}</p>
-          <p className="font-semibold">{value}</p>
-        </div>
-      </div>
-    </motion.div>
-  );
-}
 
 const ReviewCard = ({review}) => {
   return (
@@ -325,12 +297,7 @@ function Doctorreview() {
                 <StarRating rating={doctor.rating} />
               </div>
 
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
-                <InfoCard icon={Award} label="Experience" value={doctor.experience} />
-                <InfoCard icon={Users} label="Patients" value={doctor.patientsHandled + "+"} />
-                <InfoCard icon={MapPin} label="Location" value={`${doctor.state},${doctor.country}`} />
-                <InfoCard icon={Calendar} label="Availability" value={doctor.availability} />
-              </div>
+             
 
               <motion.button
                 whileHover={{ scale: 1.02 }}
@@ -394,21 +361,7 @@ function Doctorreview() {
             animate={{ opacity: 1, y: 0 }}
             className="bg-white rounded-xl shadow-lg p-6"
           >
-            <h2 className="text-xl font-semibold mb-4">Certifications</h2>
-            <div className="space-y-3">
-              {doctor.certifications.map((cert, index) => (
-                <motion.div
-                  key={cert}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: index * 0.1 }}
-                  className="flex items-center gap-3 p-3 bg-green-50 rounded-lg"
-                >
-                  <CheckCircle2 className="text-green-500" size={20} />
-                  <span className="font-medium text-green-700">{cert}</span>
-                </motion.div>
-              ))}
-            </div>
+           
           </motion.div>
 
           <motion.div

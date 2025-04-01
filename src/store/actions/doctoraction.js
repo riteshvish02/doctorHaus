@@ -1,6 +1,6 @@
 import axios from "../../utils/Axios";
 import { isRequest, isDoctorFail, isDoctorSuccess, isDoctorsSuccess,isSuccess } from "../reducers/doctorReducer";
-export { clearError, clearMessage } from "../reducers/doctorReducer";
+export { clearError, clearMessage ,clearDoctors} from "../reducers/doctorReducer";
 import { isUserFail } from "../reducers/usersReducer";
 export const createDoctor = (info, navigate, enqueueSnackbar) => async (dispatch) => {
     dispatch(isRequest());
@@ -68,6 +68,23 @@ export const createDoctor = (info, navigate, enqueueSnackbar) => async (dispatch
         throw new Error(
           data?.ErrorResponse?.message || "something wrong happened"
         );
+      }
+    } catch (error) {
+      dispatch(isDoctorFail(error.message));
+    }
+  };
+
+  export const searchDoctors = (searchQuery) => async (dispatch) => {
+    dispatch(isRequest());
+    try {
+      const { data } = await axios.get("/api/v1/doctors/find-doctor", {
+        params: searchQuery, // Send search parameters in the query string
+      });
+  
+      if (data?.SuccessResponse?.success !== false) {
+        dispatch(isDoctorsSuccess(data.SuccessResponse.data));
+      } else {
+        throw new Error(data?.ErrorResponse?.message || "Failed to fetch doctors");
       }
     } catch (error) {
       dispatch(isDoctorFail(error.message));
