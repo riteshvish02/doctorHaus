@@ -80,7 +80,7 @@ export default function AddDoctor() {
           <p className="text-gray-600">Join DoctorHaus and connect with patients / DoctorHaus에서 환자들과 만나보세요</p>
         </div>
 
-        <div className="bg-white/70 backdrop-blur-lg p-8 rounded-2xl shadow-xl">
+        <div className="bg-white/70 border border-gray-300 backdrop-blur-lg p-8 rounded-2xl shadow-xl">
           <FormProvider {...methods}>
             <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-6">
 

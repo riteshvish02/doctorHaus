@@ -83,7 +83,11 @@ const Home = () => {
     const handleKeyDown = (e) => {
         if (!showResults && !showDocResults) {
             if (e.key === "Enter") {
-                navigate(`/search`); 
+                if(isDoctorSearch){
+                    navigate(`/search?doctorName=${searchTerm}`); 
+                }else{
+                    navigate(`/search?hospitalName=${searchTerm}`);
+                }
             }
             return;
         }
@@ -112,7 +116,11 @@ const Home = () => {
                         setShowDocResults(false);
                     }
                 } else {
-                    navigate(`/search`); 
+                    if(isDoctorSearch){
+                        navigate(`/search?doctorName=${searchTerm}`); 
+                    }else{
+                        navigate(`/search?hospitalName=${searchTerm}`);
+                    }
                 }
                 break;
             case "Escape":
@@ -130,6 +138,7 @@ const Home = () => {
             <div className="min-h-screen">
                 {/* Navbar */}
                 <Nav />
+                <div className=''>
                 <section
                     className="font-montserrat text-customBlack relative flex flex-col items-center bg-white justify-center h-[90vh] text-center bg-cover bg-center px-2"
                     style={{ backgroundImage: `url('./banner.jpg')` }} // Replace with your image URL
@@ -227,6 +236,7 @@ const Home = () => {
                         </p>
                     </div>
                 </section>
+                </div>
                 <section className="py-12 px-2 bg-white font-montserrat">
                     {/* Main Content */}
                     <div className="text-center max-w-2xl mx-auto">

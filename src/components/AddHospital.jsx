@@ -87,7 +87,7 @@ export default function AddHospital() {
           <p className="text-gray-600">Join DoctorHaus network / DoctorHaus에서 더 많은 환자들을 만나보세요</p>
         </div>
 
-        <div className="bg-white backdrop-blur-lg p-8 rounded-2xl shadow-xl">
+        <div className="bg-white backdrop-blur-lg p-8 rounded-2xl shadow-xl border border-gray-300">
           <FormProvider {...methods}>
             <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-6">
               <FormInput
