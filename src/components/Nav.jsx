@@ -134,7 +134,7 @@ const Nav = () => {
             <div className="flex items-center space-x-8 ">
               <div className="flex items-center">
                 <div className="ml-3">
-                <img src="./logo.png" className=" w-28 md:w-32 absolute top-[-2px] md:top-[5px] left-[-5px] md:left-[] rounded-r-[40px]"/>
+                <img src="./Screenshot 2025-04-04 103416.png" className=" w-28 md:w-32 absolute top-[-2px] md:top-[5px] left-[-5px] md:left-[] rounded-r-[40px]"/>
                 </div>
               </div>
             </div>
