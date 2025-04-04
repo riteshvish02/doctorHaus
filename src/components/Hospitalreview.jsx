@@ -198,7 +198,7 @@ function Hospitalreview() {
     },[error])
 
     return hospital && (
-        <div className="min-h-screen inset-0 bg-gradient-to-r  from-gray-200/20 to-purple-100">
+        <div className="min-h-screen inset-0 bg-gradient-to-r  bg-white">
 
             <main className="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8 space-y-8">
                 <Card className="p-6">

@@ -5,26 +5,26 @@ import { Building2, Search, Stethoscope } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import Nav from './Nav';
 import { useDispatch, useSelector } from 'react-redux';
-import { searchHospitals, clearError ,clearHospitals} from '../store/actions/hospitalaction'
-import {searchDoctors,clearDoctors} from '../store/actions/doctoraction'
-
+import { searchHospitals, clearError, clearHospitals } from '../store/actions/hospitalaction'
+import { searchDoctors, clearDoctors } from '../store/actions/doctoraction'
+import { FaStethoscope } from "react-icons/fa";
 
 const Home = () => {
     const { enqueueSnackbar } = useSnackbar();
 
     const dispatch = useDispatch();
     const navigate = useNavigate();
-    const { hospitals, error } = useSelector((state) => state.Hospital); 
-    const {doctors} = useSelector((state) => state.Doctor); 
-    const doctorError = useSelector((state) => state.Doctor.error); 
+    const { hospitals, error } = useSelector((state) => state.Hospital);
+    const { doctors } = useSelector((state) => state.Doctor);
+    const doctorError = useSelector((state) => state.Doctor.error);
     const [searchTerm, setSearchTerm] = useState("");
     const [results, setResults] = useState([]);
     const [selectedIndex, setSelectedIndex] = useState(-1);
     const [showResults, setShowResults] = useState(false);
     const [showDocResults, setShowDocResults] = useState(false);
-    const [isDoctorSearch,setIsDoctorSearch] = useState(false);
+    const [isDoctorSearch, setIsDoctorSearch] = useState(false);
     console.log(isDoctorSearch);
-    
+
     useEffect(() => {
         if (searchTerm.trim() === "") {
             setResults([]);
@@ -32,28 +32,28 @@ const Home = () => {
             setShowDocResults(false);
             dispatch(clearHospitals());
             dispatch(clearDoctors());
-            return; 
+            return;
         }
-    
+
         dispatch(clearHospitals());
         dispatch(clearDoctors());
-    
+
         if (isDoctorSearch) {
             dispatch(searchDoctors({ name: searchTerm }));
         } else {
             dispatch(searchHospitals({ name: searchTerm }));
         }
     }, [searchTerm, isDoctorSearch, dispatch])
-    
+
     useEffect(() => {
         if (error) {
             enqueueSnackbar(error, { variant: "error" });
             dispatch(clearError());
-        }else if(doctorError){
+        } else if (doctorError) {
             enqueueSnackbar(doctorError, { variant: "error" });
         }
-    }, [error,doctorError])
-    
+    }, [error, doctorError])
+
     useEffect(() => {
         if (isDoctorSearch) {
             if (doctors.length > 0) {
@@ -63,7 +63,7 @@ const Home = () => {
             } else {
                 setResults([]);
                 setShowDocResults(false);
-                setShowResults(false); 
+                setShowResults(false);
             }
         } else {
             if (hospitals.length > 0) {
@@ -76,13 +76,20 @@ const Home = () => {
                 setShowDocResults(false);
             }
         }
-        console.log(isDoctorSearch,"isdc");
-        
+        console.log(isDoctorSearch, "isdc");
+
     }, [hospitals, doctors, isDoctorSearch]);
-    
+
     const handleKeyDown = (e) => {
-        if (!showResults) return;
-        
+        if (!showResults && !showDocResults) {
+            if (e.key === "Enter") {
+                navigate(`/search`); 
+            }
+            return;
+        }
+    
+        console.log(selectedIndex, "key");
+    
         switch (e.key) {
             case "ArrowDown":
                 e.preventDefault();
@@ -93,126 +100,134 @@ const Home = () => {
                 setSelectedIndex((prev) => (prev > 0 ? prev - 1 : prev));
                 break;
             case "Enter":
-                if (selectedIndex+1 >= 0) {
-                    if(isDoctorSearch){
-                        navigate(`/${results[selectedIndex+1]._id}/doctorreview`);
+                if (selectedIndex >= 0 && selectedIndex < results.length) {
+                    const selectedItem = results[selectedIndex];
+                    if (selectedItem && selectedItem._id) {
+                        if (isDoctorSearch) {
+                            navigate(`/${selectedItem._id}/doctorreview`);
+                        } else {
+                            navigate(`/${selectedItem._id}/hospitalreview`);
+                        }
                         setShowResults(false);
-                    }else{
-                        navigate(`/${results[selectedIndex+1]._id}/hospitalreview`);
-                        setShowResults(false);
+                        setShowDocResults(false);
                     }
+                } else {
+                    navigate(`/search`); 
                 }
                 break;
             case "Escape":
                 setShowResults(false);
+                setShowDocResults(false);
                 break;
             default:
                 break;
         }
     };
+    
+    
     return (
         <>
-            <div className="min-h-screen bg-indigo-300/20">
+            <div className="min-h-screen">
                 {/* Navbar */}
                 <Nav />
-                <div className="min-h-screen bg-amber-300">
+                <section
+                    className="font-montserrat text-customBlack relative flex flex-col items-center bg-white justify-center h-[90vh] text-center bg-cover bg-center px-2"
+                    style={{ backgroundImage: `url('./banner.jpg')` }} // Replace with your image URL
+                >
+                    {/* Overlay for better text visibility */}
+                    <div className="absolute inset-0  bg-black/40 "></div>
 
-                    {/* Hero Section */}
-                    <div
-                        className="relative h-screen bg-cover bg-center"
-                        style={{
-                            backgroundImage: "url('./banner.jpg')",
-                            backgroundSize: 'cover',
-                            backgroundPosition: 'center',
-                        }}
-                    >
-                        <div className="absolute inset-0 bg-black/42 bg-opacity-50">
-                            <div className="h-full flex flex-col items-center justify-center px-4">
-                                <h1 className="text-6xl font-bold text-white mb-4 text-center">
-                                    DOCTOR HAUS
-                                </h1>
-                                <p className="text-xl text-white mb-8 text-center">
-                                    당신의 이야기로 완성되는 당신만의 의료지도
-                                </p>
-
-                                <div className="w-full max-w-md relative">
-                                    <div className="relative">
-                                        <input
-                                            type="text"
-                                            value={searchTerm}
-                                            onChange={(e) => setSearchTerm(e.target.value)}
-                                            onKeyDown={handleKeyDown}
-                                            placeholder={isDoctorSearch?"의사 이름으로 검색하기 " :"다른 지역에서 의사를 찾고 싶어요"}
-                                            className="w-full px-4 py-3 pl-12 text-lg rounded-lg border-2 border-white bg-white bg-opacity-10 text-black placeholder-gray-400 focus:outline-none focus:border-white"
-                                        />
-                                        <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-black" size={20} />
-                                    </div>
-
-                                    {showResults && results.length > 0 && (
-                                        <div className="absolute w-full mt-2 bg-white  rounded-lg shadow-lg border border-gray-200 max-h-80 overflow-y-auto">
-                                            {results.slice(0, 5).map((result, index) => (
-                                                <Link to={`/${result._id}/hospitalreview`}
-                                                    key={result._id}
-                                                    className={`px-4 block  cursor-pointer border-t-2 border-gray-300 py-6  ${index === selectedIndex
-                                                        ? 'bg-blue-400 text-white'
-                                                        : 'hover:bg-blue-400'
-                                                        }`}
-                                                    onClick={() => {
-                                                        setSearchTerm(result.name);
-                                                        setShowResults(false);
-                                                    }}
-                                                >
-                                                    <div className='flex gap-3'>
-                                                        <span className='font-bold flex items-center gap-2 text-gray-700'><Building2 /></span>
-                                                        <span className='my-2  text-gray-700 flex flex-col'> <span className='font-bold text-lg'>{result.name}</span> <span className='text-sm text-gray-600'>{result.address}</span></span>
-                                                    </div>
-                                                </Link>
-                                            ))}
-                                        </div>
-                                    )}
-
-                                    {(showResults || showDocResults) && results.length === 0 && (
-                                        <div className="absolute w-full mt-2 bg-white rounded-lg shadow-lg border border-gray-200">
-                                            <div className="px-4 py-3 text-gray-500">
-                                                No results found
-                                            </div>
-                                        </div>
-                                    )}
-                                    {showDocResults && results.length > 0 && (
-                                        <div className="absolute w-full mt-2 bg-white  rounded-lg shadow-lg border border-gray-200 max-h-80 overflow-y-auto">
-                                            {results.slice(0, 5).map((result, index) => (
-                                                <Link to={`/${result._id}/doctorreview`}
-                                                    key={result._id}
-                                                    className={`px-4 block  cursor-pointer border-t-2 border-gray-300 py-6  ${index === selectedIndex
-                                                        ? 'bg-blue-400 text-white'
-                                                        : 'hover:bg-blue-400'
-                                                        }`}
-                                                    onClick={() => {
-                                                        setSearchTerm(result.name);
-                                                        setShowResults(false);
-                                                    }}
-                                                >
-                                                    <div className='flex gap-3'>
-                                                        <span className='font-bold flex items-center gap-2 text-gray-700'><Stethoscope /></span>
-                                                        <span className='my-2  text-gray-700 flex flex-col'> <span className='font-bold text-lg'>{result.name}</span> <span className='text-sm text-gray-600 flex items-center gap-1'><Building2 className='scale-[.8]' /> {result.hospital.name}</span></span>
-                                                    </div>
-                                                </Link>
-                                            ))}
-                                        </div>
-                                    )}
-
-                                   
-                                </div>
-
-                                <button onClick={()=>setIsDoctorSearch((prev)=>!prev)} className="mt-4 text-blue-300 text-lg hover:text-blue-400 transition-colors">
-                                    {isDoctorSearch ? "다른 지역에서 의사를 찾고 싶어요": "다른 지역에서 병원을 찾고 싶어요"}
-                                </button>
+                    {/* Content */}
+                    <div className=" z-10 text-white">
+                        <h1 className="text-4xl font-bold md:text-6xl">DOCTOR HAUS</h1>
+                        <p className="mt-4 text-lg md:text-xl">
+                            당신의 이야기로 완성되는 당신만의 의료지도
+                            {/* Your own medical map completed with your story */}
+                        </p>
+                        {/* Input Field */}
+                        <div className="w-full max-w-md  relative">
+                            <div className="relative mt-6">
+                                <span className="absolute inset-y-0 left-3 md:left-8 flex items-center text-gray-900 text-2xl w-[22px]">
+                                    <FaStethoscope />
+                                </span>
+                                <input
+                                    type="text"
+                                    value={searchTerm}
+                                    onChange={(e) => setSearchTerm(e.target.value)}
+                                    onKeyDown={handleKeyDown}
+                                    placeholder={isDoctorSearch ? "의사 이름을 입력하세요" : "병원 이름을 입력하세요"} /*Enter the hospital name*/
+                                    className="w-full px-10 py-3 bg-white text-gray-700 placeholder-gray-400 rounded-lg shadow-lg md:w-96 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                />
                             </div>
-                        </div>
-                    </div>
-                </div>
+                            {showResults && results.length > 0 && (
+                            <div className='absolute w-full flex items-center justify-center mt-2   max-h-80 overflow-y-auto '>
+                                <div className=" md:w-96 bg-white rounded-lg shadow-lg border border-gray-200 ">
+                                    {results.slice(0, 5).map((result, index) => (
+                                        <Link to={`/${result._id}/hospitalreview`}
+                                            key={result._id}
+                                            className={`px-4 block  cursor-pointer border-t-2 border-gray-300 py-6  ${index === selectedIndex
+                                                ? 'bg-blue-400 text-white'
+                                                : 'hover:bg-blue-400'
+                                                }`}
+                                            onClick={() => {
+                                                setSearchTerm(result.name);
+                                                setShowResults(false);
+                                            }}
+                                        >
+                                            <div className='flex gap-3'>
+                                                <span className='font-bold flex items-center gap-2 text-gray-700'><Building2 /></span>
+                                                <span className='my-2  text-gray-700 flex flex-col'> <span className='font-bold text-lg'>{result.name}</span> <span className='text-sm text-gray-600'>{result.address}</span></span>
+                                            </div>
+                                        </Link>
+                                    ))}
+                                </div>
+                            </div>
+                            )}
+                           
 
-                <section className="py-12 px-2  font-montserrat">
+                            {(showResults || showDocResults) && results.length === 0 && (
+                                <div className="absolute w-full mt-2 mx-auto bg-white md:w-96 rounded-lg shadow-lg border border-gray-200">
+                                    <div className="px-4 py-3 text-gray-500">
+                                        No results found
+                                    </div>
+                                </div>
+                            )}
+                            {showDocResults && results.length > 0 && (
+                            <div className='absolute w-full flex items-center justify-center mt-2   max-h-80 overflow-y-auto '>
+                                <div className="md:w-96 bg-white rounded-lg shadow-lg border border-gray-200">
+                                    {results.slice(0, 5).map((result, index) => (
+                                        <Link to={`/${result._id}/doctorreview`}
+                                            key={result._id}
+                                            className={`px-4 block  cursor-pointer border-t-2 border-gray-300 py-6  ${index === selectedIndex
+                                                ? 'bg-blue-400 text-white'
+                                                : 'hover:bg-blue-400'
+                                                }`}
+                                            onClick={() => {
+                                                setSearchTerm(result.name);
+                                                setShowResults(false);
+                                            }}
+                                        >
+                                            <div className='flex gap-3'>
+                                                <span className='font-bold flex items-center gap-2 text-gray-700'><Stethoscope /></span>
+                                                <span className='my-2  text-gray-700 flex flex-col'> <span className='font-bold text-lg'>{result.name}</span> <span className='text-sm text-gray-600 flex items-center gap-1'><Building2 className='scale-[.8]' /> {result.hospital.name}</span></span>
+                                            </div>
+                                        </Link>
+                                    ))}
+                                </div>
+                            </div>
+                            )}
+                        </div>
+
+                        {/* Link */}
+                        <p  onClick={() => setIsDoctorSearch((prev) => !prev)}
+                            className="block mt-4 text-sm md:text-lg text-blue-300 hover:cursor-pointer underline hover:text-blue-400"
+                        >
+                            {isDoctorSearch ? "의사 이름으로 검색하기" : "병원 이름으로 검색하기 "}
+                            {/* Search by doctor name */}
+                        </p>
+                    </div>
+                </section>
+                <section className="py-12 px-2 bg-white font-montserrat">
                     {/* Main Content */}
                     <div className="text-center max-w-2xl mx-auto">
                         <h2 className="text-3xl font-bold md:text-4xl">
@@ -224,7 +239,7 @@ const Home = () => {
                             {/* Your story and experience will become a new standard for medical care in Korea. */}
                         </p>
                         {<button className="bg-gradient-to-r from-blue-500 to-indigo-500 text-white px-8 py-4 rounded-xl hover:from-blue-600 hover:to-indigo-600 transition-all duration-300 mt-4 shadow-lg hover:shadow-indigo-200 text-lg font-medium">
-                            <Link to={'/signup'}>
+                            <Link to={'/register'}>
                                 회원가입
                                 {/* Join the Membership */}
                             </Link>
@@ -271,7 +286,7 @@ const Home = () => {
                         </div>
                     </div>
                 </section>
-                <section className="py-12  font-montserrat">
+                <section className="py-12 bg-white font-montserrat">
                     {/* Main About Section */}
                     <div className="max-w-4xl mx-auto px-6">
                         <h2 className="text-center text-3xl font-bold md:text-4xl">About us</h2>

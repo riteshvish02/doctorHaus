@@ -246,7 +246,7 @@ function Doctorreview() {
   }, [error]);
 
   return doctor && (
-    <div className="min-h-screen inset-0 bg-gradient-to-r from-gray-200/20 to-purple-100">
+    <div className="min-h-screen inset-0 bg-gradient-to-r bg-white">
      
       <div className="max-w-5xl mx-auto p-6">
         {/* Doctor Profile Header */}
@@ -356,18 +356,12 @@ function Doctorreview() {
 
         {/* Certifications & Tags */}
         <div className="grid md:grid-cols-2 gap-6 mt-6">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="bg-white rounded-xl shadow-lg p-6"
-          >
-           
-          </motion.div>
+       
 
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="bg-white rounded-xl shadow-lg p-6"
+            className="bg-white rounded-xl mx-auto shadow-lg p-6"
           >
             <h2 className="text-xl font-semibold mb-4">Common Tags</h2>
             <div className="flex flex-wrap gap-2">

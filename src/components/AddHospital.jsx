@@ -77,7 +77,7 @@ export default function AddHospital() {
   }, [error, enqueueSnackbar]);
 
   return (
-    <div className="min-h-screen inset-0 bg-gradient-to-r from-gray-200/20 to-purple-100 py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen inset-0 bg-gradient-to-r bg-white py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-3xl mx-auto">
         <div className="text-center mb-8">
           <div className="inline-flex p-4 bg-purple-100 rounded-full mb-4">
@@ -111,20 +111,6 @@ export default function AddHospital() {
                 icon={<Phone size={20} />}
               />
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <FormInput
-                  label="State/Province / 시/도"
-                  name="state"
-                  placeholder="Seoul / 서울특별시"
-                  icon={<MapPin size={20} />}
-                />
-                <FormInput
-                  label="City / 시/군/구"
-                  name="city"
-                  placeholder="Gangnam-gu / 강남구"
-                  icon={<MapPin size={20} />}
-                />
-              </div>
 
               <FormInput
                 label="Detailed Address / 상세주소"

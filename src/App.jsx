@@ -10,6 +10,7 @@ import Hospitalreview from './components/Hospitalreview'
 import Doctorreview from './components/Doctorreview'
 import RateDoctor from './components/RateDoctor'
 import RateHospital from './components/RateHospital'
+import Doctorsearch from './components/Doctorsearch'
 const App = () => {
   return (
     <>
@@ -54,7 +55,8 @@ const App = () => {
             </Protectedroute>
            }>
           </Route>
-        <Route path='/login' element={<Login/>}></Route>
+          <Route path='/login' element={<Login/>}></Route>
+          <Route path='/search' element={<Doctorsearch/>}></Route>
         <Route path='/register' element={<Signup/>}></Route>
       </Routes>
     </>

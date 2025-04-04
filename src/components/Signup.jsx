@@ -58,14 +58,14 @@ const Signup = () => {
     }
   },[userdets.error])
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center">
+    <div className="min-h-screen bg-white font-montserrat flex flex-col items-center justify-center">
         <div className="absolute inset-0 z-0">
                             <img
                                 src="./banner.jpg"
                                 alt="Background"
                                 className="w-full h-full object-cover"
                             />
-                            <div className="absolute inset-0 bg-gradient-to-r from-indigo-600/90 to-blue-600/90 mix-blend-multiply" />
+                            <div className="absolute inset-0 bg-black/40" />
                         </div>
       {/* Header */}
      <div className='z-50'>

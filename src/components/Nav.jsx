@@ -126,12 +126,12 @@ const Nav = () => {
       }
     }, [dispatch]);
   return (
-    <div className=" w-full z-50 fixed">
+    <div className=" w-full z-50 fixed bg-white">
       <nav className="bg-white h-full shadow-2xl">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-18">
             {/* Logo */}
-            <div className="flex items-center space-x-8 bg-amber-300">
+            <div className="flex items-center space-x-8 ">
               <div className="flex items-center">
                 <div className="ml-3">
                 <img src="./logo.png" className=" w-28 md:w-32 absolute top-[-2px] md:top-[5px] left-[-5px] md:left-[] rounded-r-[40px]"/>
