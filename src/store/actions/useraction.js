@@ -77,7 +77,47 @@ export const fetchUserProfile = () => async (dispatch) => {
     dispatch(isUserFail(errorMessage));
   }
 };
+export const googleLogin = (credential, navigate, enqueueSnackbar) => async (dispatch) => {
+  dispatch(isLoginRequest());
+  try {
+    const { data } = await axios.post("/api/v1/user/google-login", { credential });
+    
+    if (data?.SuccessResponse?.success) {
+      const token = data?.SuccessResponse?.data?.accessToken;
+      localStorage.setItem('userToken', token);
+      dispatch(isUserSuccess(data.SuccessResponse.data.user));
+      enqueueSnackbar("Google login successful", { variant: 'success' });
+      navigate('/');
+    } else {
+      const errorMessage = data?.ErrorResponse?.message || "Google login failed";
+      dispatch(isUserFail(errorMessage));
+    }
+  } catch (error) {
+    const errorMessage = error?.ErrorResponse?.message || error.message || "Google login failed";
+    dispatch(isUserFail(errorMessage));
+  }
+};
 
+export const kakaoLogin = (kakaoData, navigate, enqueueSnackbar) => async (dispatch) => {
+  dispatch(isLoginRequest());
+  try {
+    const { data } = await axios.post("/api/v1/user/kakao-login", kakaoData);
+    
+    if (data?.SuccessResponse?.success) {
+      const token = data?.SuccessResponse?.data?.accessToken;
+      localStorage.setItem('userToken', token);
+      dispatch(isUserSuccess(data.SuccessResponse.data.user));
+      enqueueSnackbar("Kakao login successful", { variant: 'success' });
+      navigate('/');
+    } else {
+      const errorMessage = data?.ErrorResponse?.message || "Kakao login failed";
+      dispatch(isUserFail(errorMessage));
+    }
+  } catch (error) {
+    const errorMessage = error?.ErrorResponse?.message || error.message || "Kakao login failed";
+    dispatch(isUserFail(errorMessage));
+  }
+};
 export const userLogout = () => (dispatch) => {
   localStorage.removeItem('userToken');
   dispatch(logoutUser());

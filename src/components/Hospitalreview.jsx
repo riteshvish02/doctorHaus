@@ -8,66 +8,44 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useSnackbar } from 'notistack';
 import { format } from "date-fns";
 
-const AverageData = {
-    patientCare: 0,
-    waitingTime: 0,
-    facilities: 0,
-    staffBehavior: 0,
-    cleanliness: 0,
-    emergencyServices: 0,
-    accessibility: 0,
-    technology: 0,
-    expertise: 0,
-};
-
-function calculateAvgreviews(hospital){
-    console.log(hospital);
+function calculateAvgreviews(hospital) {
+    // Reset the averages each time we calculate
+    const AverageData = {
+        patientCare: 0,
+        waitingTime: 0,
+        facilities: 0,
+        staffBehavior: 0,
+        cleanliness: 0,
+        emergencyServices: 0,
+        accessibility: 0,
+        technology: 0,
+        expertise: 0,
+    };
     
-    if(hospital.reviews.length > 0 ){
-        hospital.reviews.forEach((review,index)=>{
-            AverageData['patientCare'] += review.patientCare;
-            AverageData['waitingTime'] += review.waitingTime;
-            AverageData['facilities'] += review.facilities;
-            AverageData['staffBehavior'] += review.staffBehavior;
-            AverageData['cleanliness'] += review.cleanliness;
-            AverageData['emergencyServices'] += review.emergencyServices;
-            AverageData['accessibility'] += review.accessibility;
-            AverageData['technology'] += review.technology;
-            AverageData['expertise'] += review.expertise;
-        })
-        const length = hospital.reviews.length;
-        AverageData['patientCare'] = AverageData['patientCare']/length;
-        AverageData['waitingTime'] = AverageData['waitingTime']/length;
-        AverageData['facilities'] = AverageData['facilities']/length;
-        AverageData['staffBehavior'] = AverageData['staffBehavior']/length;
-        AverageData['cleanliness'] = AverageData['cleanliness']/length;
-        AverageData['emergencyServices'] = AverageData['emergencyServices']/length;
-        AverageData['accessibility'] = AverageData['accessibility']/length;
-        AverageData['technology'] = AverageData['technology']/length;
-        AverageData['expertise'] = AverageData['expertise']/length;
-        }
-        console.log(AverageData);
+    if(hospital.reviews && hospital.reviews.length > 0) {
+        hospital.reviews.forEach((review) => {
+            AverageData.patientCare += review.patientCare;
+            AverageData.waitingTime += review.waitingTime;
+            AverageData.facilities += review.facilities;
+            AverageData.staffBehavior += review.staffBehavior;
+            AverageData.cleanliness += review.cleanliness;
+            AverageData.emergencyServices += review.emergencyServices;
+            AverageData.accessibility += review.accessibility;
+            AverageData.technology += review.technology;
+            AverageData.expertise += review.expertise;
+        });
         
+        const length = hospital.reviews.length;
+        // Calculate average for each category
+        Object.keys(AverageData).forEach(key => {
+            AverageData[key] = AverageData[key] / length;
+        });
+    }
+    
+    return AverageData;
 }
 
-const ratingCards = [
-    { icon: Heart, label: "Patient Care", value:AverageData.patientCare, color: "text-rose-500", bgColor: "bg-rose-100" },
-    { icon: Clock, label: "Waiting Time", value:AverageData.waitingTime, color: "text-amber-500", bgColor: "bg-amber-100" },
-    { icon: Building2, label: "Facilities", value:AverageData.facilities, color: "text-blue-500", bgColor: "bg-blue-100" },
-    { icon: Users, label: "Staff Behavior", value:AverageData.staffBehavior, color: "text-indigo-500", bgColor: "bg-indigo-100" },
-    { icon: Sparkles, label: "Cleanliness", value:AverageData.cleanliness, color: "text-green-500", bgColor: "bg-green-100" },
-    { icon: Siren, label: "Emergency Services", value:AverageData.emergencyServices, color: "text-red-500", bgColor: "bg-red-100" },
-    { icon: Wheelchair, label: "Accessibility", value:AverageData.accessibility, color: "text-teal-500", bgColor: "bg-teal-100" },
-    { icon: Stethoscope, label: "Technology", value:AverageData.technology, color: "text-cyan-500", bgColor: "bg-cyan-100" },
-    { icon: ThumbsUp, label: "Expertise", value:AverageData.expertise, color: "text-emerald-500", bgColor: "bg-emerald-100" }
-];
-
-
-
 function RatingCard({ icon: Icon, label, value, color, bgColor }) {
-    let str = label.replace(/\s+/g, "");
-    let rate = str.charAt(0).toLowerCase() + str.slice(1);
-    const newValue = value+AverageData[rate];
     return (
         <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -82,12 +60,12 @@ function RatingCard({ icon: Icon, label, value, color, bgColor }) {
                 <div>
                     <Text className="font-medium">{label}</Text>
                     <div className="flex items-center mt-1">
-                        <Text className="text-xl font-bold mr-2">{newValue.toFixed(1)}</Text>
+                        <Text className="text-xl font-bold mr-2">{value.toFixed(1)}</Text>
                         <div className="flex">
                             {[1, 2, 3, 4, 5].map((star) => (
                                 <Star
                                     key={star}
-                                    className={`w-4 h-4 ${star <= newValue
+                                    className={`w-4 h-4 ${star <= value
                                         ? 'fill-yellow-400 text-yellow-400'
                                         : 'text-black/25'
                                         }`}
@@ -175,31 +153,43 @@ function UserReviewCard({ review }) {
     );
 }
 
-
 function Hospitalreview() {
     const { enqueueSnackbar } = useSnackbar();
     const dispatch = useDispatch();
     const navigate = useNavigate();
-    const {error,hospital} = useSelector(state => state.Hospital)
-    if(hospital){
-        calculateAvgreviews(hospital);
-    }
+    const { error, hospital } = useSelector(state => state.Hospital);
     const hospitalId = useParams().id;
+    
+    // Calculate averages when hospital data is available
+    const averageRatings = hospital ? calculateAvgreviews(hospital) : {};
+    
+    // Create rating cards with calculated averages
+    const ratingCards = hospital ? [
+        { icon: Heart, label: "Patient Care", value: averageRatings.patientCare, color: "text-rose-500", bgColor: "bg-rose-100" },
+        { icon: Clock, label: "Waiting Time", value: averageRatings.waitingTime, color: "text-amber-500", bgColor: "bg-amber-100" },
+        { icon: Building2, label: "Facilities", value: averageRatings.facilities, color: "text-blue-500", bgColor: "bg-blue-100" },
+        { icon: Users, label: "Staff Behavior", value: averageRatings.staffBehavior, color: "text-indigo-500", bgColor: "bg-indigo-100" },
+        { icon: Sparkles, label: "Cleanliness", value: averageRatings.cleanliness, color: "text-green-500", bgColor: "bg-green-100" },
+        { icon: Siren, label: "Emergency Services", value: averageRatings.emergencyServices, color: "text-red-500", bgColor: "bg-red-100" },
+        { icon: Wheelchair, label: "Accessibility", value: averageRatings.accessibility, color: "text-teal-500", bgColor: "bg-teal-100" },
+        { icon: Stethoscope, label: "Technology", value: averageRatings.technology, color: "text-cyan-500", bgColor: "bg-cyan-100" },
+        { icon: ThumbsUp, label: "Expertise", value: averageRatings.expertise, color: "text-emerald-500", bgColor: "bg-emerald-100" }
+    ] : [];
+
     useEffect(() => {
         dispatch(fetchSingleHospital(hospitalId));
-    },[dispatch])
+    }, [dispatch, hospitalId]);
 
-    useEffect(()=>{
-        if(error){
+    useEffect(() => {
+        if(error) {
             enqueueSnackbar(error, { variant: "error" });
             dispatch(clearError());
-            navigate('/')
+            navigate('/');
         }
-    },[error])
+    }, [error, dispatch, enqueueSnackbar, navigate]);
 
     return hospital && (
-        <div className="min-h-screen inset-0 bg-gradient-to-r  bg-white">
-
+        <div className="min-h-screen inset-0 bg-gradient-to-r bg-white">
             <main className="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8 space-y-8">
                 <Card className="p-6">
                     <div className="flex flex-col md:flex-row items-start md:items-center space-y-4 md:space-y-0 md:space-x-6 mb-8">
@@ -208,7 +198,7 @@ function Hospitalreview() {
                         </div>
                         <div className="flex-grow">
                             <Title className="text-2xl mb-2">{hospital.name}</Title>
-                                <h2 className='text-gray-900 text-lg'>Specialties :</h2>
+                            <h2 className='text-gray-900 text-lg'>Specialties:</h2>
                             <Text className="text-gray-600 text-sm mb-4 flex items-center space-x-2">
                                 <span className="text-gray-600 text-sm">{hospital.specialties.join(',  ')}</span>
                             </Text>
@@ -226,7 +216,7 @@ function Hospitalreview() {
                         <div className="text-center md:text-right">
                             <div className="bg-black/4 rounded-xl p-6">
                                 <Metric className="text-4xl mb-2">{hospital.rating.toFixed(1)}</Metric>
-                                <div className="flex justify-center  space-x-1 mb-2">
+                                <div className="flex justify-center space-x-1 mb-2">
                                     {[1, 2, 3, 4, 5].map((star) => (
                                         <Star
                                             key={star}

@@ -7,7 +7,7 @@ import { useSnackbar } from 'notistack';
 import { format } from "date-fns";
 
 import {
-  ThumbsDown, Flag , 
+  ThumbsDown, Flag, 
   Heart, 
   MessageCircle, 
   Clock, 
@@ -61,60 +61,77 @@ const HASHTAGS = [
   "#Experienced"
 ];
 
-const AverageData = {
-  medicalAccuracy: 0,
-  clarityInExplanation: 0,
-  communicationSkills: 0,
-  punctuality: 0,
-  experienceAndExpertise: 0,
-};
-
-let AverageRatings = [
-  { label: 'Medical Accuracy', icon: Stethoscope, rating: 0 },
-  { label: 'Communication', icon: MessageCircle, rating: 0 },
-  { label: 'Punctuality', icon: Clock, rating: 0 },
-  { label: 'Experience', icon: Brain, rating: 0 }
-];
-
-function calculateAvgreviews(doctor) {
-  if(doctor.reviews.length > 0 ) {
-    doctor.reviews.forEach((review,index) => {
-      AverageData['medicalAccuracy'] += review.medicalAccuracy;
-      AverageData['clarityInExplanation'] += review.clarityInExplanation;
-      AverageData['communicationSkills'] += review.communicationSkills;
-      AverageData['punctuality'] += review.punctuality;
-      AverageData['experienceAndExpertise'] += review.experienceAndExpertise;
-    });
-    const length = doctor.reviews.length;
-    AverageData['medicalAccuracy'] = (AverageData['medicalAccuracy']/length).toFixed(1);
-    AverageData['clarityInExplanation'] = (AverageData['clarityInExplanation']/length).toFixed(1);
-    AverageData['communicationSkills'] = (AverageData['communicationSkills']/length).toFixed(1);
-    AverageData['punctuality'] = (AverageData['punctuality']/length).toFixed(1);
-    AverageData['experienceAndExpertise'] = (AverageData['experienceAndExpertise']/length).toFixed(1);
+function calculateAvgReviews(reviews) {
+  if (!reviews || reviews.length === 0) {
+    return {
+      averageData: {
+        medicalAccuracy: 0,
+        clarityInExplanation: 0,
+        communicationSkills: 0,
+        punctuality: 0,
+        experienceAndExpertise: 0,
+      },
+      averageRatings: [
+        { label: 'Medical Accuracy', icon: Stethoscope, rating: 0 },
+        { label: 'Communication', icon: MessageCircle, rating: 0 },
+        { label: 'Punctuality', icon: Clock, rating: 0 },
+        { label: 'Experience', icon: Brain, rating: 0 }
+      ]
+    };
   }
   
-  AverageRatings[0].rating = AverageData['medicalAccuracy'];
-  AverageRatings[1].rating = AverageData['clarityInExplanation'];
-  AverageRatings[2].rating = AverageData['communicationSkills'];
-  AverageRatings[3].rating = AverageData['punctuality'];
-}
-
-const RATING_DISTRIBUTION = [
-  { rating: 1, count: 0 },
-  { rating: 2, count: 0},
-  { rating: 3, count: 0 },
-  { rating: 4, count: 0 },
-  { rating: 5, count: 0 }
-];
-
-function CalculateRatingDistribution(reviews){
-  console.log(reviews);
+  const averageData = {
+    medicalAccuracy: 0,
+    clarityInExplanation: 0,
+    communicationSkills: 0,
+    punctuality: 0,
+    experienceAndExpertise: 0,
+  };
   
-   reviews.forEach((rating) =>{
-     RATING_DISTRIBUTION[rating.rating-1].count++;
-   })
+  reviews.forEach((review) => {
+    averageData.medicalAccuracy += review.medicalAccuracy || 0;
+    averageData.clarityInExplanation += review.clarityInExplanation || 0;
+    averageData.communicationSkills += review.communicationSkills || 0;
+    averageData.punctuality += review.punctuality || 0;
+    averageData.experienceAndExpertise += review.experienceAndExpertise || 0;
+  });
+  
+  const length = reviews.length;
+  Object.keys(averageData).forEach(key => {
+    averageData[key] = (averageData[key] / length).toFixed(1);
+  });
+  
+  return {
+    averageData,
+    averageRatings: [
+      { label: 'Medical Accuracy', icon: Stethoscope, rating: averageData.medicalAccuracy },
+      { label: 'Communication', icon: MessageCircle, rating: averageData.clarityInExplanation },
+      { label: 'Punctuality', icon: Clock, rating: averageData.punctuality },
+      { label: 'Experience', icon: Brain, rating: averageData.experienceAndExpertise }
+    ]
+  };
 }
 
+function calculateRatingDistribution(reviews) {
+  const distribution = [
+    { rating: 1, count: 0 },
+    { rating: 2, count: 0 },
+    { rating: 3, count: 0 },
+    { rating: 4, count: 0 },
+    { rating: 5, count: 0 }
+  ];
+  
+  if (reviews && reviews.length > 0) {
+    reviews.forEach((review) => {
+      const rating = review.rating;
+      if (rating >= 1 && rating <= 5) {
+        distribution[Math.floor(rating) - 1].count++;
+      }
+    });
+  }
+  
+  return distribution;
+}
 
 function StarRating({ rating, size = 20 }) {
   return (
@@ -143,10 +160,10 @@ function RatingDistribution({ ratings, total }) {
           className="flex items-center gap-3"
         >
           <span className="w-12 text-sm font-medium">{rating} Star</span>
-          <div className="flex-1 h-10 bg-gray-100  overflow-hidden">
+          <div className="flex-1 h-10 bg-gray-100 overflow-hidden">
             <motion.div
               initial={{ width: 0 }}
-              animate={{ width: `${(count / total) * 100}%` }}
+              animate={{ width: `${total > 0 ? (count / total) * 100 : 0}%` }}
               transition={{ duration: 1, ease: "easeOut" }}
               className="h-full bg-blue-500"
             />
@@ -158,8 +175,9 @@ function RatingDistribution({ ratings, total }) {
   );
 }
 
-
-const ReviewCard = ({review}) => {
+const ReviewCard = ({ review }) => {
+  if (!review) return null;
+  
   return (
     <div className="bg-white mt-3 rounded-lg shadow-md p-6 w-full">
       <div className="flex items-start gap-6">
@@ -167,39 +185,41 @@ const ReviewCard = ({review}) => {
           <div>
             <div className="text-sm text-gray-600 mb-1">QUALITY</div>
             <div className="w-16 h-16 bg-emerald-200 flex items-center justify-center rounded">
-              <span className="text-3xl font-bold">{review.rating.toFixed(1)}</span>
+              <span className="text-3xl font-bold">{(review.rating || 0).toFixed(1)}</span>
             </div>
           </div>
           <div>
             <div className="text-sm text-gray-600 mb-1">EXPERIENCE</div>
             <div className="w-16 h-16 bg-gray-200 flex items-center justify-center rounded">
-              <span className="text-3xl font-bold">{review.experienceAndExpertise.toFixed(1)}</span>
+              <span className="text-3xl font-bold">{(review.experienceAndExpertise || 0).toFixed(1)}</span>
             </div>
           </div>
         </div>
         
         <div className="flex-1">
           <div className="flex justify-between items-start mb-4">
-          <div className='flex flex-wrap gap-2'>
-              {review.hashtags.map((tag, index) =>{
+            <div className='flex flex-wrap gap-2'>
+              {(review.hashtags || []).map((tag, index) => {
                 return <span key={index} className="text-md px-3 py-1 rounded-full bg-black/5 font-bold text-gray-900">{tag}</span>;
               })}
             </div>
-            <span className="text-sm text-gray-600 whitespace-nowrap">{format(new Date(review.createdAt), "PPpp")}</span>
+            <span className="text-sm text-gray-600 whitespace-nowrap">
+              {review.createdAt ? format(new Date(review.createdAt), "PPpp") : "Date unavailable"}
+            </span>
           </div>
           
-          <p className="text-gray-700 min-h-[15vh] mb-4">{review.comment}</p>
+          <p className="text-gray-700 min-h-[15vh] mb-4">{review.comment || "No comment provided"}</p>
           
           <div className="flex items-center gap-6">
             <div className="flex items-center gap-4">
               <span className="text-sm text-gray-600">Helpful</span>
               <button className="flex items-center gap-1 hover:text-blue-600">
                 <ThumbsUp size={18} />
-                <span>{}</span>
+                <span>{review.helpfulCount || 0}</span>
               </button>
               <button className="flex items-center gap-1 hover:text-blue-600">
                 <ThumbsDown size={18} />
-                <span>{}</span>
+                <span>{review.unhelpfulCount || 0}</span>
               </button>
             </div>
             <div className="flex items-center gap-2">
@@ -217,37 +237,56 @@ const ReviewCard = ({review}) => {
   );
 };
 
-
 function Doctorreview() {
   const [selectedCriteria, setSelectedCriteria] = useState(null);
   const [isLiked, setIsLiked] = useState(false);
+  const [averageRatings, setAverageRatings] = useState([]);
+  const [ratingDistribution, setRatingDistribution] = useState([]);
   const { enqueueSnackbar } = useSnackbar();
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { error, doctor } = useSelector(state => state.Doctor);
-
-  if(doctor) {
-    calculateAvgreviews(doctor);
-    CalculateRatingDistribution(doctor.reviews);
-  }
-
+  const { error, doctor, loading } = useSelector(state => state.Doctor);
+  
   const doctorId = useParams().id;
   
   useEffect(() => {
     dispatch(fetchSingleDoctor(doctorId));
-  }, [dispatch]);
-
+  }, [dispatch, doctorId]);
+  
   useEffect(() => {
-    if(error) {
+    if (error) {
       enqueueSnackbar(error, { variant: "error" });
       dispatch(clearError());
       navigate('/');
     }
-  }, [error]);
+  }, [error, enqueueSnackbar, dispatch, navigate]);
+  
+  useEffect(() => {
+    if (doctor && doctor.reviews) {
+      const { averageRatings: ratings } = calculateAvgReviews(doctor.reviews);
+      setAverageRatings(ratings);
+      setRatingDistribution(calculateRatingDistribution(doctor.reviews));
+    }
+  }, [doctor]);
+  
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <p className="text-xl font-medium">Loading doctor information...</p>
+      </div>
+    );
+  }
+  
+  if (!doctor) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <p className="text-xl font-medium">Doctor information not available</p>
+      </div>
+    );
+  }
 
-  return doctor && (
+  return (
     <div className="min-h-screen inset-0 bg-gradient-to-r bg-white">
-     
       <div className="max-w-5xl mx-auto p-6">
         {/* Doctor Profile Header */}
         <motion.div
@@ -259,7 +298,7 @@ function Doctorreview() {
             <motion.img
               whileHover={{ scale: 1.05 }}
               src={MOCK_DOCTOR.imageUrl}
-              alt={MOCK_DOCTOR.name}
+              alt={doctor.name}
               className="w-40 h-40 rounded-xl object-cover shadow-lg"
             />
             <div className="flex-1">
@@ -268,7 +307,9 @@ function Doctorreview() {
                   <h1 className="text-3xl font-bold text-gray-900">{doctor.name}</h1>
                   <div className="flex items-center gap-2 mt-1">
                     <Stethoscope className="text-blue-500" size={18} />
-                    <p className="text-blue-600 font-medium">{doctor.specialty.join(', ')}</p>
+                    <p className="text-blue-600 font-medium">
+                      {Array.isArray(doctor.specialty) ? doctor.specialty.join(', ') : doctor.specialty}
+                    </p>
                   </div>
                 </div>
                 <div className="flex gap-2">
@@ -292,12 +333,11 @@ function Doctorreview() {
 
               <div className="flex justify-center flex-col gap-2 mt-4">
                 <span className="text-gray-600 text-xl">
-                  <span className='text-4xl font-bold'>{doctor.rating.toFixed(1)}</span>/5 <span className='text-gray-800 text-sm'>Overall Quality Based on {doctor.reviews.length} ratings</span>
+                  <span className='text-4xl font-bold'>{doctor.rating ? doctor.rating.toFixed(1) : "0.0"}</span>/5 
+                  <span className='text-gray-800 text-sm'> Overall Quality Based on {doctor.reviews ? doctor.reviews.length : 0} ratings</span>
                 </span>
-                <StarRating rating={doctor.rating} />
+                <StarRating rating={doctor.rating || 0} />
               </div>
-
-             
 
               <motion.button
                 whileHover={{ scale: 1.02 }}
@@ -318,7 +358,10 @@ function Doctorreview() {
             className="bg-white rounded-xl shadow-lg p-6"
           >
             <h2 className="text-xl font-semibold mb-6">Rating Distribution</h2>
-            <RatingDistribution ratings={RATING_DISTRIBUTION} total={doctor.reviews.length} />
+            <RatingDistribution 
+              ratings={ratingDistribution} 
+              total={doctor.reviews ? doctor.reviews.length : 0} 
+            />
           </motion.div>
 
           {/* Evaluation Criteria */}
@@ -329,7 +372,7 @@ function Doctorreview() {
           >
             <h2 className="text-xl font-semibold mb-6">Average Ratings</h2>
             <div className="space-y-4">
-              {AverageRatings.map((criteria) => (
+              {averageRatings.map((criteria) => (
                 <motion.div
                   key={criteria.label}
                   whileHover={{ scale: 1.02 }}
@@ -356,8 +399,6 @@ function Doctorreview() {
 
         {/* Certifications & Tags */}
         <div className="grid md:grid-cols-2 gap-6 mt-6">
-       
-
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -482,11 +523,17 @@ function Doctorreview() {
             ))}
           </div>
         </motion.div>
+        
+        {/* Reviews */}
         <div className='mt-6 p-10 bg-black/4'>
           <h2 className="text-xl font-semibold mb-4">Reviews</h2>
-          {doctor.reviews.map((review) =>{
-            return <ReviewCard key={review._id} review={review} />
-          })}
+          {doctor.reviews && doctor.reviews.length > 0 ? (
+            doctor.reviews.map((review) => (
+              <ReviewCard key={review._id} review={review} />
+            ))
+          ) : (
+            <p className="text-gray-500">No reviews available yet.</p>
+          )}
         </div>
       </div>
     </div>
