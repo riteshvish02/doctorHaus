@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { searchHospitals, clearError, clearHospitals } from '../store/actions/hospitalaction'
+import { searchHospitals, clearHosError, clearHospitals } from '../store/actions/hospitalaction'
 import { searchDoctors, clearDoctors } from '../store/actions/doctoraction'
 import { useSnackbar } from 'notistack';
 
@@ -58,7 +58,7 @@ function Doctorsearch() {
   useEffect(() => {
     if (error) {
       enqueueSnackbar(error, { variant: "error" });
-      dispatch(clearError());
+      dispatch(clearHosError());
     } else if (doctorError) {
       enqueueSnackbar(doctorError, { variant: "error" });
     }
@@ -204,7 +204,7 @@ function Doctorsearch() {
               <Link to={`/${doctor._id}/doctorreview`} key={doctor._id} className="bg-white block rounded-xl shadow-lg p-6 transition-transform hover:scale-[1.02]">
                 <div className="flex items-start gap-6">
                   <div className={`${getRatingColor(doctor.rating)} h-16 w-16 rounded-xl flex flex-col items-center justify-center shrink-0`}>
-                    <div className="text-2xl font-bold">{doctor.rating}</div>
+                    <div className="text-2xl font-bold">{doctor.rating.toFixed(1)}</div>
                     <div className="text-xs font-medium">RATING</div>
                   </div>
                   <div className="flex-1">

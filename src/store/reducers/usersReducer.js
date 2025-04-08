@@ -17,7 +17,7 @@ export const userSlice = createSlice({
       state.isAuthenticated = false;
     },
     isUserSuccess: (state, action) => {
-        state.loading = false;
+        state.loading = false;  
         state.isAuthenticated = true;
         state.user = action.payload;
         state.error = null;
@@ -26,6 +26,9 @@ export const userSlice = createSlice({
       state.loading = false;
       state.isAuthenticated = false;
       state.error = action.payload;
+    },
+    setUserMessage:(state,action)=>{
+      state.message = action.payload;
     },
     isRequest: (state, action) => {
         state.loading = true;
@@ -37,19 +40,32 @@ export const userSlice = createSlice({
       state.loading = false;
       state.error = null;
     },
-    clearError: (state) => {
+    clearUser: (state,action) => {
+      state.user = null;
+      state.isAuthenticated = false;
+      state.loading = false;
+      state.error = null;
+      state.message = action.payload
+    },
+    clearUserError: (state) => {
       state.error = null;
     },
+    clearUserMessage: (state) => {
+      state.message = null;
+   }
   },
 });
 
 export const {
   isLoginRequest,
+  setUserMessage,
   isUserFail,
   isRequest,
   logoutUser,
   isUserSuccess,
-  clearError
+  clearUserError,
+  clearUserMessage,
+  clearUser
  
 } = userSlice.actions;
 

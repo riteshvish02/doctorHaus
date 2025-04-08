@@ -158,22 +158,16 @@ const Nav = () => {
                       ref={profileRef}
                       className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg border-2 border-black/25  py-2"
                     >
+                      
                       <Link
-                        to="/profile"
-                        className="flex items-center px-4 py-2 text-gray-700 hover:bg-gray-50 transition-colors"
-                      >
-                        <UserCircle className="h-5 w-5 mr-2" />
-                        Profile
-                      </Link>
-                      <Link
-                        to="/edit-profile"
+                        to="/update/user"
                         className="flex items-center px-4 py-2 text-gray-700 hover:bg-gray-50 transition-colors"
                       >
                         <Edit className="h-5 w-5 mr-2" />
                         Edit Profile
                       </Link>
                       <Link
-                        to="/my-ratings"
+                        to="/myratings"
                         className="flex items-center px-4 py-2 text-gray-700 hover:bg-gray-50 transition-colors"
                       >
                         <Star className="h-5 w-5 mr-2" />
@@ -250,13 +244,7 @@ const Nav = () => {
             <div className="px-4 py-3 space-y-2">
               {isAuthenticated ? (
                 <>
-                  <Link
-                    to="/profile"
-                    className="flex items-center px-4 py-3 text-gray-700 hover:bg-white/10 rounded-lg transition-colors"
-                  >
-                    <UserCircle className="h-5 w-5 mr-3" />
-                    프로필
-                  </Link>
+                 
                   <Link
                     to="/edit-profile"
                     className="flex items-center px-4 py-3 text-gray-700 hover:bg-white/10 rounded-lg transition-colors"
@@ -265,7 +253,7 @@ const Nav = () => {
                     프로필 수정
                   </Link>
                   <Link
-                    to="/my-ratings"
+                    to="/myratings"
                     className="flex items-center px-4 py-3 text-gray-700 hover:bg-white/10 rounded-lg transition-colors"
                   >
                     <Star className="h-5 w-5 mr-3" />

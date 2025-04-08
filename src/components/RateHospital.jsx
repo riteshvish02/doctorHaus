@@ -1,10 +1,22 @@
 import React, { useEffect, useState } from 'react';
-import { Star, Clock, Building2, Heart, Users, Sparkles, Armchair as Wheelchair, Stethoscope, Brain, Hash, MapPin, Phone, Mail, Award } from 'lucide-react';
-import { fetchSingleHospital, clearError,clearMessage,addHospitalReview } from "../store/actions/hospitalaction"
+import { Star, Clock, Building2, Heart, Users, Sparkles, Armchair, Stethoscope, MapPin, Phone, Award, Calendar, Ambulance, HelpCircle } from 'lucide-react';
+import { fetchSingleHospital, clearHosError, clearHosMessage, addHospitalReview } from "../store/actions/hospitalaction";
 import { useDispatch, useSelector } from 'react-redux';
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useSnackbar } from 'notistack';
-const RatingBox = ({ title, titleKo, value, onChange, icon, description, descriptionKo, error }) => {
+
+const Tooltip = ({ text }) => (
+  <div className="group relative">
+    <HelpCircle className="w-4 h-4 text-gray-400 cursor-help" />
+    <div className="absolute z-10 w-64 p-2 text-xs bg-gray-800 text-white rounded shadow-lg 
+                  opacity-0 group-hover:opacity-100 transition-opacity duration-300 
+                  pointer-events-none bottom-full left-1/2 transform -translate-x-1/2 mb-1">
+      {text}
+    </div>
+  </div>
+);
+
+const RatingBox = ({ title, titleKo, value, onChange, icon, description, tooltipText, error }) => {
   const getBackgroundColor = (rating, currentValue) => {
     if (rating === 1) return currentValue >= 1 ? 'bg-red-500' : 'bg-gray-200';
     if (rating === 2) return currentValue >= 2 ? 'bg-orange-500' : 'bg-gray-200';
@@ -23,34 +35,32 @@ const RatingBox = ({ title, titleKo, value, onChange, icon, description, descrip
   };
 
   return (
-    <div className="bg-white  rounded-xl p-4 shadow-md mb-4 max-w-2xl mx-auto">
+    <div className="bg-white rounded-xl p-4 shadow-md mb-4 max-w-2xl mx-auto">
       <div className="flex items-center gap-3 mb-3">
         <div className="p-2 bg-blue-50 rounded-lg scale-[1.5] mr-3 text-blue-600">{icon}</div>
-        <div>
-          <div className="flex flex-col">
-            <h3 className="font-medium text-gray-800 text-md">{title}</h3>
-            <h4 className="text-gray-600 text-md">{titleKo}</h4>
-          </div>
-          {(description || descriptionKo) && (
-            <div className="text-gray-500 text-xs">
-              <p>{description}</p>
-              <p>{descriptionKo}</p>
+        <div className="flex-1">
+          <div className="flex items-center gap-2">
+            <div className="flex flex-col">
+              <h3 className="font-medium text-gray-800 text-md">{title}</h3>
+              <h4 className="text-gray-600 text-sm">{titleKo}</h4>
             </div>
-          )}
+            {tooltipText && <Tooltip text={tooltipText} />}
+          </div>
+          {description && <p className="text-gray-500 text-xs mt-1">{description}</p>}
         </div>
       </div>
-      <div className="space-y-2 ">
-        <div className="flex gap-1 w-[35vh] mt-8 mx-auto">
+      <div className="space-y-2">
+        <div className="flex gap-1 w-full sm:w-[35vh] mt-6 mx-auto">
           {[1, 2, 3, 4, 5].map((rating) => (
             <button
               key={rating}
               type="button"
               onClick={() => onChange(rating)}
-              className={`h-8  flex-1 cursor-pointer rounded-lg transition-all duration-200 ${getBackgroundColor(rating, value)}`}
+              className={`h-8 flex-1 cursor-pointer rounded-lg transition-all duration-200 ${getBackgroundColor(rating, value)}`}
             />
           ))}
         </div>
-        <div className="flex justify-between w-[35vh] items-center mx-auto">
+        <div className="flex justify-between w-full sm:w-[35vh] items-center mx-auto">
           <span className="text-xs text-gray-500">1</span>
           <span className="text-sm font-medium text-gray-700">{getRatingText(value)}</span>
           <span className="text-xs text-gray-500">5</span>
@@ -61,9 +71,7 @@ const RatingBox = ({ title, titleKo, value, onChange, icon, description, descrip
   );
 };
 
-
-const HospitalInfo = ({data}) => (
-
+const HospitalInfo = ({ data }) => (
   <div className="bg-white rounded-xl p-6 shadow-md mb-8 max-w-2xl mx-auto">
     <div className="flex items-start gap-6">
       <div className="w-24 h-24 rounded-full bg-blue-50 flex items-center justify-center shrink-0">
@@ -85,7 +93,6 @@ const HospitalInfo = ({data}) => (
             <Phone className="w-4 h-4 text-blue-500" />
             <span className="text-gray-700">{data.phone}</span>
           </div>
-         
           <div className="flex items-center gap-2 bg-gray-50 rounded-full p-2 text-sm">
             <Star className="w-4 h-4 text-yellow-400" />
             <span className="text-gray-700">{data.rating}/5 ({data.reviews.length} reviews)</span>
@@ -96,38 +103,51 @@ const HospitalInfo = ({data}) => (
   </div>
 );
 
+const CheckboxToggle = ({ label, checked, onChange }) => (
+  <label className="flex items-center gap-2 p-3 bg-blue-50 rounded-lg mb-4 max-w-2xl mx-auto cursor-pointer">
+    <input
+      type="checkbox"
+      checked={checked}
+      onChange={onChange}
+      className="w-4 h-4 text-blue-600 bg-gray-100 rounded border-gray-300 focus:ring-blue-500"
+    />
+    <span className="text-sm font-medium text-gray-700">{label}</span>
+  </label>
+);
+
 function RateHospital() {
   const [formData, setFormData] = useState({
     ratings: {
-      overall: 0,
-      patientCare: 0,
+      staffFriendliness: 0,
+      facilityClean: 0,
       waitingTime: 0,
-      facilities: 0,
-      staffBehavior: 0,
-      cleanliness: 0,
-      emergencyServices: 0,
       accessibility: 0,
-      technology: 0,
-      expertise: 0
+      appointmentEase: 0,
+      emergencyResponse: 0,
+      overall: 0
     },
     comment: '',
+    madeAppointment: false,
+    usedEmergency: false
   });
+  
   const { enqueueSnackbar } = useSnackbar();
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { error, hospital,message } = useSelector(state => state.Hospital)
+  const { error, hospital, message } = useSelector(state => state.Hospital);
   const hospitalId = useParams().id;
   const [errors, setErrors] = useState({});
   const [isSubmitted, setIsSubmitted] = useState(false);
 
- 
-
-
   const validateForm = () => {
     const newErrors = {};
 
-    // Validate ratings
+    // Validate all required ratings
     Object.entries(formData.ratings).forEach(([key, value]) => {
+      // Skip conditional fields if not applicable
+      if (key === 'appointmentEase' && !formData.madeAppointment) return;
+      if (key === 'emergencyResponse' && !formData.usedEmergency) return;
+      
       if (value === 0) {
         newErrors[`ratings.${key}`] = `${key.charAt(0).toUpperCase() + key.slice(1)} rating is required`;
       }
@@ -137,8 +157,6 @@ function RateHospital() {
     if (formData.comment.length < 10) {
       newErrors.comment = 'Comment must be at least 10 characters';
     }
-
-
 
     return newErrors;
   };
@@ -150,30 +168,35 @@ function RateHospital() {
     setErrors(newErrors);
 
     if (Object.keys(newErrors).length === 0) {
-      console.log('Form submitted successfully:', formData);
-      dispatch(addHospitalReview(formData,hospitalId));
-      // Handle successful submission
+      // Prepare data for submission
+      const reviewData = {
+        ratings: { ...formData.ratings },
+        comment: formData.comment
+      };
+      
+      // Send all ratings to the backend, including those with 0 for conditional fields
+      dispatch(addHospitalReview(reviewData, hospitalId));
     }
-    
   };
 
   useEffect(() => {
     dispatch(fetchSingleHospital(hospitalId));
-  }, [dispatch])
+  }, [dispatch, hospitalId]);
 
   useEffect(() => {
     if (error) {
       enqueueSnackbar(error, { variant: "error" });
-      dispatch(clearError());
+      dispatch(clearHosError());
     }
-    if(message) {
+    if (message) {
       enqueueSnackbar(message, { variant: "success" });
-      dispatch(clearMessage());
+      dispatch(clearHosMessage());
       navigate(`/${hospitalId}/hospitalreview`);
     }
-  }, [error,message]);
+  }, [error, message, dispatch, enqueueSnackbar, navigate, hospitalId]);
+
   return hospital && (
-    <div className="min-h-screen bg-gradient-to-r  bg-white py-8 px-4">
+    <div className="min-h-screen bg-white py-8 px-4">
       <div className="max-w-4xl mx-auto">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-gray-900 mb-2">Rate Your Hospital</h1>
@@ -185,33 +208,35 @@ function RateHospital() {
         <HospitalInfo data={hospital} />
 
         <form onSubmit={handleSubmit} className="space-y-4 max-w-2xl mx-auto">
-          
+          {/* 1. Staff Friendliness */}
           <RatingBox
-            title="Overall Rating"
-            titleKo="전체 평가"
-            value={formData.ratings.overall}
+            title="Staff Friendliness"
+            titleKo="직원 친절도"
+            value={formData.ratings.staffFriendliness}
             onChange={(value) => setFormData(prev => ({
               ...prev,
-              ratings: { ...prev.ratings, overall: value }
+              ratings: { ...prev.ratings, staffFriendliness: value }
             }))}
-            icon={<Star className="w-4 h-4" />}
-            description="How would you rate your overall experience?"
-            descriptionKo="전반적인 경험은 어떠셨나요?"
-            error={isSubmitted ? errors['ratings.overall'] : null}
-          />
-          
-          <RatingBox
-            title="Patient Care"
-            titleKo="환자 케어"
-            value={formData.ratings.patientCare}
-            onChange={(value) => setFormData(prev => ({
-              ...prev,
-              ratings: { ...prev.ratings, patientCare: value }
-            }))}
-            icon={<Heart className="w-4 h-4" />}
-            error={isSubmitted ? errors['ratings.patientCare'] : null}
+            icon={<Users className="w-4 h-4" />}
+            tooltipText="How was the attitude and communication of hospital staff (doctors, nurses, reception, etc.)? / 병원 직원(의사, 간호사, 데스크 등)의 태도와 응대는 어땠나요?"
+            error={isSubmitted ? errors['ratings.staffFriendliness'] : null}
           />
 
+          {/* 2. Facility Cleanliness */}
+          <RatingBox
+            title="Facility Cleanliness"
+            titleKo="병원 위생 상태"
+            value={formData.ratings.facilityClean}
+            onChange={(value) => setFormData(prev => ({
+              ...prev,
+              ratings: { ...prev.ratings, facilityClean: value }
+            }))}
+            icon={<Sparkles className="w-4 h-4" />}
+            tooltipText="Was the hospital environment (restrooms, waiting area, treatment rooms) clean and hygienic? / 병원 내부와 화장실, 진료실 등의 위생 상태는 어땠나요?"
+            error={isSubmitted ? errors['ratings.facilityClean'] : null}
+          />
+
+          {/* 3. Waiting Time */}
           <RatingBox
             title="Waiting Time"
             titleKo="대기 시간"
@@ -221,93 +246,89 @@ function RateHospital() {
               ratings: { ...prev.ratings, waitingTime: value }
             }))}
             icon={<Clock className="w-4 h-4" />}
+            tooltipText="Was the waiting time from check-in to actual treatment reasonable? / 접수부터 진료까지 소요된 대기 시간이 적절했나요?"
             error={isSubmitted ? errors['ratings.waitingTime'] : null}
           />
 
-          <RatingBox
-            title="Facilities"
-            titleKo="시설"
-            value={formData.ratings.facilities}
-            onChange={(value) => setFormData(prev => ({
-              ...prev,
-              ratings: { ...prev.ratings, facilities: value }
-            }))}
-            icon={<Building2 className="w-4 h-4" />}
-            error={isSubmitted ? errors['ratings.facilities'] : null}
-          />
-
-          <RatingBox
-            title="Staff Behavior"
-            titleKo="직원 태도"
-            value={formData.ratings.staffBehavior}
-            onChange={(value) => setFormData(prev => ({
-              ...prev,
-              ratings: { ...prev.ratings, staffBehavior: value }
-            }))}
-            icon={<Users className="w-4 h-4" />}
-            error={isSubmitted ? errors['ratings.staffBehavior'] : null}
-          />
-
-          <RatingBox
-            title="Cleanliness"
-            titleKo="청결도"
-            value={formData.ratings.cleanliness}
-            onChange={(value) => setFormData(prev => ({
-              ...prev,
-              ratings: { ...prev.ratings, cleanliness: value }
-            }))}
-            icon={<Sparkles className="w-4 h-4" />}
-            error={isSubmitted ? errors['ratings.cleanliness'] : null}
-          />
-
-          <RatingBox
-            title="Emergency Services"
-            titleKo="응급 서비스"
-            value={formData.ratings.emergencyServices}
-            onChange={(value) => setFormData(prev => ({
-              ...prev,
-              ratings: { ...prev.ratings, emergencyServices: value }
-            }))}
-            icon={<Heart className="w-4 h-4" />}
-            error={isSubmitted ? errors['ratings.emergencyServices'] : null}
-          />
-
+          {/* 4. Accessibility */}
           <RatingBox
             title="Accessibility"
-            titleKo="접근성"
+            titleKo="접근성 – 주차 및 교통"
             value={formData.ratings.accessibility}
             onChange={(value) => setFormData(prev => ({
               ...prev,
               ratings: { ...prev.ratings, accessibility: value }
             }))}
-            icon={<Wheelchair className="w-4 h-4" />}
+            icon={<MapPin className="w-4 h-4" />}
+            tooltipText="Was the hospital easy to access via public transportation or car? Was parking convenient? / 병원까지 이동이나 주차가 편리했나요? (대중교통, 주차시설 등 포함)"
             error={isSubmitted ? errors['ratings.accessibility'] : null}
           />
 
-          <RatingBox
-            title="Technology"
-            titleKo="의료 장비"
-            value={formData.ratings.technology}
-            onChange={(value) => setFormData(prev => ({
+          {/* 5. Appointment Scheduling Ease - Conditional */}
+          <CheckboxToggle
+            label="Did you make an appointment before visiting? / 병원 예약을 하고 방문하셨나요?"
+            checked={formData.madeAppointment}
+            onChange={(e) => setFormData(prev => ({
               ...prev,
-              ratings: { ...prev.ratings, technology: value }
+              madeAppointment: e.target.checked
             }))}
-            icon={<Stethoscope className="w-4 h-4" />}
-            error={isSubmitted ? errors['ratings.technology'] : null}
           />
 
-          <RatingBox
-            title="Medical Expertise"
-            titleKo="의료 전문성"
-            value={formData.ratings.expertise}
-            onChange={(value) => setFormData(prev => ({
+          {formData.madeAppointment && (
+            <RatingBox
+              title="Appointment Scheduling Ease"
+              titleKo="진료 예약 편의성"
+              value={formData.ratings.appointmentEase}
+              onChange={(value) => setFormData(prev => ({
+                ...prev,
+                ratings: { ...prev.ratings, appointmentEase: value }
+              }))}
+              icon={<Calendar className="w-4 h-4" />}
+              tooltipText="Was the process of booking an appointment smooth and convenient? / 예약 과정이 간편하고 원활했나요? (전화, 모바일 등)"
+              error={isSubmitted ? errors['ratings.appointmentEase'] : null}
+            />
+          )}
+
+          {/* 6. Emergency Response Efficiency - Conditional */}
+          <CheckboxToggle
+            label="Did you use the emergency room? / 응급실을 이용하셨나요?"
+            checked={formData.usedEmergency}
+            onChange={(e) => setFormData(prev => ({
               ...prev,
-              ratings: { ...prev.ratings, expertise: value }
+              usedEmergency: e.target.checked
             }))}
-            icon={<Brain className="w-4 h-4" />}
-            error={isSubmitted ? errors['ratings.expertise'] : null}
           />
 
+          {formData.usedEmergency && (
+            <RatingBox
+              title="Emergency Response Efficiency"
+              titleKo="응급 대응 능력"
+              value={formData.ratings.emergencyResponse}
+              onChange={(value) => setFormData(prev => ({
+                ...prev,
+                ratings: { ...prev.ratings, emergencyResponse: value }
+              }))}
+              icon={<Ambulance className="w-4 h-4" />}
+              tooltipText="If you used the emergency room, was the hospital's response timely and appropriate? / 응급 상황에서 병원의 대응은 신속하고 적절했나요?"
+              error={isSubmitted ? errors['ratings.emergencyResponse'] : null}
+            />
+          )}
+
+          {/* 7. Overall Rating */}
+          <RatingBox
+            title="Overall Rating"
+            titleKo="전체 평가"
+            value={formData.ratings.overall}
+            onChange={(value) => setFormData(prev => ({
+              ...prev,
+              ratings: { ...prev.ratings, overall: value }
+            }))}
+            icon={<Star className="w-4 h-4" />}
+            tooltipText="How would you rate your overall experience? / 전반적인 경험은 어떠셨나요?"
+            error={isSubmitted ? errors['ratings.overall'] : null}
+          />
+
+          {/* Comment Section */}
           <div className="bg-white rounded-xl p-6 shadow-md">
             <div className="space-y-4">
               <div>

@@ -4,9 +4,11 @@ import {
   isLoginRequest, isUserFail, 
   isRequest, 
   isUserSuccess,
-  logoutUser 
+  logoutUser,
+  clearUser,
+  setUserMessage
 } from "../reducers/usersReducer";
-export {clearError} from '../reducers/usersReducer'
+export {clearUserError,clearUserMessage} from '../reducers/usersReducer'
 export const userLogin = (info,navigate,enqueueSnackbar) => async (dispatch) => {
   dispatch(isLoginRequest());
   try {
@@ -46,6 +48,29 @@ export const userRegister = (info,navigate,enqueueSnackbar) => async (dispatch) 
     }
   } catch (error) {
     const errorMessage = error?.ErrorResponse?.message || error.message || "Registration failed";
+    dispatch(isUserFail(errorMessage));
+  }
+};
+
+export const userUpdate = (info,id,navigate,enqueueSnackbar) => async (dispatch) => {
+  dispatch(isRequest());
+  try {
+    const { data } = await axios.post(`/api/v1/user/update-user/${id}`, info);
+
+    if (data?.SuccessResponse?.success) {
+      const token = data?.SuccessResponse?.data?.accessToken;
+      localStorage.setItem('userToken', token);
+      dispatch(isUserSuccess(data.SuccessResponse.data.user));
+      enqueueSnackbar("Updated successfully", { variant: 'success' });
+      dispatch(userLogout());
+      navigate('/'); 
+    } else {
+      const errorMessage = data?.ErrorResponse?.message || "Updation failed";
+      dispatch(isUserFail(errorMessage));
+      navigate('/update');
+    }
+  } catch (error) {
+    const errorMessage = error?.ErrorResponse?.message || error.message || "Updation failed";
     dispatch(isUserFail(errorMessage));
   }
 };
@@ -115,6 +140,67 @@ export const kakaoLogin = (kakaoData, navigate, enqueueSnackbar) => async (dispa
     }
   } catch (error) {
     const errorMessage = error?.ErrorResponse?.message || error.message || "Kakao login failed";
+    dispatch(isUserFail(errorMessage));
+  }
+};
+
+export const deleteUserProfile = (id,enqueueSnackbar) => async (dispatch) => {
+  
+  dispatch(isRequest());
+  try {
+    const token = localStorage.getItem('userToken');
+    
+    if (!token) {
+      dispatch(isUserFail("Please login to continue"));
+      return;
+    }
+    const { data } = await axios.get(`/api/v1/user/delete-user/${id}`, {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    });
+    if (data?.SuccessResponse?.success) {
+      
+      dispatch(userLogout())
+      dispatch(clearUser());
+      enqueueSnackbar("user deleted successfully", { variant: 'success' });
+    } else {
+      const errorMessage = data?.ErrorResponse?.message || "Internal server Error";
+      dispatch(isUserFail(errorMessage));
+      
+    }
+  } catch (error) {
+    const errorMessage = error?.ErrorResponse?.message || error.message ;
+    await dispatch(isUserFail(errorMessage));
+    enqueueSnackbar(errorMessage, { variant: 'error' });
+  }
+};
+
+export const savedDoctorProfile = (id) => async (dispatch) => {
+  
+  dispatch(isLoginRequest());
+  try {
+    const token = localStorage.getItem('userToken');
+    
+    if (!token) {
+      dispatch(isUserFail("Please login to continue"));
+      return;
+    }
+    const { data } = await axios.get(`/api/v1/user/user/${id}`, {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    });
+    
+    if (data?.SuccessResponse?.success) {
+        dispatch(setUserMessage(data?.SuccessResponse?.message));
+        dispatch(fetchUserProfile());
+    } else {
+      const errorMessage = data?.ErrorResponse?.message || "Internal server Error";
+      dispatch(isUserFail(errorMessage));
+    }
+  } catch (error) {
+    const errorMessage = error?.ErrorResponse?.message || error.message ;
     dispatch(isUserFail(errorMessage));
   }
 };

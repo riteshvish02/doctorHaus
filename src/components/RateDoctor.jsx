@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Star, Clock, Stethoscope, MessageSquare, Brain, Hash, User, MapPin, Phone, Mail, Award, Briefcase } from 'lucide-react';
-import { fetchSingleDoctor, clearError, clearMessage, addDoctorReview } from "../store/actions/doctoraction"
+import { fetchSingleDoctor, clearDocError, clearDocMessage, addDoctorReview } from "../store/actions/doctoraction"
 import { useDispatch, useSelector } from 'react-redux';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useSnackbar } from 'notistack';
@@ -98,14 +98,7 @@ const DoctorInfo = ({ doctor }) => (
             <MapPin className="w-4 h-4 text-blue-500" />
             <span className="text-gray-700">work for {doctor.hospital.name},{doctor.country}</span>
           </div>
-          <div className="flex items-center gap-2 bg-gray-50 rounded-full p-2 text-sm">
-            <Phone className="w-4 h-4 text-blue-500" />
-            <span className="text-gray-700">{doctor.phone}</span>
-          </div>
-          <div className="flex items-center gap-2 bg-gray-50 rounded-full p-2 text-sm">
-            <Mail className="w-4 h-4 text-blue-500" />
-            <span className="text-gray-700">{doctor.email}</span>
-          </div>
+          
           <div className="flex items-center gap-2 bg-gray-50 rounded-full p-2 text-sm">
             <Star className="w-4 h-4 text-yellow-400" />
             <span className="text-gray-700">{doctor.rating}/5 ({doctor.reviews.length} reviews)</span>
@@ -209,11 +202,11 @@ function RateDoctor() {
   useEffect(() => {
     if (error) {
       enqueueSnackbar(error, { variant: "error" });
-      dispatch(clearError());
+      dispatch(clearDocError());
     }
     if (message) {
       enqueueSnackbar(message, { variant: "success" });
-      dispatch(clearMessage());
+      dispatch(clearDocMessage());
       navigate(`/${doctorId}/doctorreview`);
     }
   }, [error, message]);

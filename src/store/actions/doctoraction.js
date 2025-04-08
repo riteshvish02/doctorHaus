@@ -1,6 +1,7 @@
 import axios from "../../utils/Axios";
 import { isRequest, isDoctorFail, isDoctorSuccess, isDoctorsSuccess,isSuccess } from "../reducers/doctorReducer";
-export { clearError, clearMessage ,clearDoctors} from "../reducers/doctorReducer";
+export { clearDocError, clearDocMessage ,clearDoctors} from "../reducers/doctorReducer";
+import  {fetchUserProfile} from './useraction'
 import { isUserFail } from "../reducers/usersReducer";
 export const createDoctor = (info, navigate, enqueueSnackbar) => async (dispatch) => {
     dispatch(isRequest());
@@ -90,3 +91,67 @@ export const createDoctor = (info, navigate, enqueueSnackbar) => async (dispatch
       dispatch(isDoctorFail(error.message));
     }
   };
+
+  export const updateDoctorReview = (info, id,navigate) => async (dispatch) => {
+    dispatch(isRequest());
+    try {
+      const token = localStorage.getItem("userToken");
+  
+      if (!token) {
+        dispatch(isUserFail("Please login to continue"));
+        navigate('/myratings')
+        return;
+      }
+      const { data } = await axios.post(`/api/v1/doctor-reviews/update-review/${id}`,info,{
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      });
+  
+      if (data?.SuccessResponse?.success) {
+        dispatch(isSuccess(data.SuccessResponse.message));
+        dispatch(fetchUserProfile())
+        navigate('/myratings')
+      } else {
+        throw new Error(
+          data?.ErrorResponse?.message || "something wrong happened"
+        );
+      }
+    } catch (error) {
+      dispatch(isDoctorFail(error.message));
+      navigate('/myratings')
+    }
+  };
+  
+  export const deleteDoctorReview = (id,navigate) => async (dispatch) => {
+    dispatch(isRequest());
+    try {
+      const token = localStorage.getItem("userToken");
+  
+      if (!token) {
+        dispatch(isUserFail("Please login to continue"));
+        navigate('/myratings')
+        return;
+      }
+      const { data } = await axios.get(`/api/v1/doctor-reviews/delete/${id}`,{
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      });
+  
+      if (data?.SuccessResponse?.success) {
+        dispatch(isSuccess(data.SuccessResponse.message));
+        dispatch(fetchUserProfile())
+        navigate('/myratings')
+      } else {
+        throw new Error(
+          data?.ErrorResponse?.message || "something wrong happened"
+        );
+      }
+    } catch (error) {
+      dispatch(isDoctorFail(error.message));
+      navigate('/myratings')
+    }
+  };
+  
+  

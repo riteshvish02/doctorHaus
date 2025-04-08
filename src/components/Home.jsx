@@ -5,7 +5,7 @@ import { Building2, Search, Stethoscope } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import Nav from './Nav';
 import { useDispatch, useSelector } from 'react-redux';
-import { searchHospitals, clearError, clearHospitals } from '../store/actions/hospitalaction'
+import { searchHospitals, clearHosError, clearHospitals } from '../store/actions/hospitalaction'
 import { searchDoctors, clearDoctors } from '../store/actions/doctoraction'
 import { FaStethoscope } from "react-icons/fa";
 

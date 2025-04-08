@@ -1,13 +1,8 @@
-// 1. First, install the Kakao JavaScript SDK:
-// npm install kakao-js-sdk
-
-// 2. Update your Login.js file to include Kakao login
-
 import React, { useEffect, useState } from 'react';
 import { z } from 'zod';
 import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { userLogin, googleLogin, kakaoLogin, clearError } from '../store/actions/useraction';
+import { userLogin, googleLogin, kakaoLogin, clearUserError } from '../store/actions/useraction';
 import { useSnackbar } from 'notistack';
 import { GoogleLogin } from '@react-oauth/google';
 
@@ -27,6 +22,7 @@ const Login = () => {
     email: '',
     password: '',
   });
+  const [isLoading, setIsLoading] = useState(false);
   
   // Initialize Kakao SDK
   useEffect(() => {
@@ -49,7 +45,9 @@ const Login = () => {
     try {
       LoginSchema.parse(formData);
       console.log('Form data submitted:', formData);
-      dispatch(userLogin(formData, navigate, enqueueSnackbar));
+      setIsLoading(true);
+      dispatch(userLogin(formData, navigate, enqueueSnackbar))
+        .finally(() => setIsLoading(false));
     } catch (err) {
       setError(err.errors[0].message);
     }
@@ -58,7 +56,9 @@ const Login = () => {
   // Handle Google login success
   const handleGoogleLoginSuccess = (credentialResponse) => {
     console.log('Google login successful:', credentialResponse);
-    dispatch(googleLogin(credentialResponse.credential, navigate, enqueueSnackbar));
+    setIsLoading(true);
+    dispatch(googleLogin(credentialResponse.credential, navigate, enqueueSnackbar))
+      .finally(() => setIsLoading(false));
   };
 
   // Handle Google login error
@@ -73,6 +73,7 @@ const Login = () => {
       return;
     }
 
+    setIsLoading(true);
     window.Kakao.Auth.login({
       success: (authObj) => {
         console.log('Kakao login successful:', authObj);
@@ -88,28 +89,37 @@ const Login = () => {
               name: res.properties?.nickname || '',
             };
             
-            dispatch(kakaoLogin(kakaoUserData, navigate, enqueueSnackbar));
+            dispatch(kakaoLogin(kakaoUserData, navigate, enqueueSnackbar))
+              .finally(() => setIsLoading(false));
           },
           fail: (error) => {
             console.error('Failed to get Kakao user info:', error);
             enqueueSnackbar('Failed to get user information from Kakao', { variant: 'error' });
+            setIsLoading(false);
           }
         });
       },
       fail: (error) => {
         console.error('Kakao login failed:', error);
         enqueueSnackbar('Kakao Sign-In failed. Please try again.', { variant: 'error' });
+        setIsLoading(false);
       },
       scope: 'profile_nickname', // Optional, specify required permissions
     });
   };
 
   useEffect(() => {
-    if(userdets.error){
+    if (userdets.error) {
       enqueueSnackbar(userdets.error, { variant: 'error' });
-      dispatch(clearError());
+      dispatch(clearUserError());
+      setIsLoading(false);
     }
-  }, [userdets.error, enqueueSnackbar, dispatch]);
+    
+    // Set loading state based on the loading state from redux store
+    if (userdets.loading !== undefined) {
+      setIsLoading(userdets.loading);
+    }
+  }, [userdets.error, userdets.loading, enqueueSnackbar, dispatch]);
 
   return (
     <div className="min-h-screen bg-white font-montserrat flex flex-col items-center justify-center">
@@ -140,6 +150,7 @@ const Login = () => {
               value={formData.email}
               onChange={handleChange}
               className="w-full px-4 py-2 border-gray-300 text-gray-600 border-1 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-300"
+              disabled={isLoading}
             />
             <input
               type="password"
@@ -148,12 +159,16 @@ const Login = () => {
               value={formData.password}
               onChange={handleChange}
               className="w-full px-4 py-2 border-gray-300 text-gray-600 border-1 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-300"
+              disabled={isLoading}
             />
             <button
               type="submit"
-              className="w-full bg-gradient-to-r from-blue-500 to-indigo-500 text-white py-2 rounded-lg hover:bg-blue-700 transition duration-200"
+              disabled={isLoading}
+              className={`w-full bg-gradient-to-r from-blue-500 to-indigo-500 text-white py-2 rounded-lg transition duration-200 ${
+                isLoading ? 'opacity-70 cursor-not-allowed' : 'hover:bg-blue-700'
+              }`}
             >
-              Login
+              {isLoading ? 'Logging in...' : 'Login'}
             </button>
           </form>
 
@@ -166,26 +181,45 @@ const Login = () => {
             </div>
             
             <div className="w-full flex justify-center">
-              <GoogleLogin
-                onSuccess={handleGoogleLoginSuccess}
-                onError={handleGoogleLoginError}
-                size="large"
-                width="100%"
-                text="signin_with"
-                shape="rectangular"
-              />
+              {!isLoading ? (
+                <GoogleLogin
+                  onSuccess={handleGoogleLoginSuccess}
+                  onError={handleGoogleLoginError}
+                  size="large"
+                  width="100%"
+                  text="signin_with"
+                  shape="rectangular"
+                  disabled={isLoading}
+                />
+              ) : (
+                <button
+                  disabled
+                  className="w-full bg-gray-300 text-gray-700 py-2 rounded-lg opacity-70 cursor-not-allowed"
+                >
+                  Logging in with Google...
+                </button>
+              )}
             </div>
             
             <button
               onClick={handleKakaoLogin}
-              className="w-full bg-yellow-400 cursor-pointer text-black font-medium py-2 rounded-lg hover:bg-yellow-500 transition duration-200 flex items-center justify-center"
+              disabled={isLoading}
+              className={`w-full bg-yellow-400 cursor-pointer text-black font-medium py-2 rounded-lg transition duration-200 flex items-center justify-center ${
+                isLoading ? 'opacity-70 cursor-not-allowed' : 'hover:bg-yellow-500'
+              }`}
             >
-              <img 
-                src="https://developers.kakao.com/assets/img/about/logos/kakaolink/kakaolink_btn_small.png" 
-                alt="Kakao Logo" 
-                className="w-5 h-5 mr-2"
-              />
-              Sign in with Kakao
+              {isLoading ? (
+                'Logging in with Kakao...'
+              ) : (
+                <>
+                  <img 
+                    src="https://developers.kakao.com/assets/img/about/logos/kakaolink/kakaolink_btn_small.png" 
+                    alt="Kakao Logo" 
+                    className="w-5 h-5 mr-2"
+                  />
+                  Sign in with Kakao
+                </>
+              )}
             </button>
           </div>
 
@@ -193,7 +227,9 @@ const Login = () => {
           <div className="mt-6 text-center">
             <p className="text-gray-600">
               Don't have an account?{' '}
-              <Link to="/register" className="text-blue-600 hover:underline">Sign up</Link>
+              <Link to="/register" className={`text-blue-600 ${isLoading ? 'pointer-events-none opacity-70' : 'hover:underline'}`}>
+                Sign up
+              </Link>
             </p>
           </div>
         </div>

@@ -7,7 +7,8 @@ import {
   isHospitalsSuccess,
   isSearchSuccess,
 } from "../reducers/hospitalReducer";
-export { clearError, clearMessage ,clearHospitals} from "../reducers/hospitalReducer";
+export { clearHosError, clearHosMessage ,clearHospitals} from "../reducers/hospitalReducer";
+import  {fetchUserProfile} from './useraction'
 import { isUserFail } from "../reducers/usersReducer";
 export const createHospital =
   (info, navigate, enqueueSnackbar) => async (dispatch) => {
@@ -74,6 +75,7 @@ export const addHospitalReview = (info, id) => async (dispatch) => {
     console.log(data, "rate data");
 
     if (data?.SuccessResponse?.success) {
+      dispatch(fetchUserProfile())
       dispatch(isSuccess(data.SuccessResponse.message));
     } else {
       throw new Error(
@@ -101,3 +103,66 @@ export const searchHospitals = (searchQuery) => async (dispatch) => {
     dispatch(isHospitalFail(error.message));
   }
 };
+
+export const updateHospitalReview = (info, id,navigate) => async (dispatch) => {
+  dispatch(isRequest());
+  try {
+    const token = localStorage.getItem("userToken");
+
+    if (!token) {
+      dispatch(isUserFail("Please login to continue"));
+      navigate('/myratings')
+      return;
+    }
+    const { data } = await axios.post(`/api/v1/hospital-reviews/update-review/${id}`,info,{
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    });
+
+    if (data?.SuccessResponse?.success) {
+      dispatch(isSuccess(data.SuccessResponse.message));
+      dispatch(fetchUserProfile())
+      navigate('/myratings')
+    } else {
+      throw new Error(
+        data?.ErrorResponse?.message || "something wrong happened"
+      );
+    }
+  } catch (error) {
+    dispatch(isHospitalFail(error.message));
+    navigate('/myratings')
+  }
+};
+
+export const deleteHospitalReview = (id,navigate) => async (dispatch) => {
+  dispatch(isRequest());
+  try {
+    const token = localStorage.getItem("userToken");
+
+    if (!token) {
+      dispatch(isUserFail("Please login to continue"));
+      navigate('/myratings')
+      return;
+    }
+    const { data } = await axios.get(`/api/v1/hospital-reviews/delete/${id}`,{
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    });
+
+    if (data?.SuccessResponse?.success) {
+      dispatch(isSuccess(data.SuccessResponse.message));
+      dispatch(fetchUserProfile())
+      navigate('/myratings')
+    } else {
+      throw new Error(
+        data?.ErrorResponse?.message || "something wrong happened"
+      );
+    }
+  } catch (error) {
+    dispatch(isHospitalFail(error.message));
+    navigate('/myratings')
+  }
+};
+

@@ -40,7 +40,7 @@ export const hospitalSlice = createSlice({
       state.message = action.payload;
       state.error = null;
     },
-    clearError: (state) => {
+    clearHosError: (state) => {
       state.error = null;
     },
     clearHospital: (state) => {
@@ -49,7 +49,7 @@ export const hospitalSlice = createSlice({
     clearHospitals: (state) => {
       state.hospitals = [];
     },
-    clearMessage: (state) => {
+    clearHosMessage: (state) => {
       state.message = null;
    }
   }
@@ -60,10 +60,10 @@ export const {
     isHospitalSuccess,
     isHospitalsSuccess,
     isRequest,
-    clearError,
+    clearHosError,
     clearHospital,
     isSuccess,
-    clearMessage,
+    clearHosMessage,
     isSearchSuccess,
     clearHospitals
    } =
