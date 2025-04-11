@@ -1,31 +1,119 @@
 import React, { useEffect, useState } from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Stethoscope, User, Calendar, GraduationCap, Plus, X, Award, UserCheck, Clock, Mail, Phone } from 'lucide-react';
+import { Stethoscope, User, Building2, Plus, X } from 'lucide-react';
 import { clsx } from 'clsx';
 import { doctorSchema } from '../lib/Validation';
 import { FormInput, FormToggle } from '../lib/FormInput';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-import { createDoctor } from "../store/actions/doctoraction"
+import { createDoctor } from "../store/actions/doctoraction";
+import { searchHospitals, clearHospitals } from '../store/actions/hospitalaction';
 import { useSnackbar } from 'notistack';
+
 export default function AddDoctor() {
   const [specialtyInput, setSpecialtyInput] = useState('');
   const [certificationInput, setCertificationInput] = useState('');
+  const [hospitalSearch, setHospitalSearch] = useState('');
+  const [selectedHospital, setSelectedHospital] = useState(null);
+  const [showHospitalResults, setShowHospitalResults] = useState(false);
+  const [selectedIndex, setSelectedIndex] = useState(-1);
+  
   const { enqueueSnackbar } = useSnackbar();
-  const { error, doctor } = useSelector((state) => state.Doctor);
+  const { error } = useSelector((state) => state.Doctor);
+  const { hospitals } = useSelector((state) => state.Hospital);
   const dispatch = useDispatch();
-  const navigate = useNavigate()
+  const navigate = useNavigate();
+  
   const methods = useForm({
     resolver: zodResolver(doctorSchema),
     defaultValues: {
+      name: "",
+      hospital: "",
+      hospitalAddress: "",
       languages: [],
       certifications: [],
-      specialties: []
+      specialties: [],
+      providesUrgentCare: false
     }
   });
 
-  const { formState: { errors } } = methods;
+  const { formState: { errors }, setError, clearErrors } = methods;
+
+  // Handle hospital search
+  useEffect(() => {
+    if (hospitalSearch.trim() === "") {
+      setShowHospitalResults(false);
+      setSelectedHospital(null);
+      methods.setValue('hospital', '');
+      methods.setValue('hospitalAddress', '');
+      dispatch(clearHospitals());
+      return;
+    }
+
+    dispatch(searchHospitals({ name: hospitalSearch }));
+  }, [hospitalSearch, dispatch, methods]);
+
+  // Show hospital results
+  useEffect(() => {
+    if (hospitals && hospitals.length > 0) {
+      setShowHospitalResults(true);
+    } else {
+      setShowHospitalResults(false);
+    }
+  }, [hospitals]);
+
+  // Handle keyboard navigation for hospital dropdown
+  const handleHospitalKeyDown = (e) => {
+    if (!showHospitalResults && e.key !== "Escape") return;
+
+    switch (e.key) {
+      case "ArrowDown":
+        e.preventDefault();
+        setSelectedIndex((prev) => (prev < hospitals.length - 1 ? prev + 1 : prev));
+        break;
+      case "ArrowUp":
+        e.preventDefault();
+        setSelectedIndex((prev) => (prev > 0 ? prev - 1 : prev));
+        break;
+      case "Enter":
+        e.preventDefault();
+        if (selectedIndex >= 0 && selectedIndex < hospitals.length) {
+          selectHospital(hospitals[selectedIndex]);
+        }
+        break;
+      case "Escape":
+        e.preventDefault();
+        setShowHospitalResults(false);
+        break;
+      default:
+        break;
+    }
+  };
+
+  const handleHospitalChange = (e) => {
+    const value = e.target.value;
+    setHospitalSearch(value);
+    
+    // When clearing the field
+    if (value === "") {
+      setSelectedHospital(null);
+      methods.setValue('hospital', '');
+      methods.setValue('hospitalAddress', '');
+      // Trigger validation if the field is required
+      methods.trigger('hospital');
+    }
+  };
+
+  const selectHospital = (hospital) => {
+    setSelectedHospital(hospital);
+    setHospitalSearch(hospital.name);
+    methods.setValue('hospital', hospital._id);
+    methods.setValue('hospitalAddress', hospital.address);
+    setShowHospitalResults(false);
+    // Clear any validation errors for these fields
+    clearErrors(['hospital', 'hospitalAddress']);
+  };
 
   const addSpecialty = (e) => {
     e.preventDefault();
@@ -55,20 +143,45 @@ export default function AddDoctor() {
     methods.setValue('certifications', current.filter((_, i) => i !== index));
   };
 
-
   const specialties = methods.watch('specialties') || [];
   const certifications = methods.watch('certifications') || [];
 
   const onSubmit = (data) => {
-    console.log(data);
-    // Handle form submission
+    console.log("Form submitted with data:", data);
+    // Custom validation for hospital selection
+    if (!data.hospital) {
+      setError('hospital', {
+        type: 'manual',
+        message: 'Please select a hospital from the dropdown'
+      });
+      return;
+    }
+    
     dispatch(createDoctor(data, navigate, enqueueSnackbar));
   };
+
+  // Handle clicking outside to close dropdown
+  const hospitalDropdownRef = React.useRef(null);
+  
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (hospitalDropdownRef.current && !hospitalDropdownRef.current.contains(event.target)) {
+        setShowHospitalResults(false);
+      }
+    }
+    
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
+
   useEffect(() => {
     if (error) {
       enqueueSnackbar(error, { variant: 'error' });
     }
-  }, [error])
+  }, [error, enqueueSnackbar]);
+
   return (
     <div className="min-h-screen inset-0 bg-gradient-to-r bg-white py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-2xl mx-auto">
@@ -90,16 +203,90 @@ export default function AddDoctor() {
                 placeholder="John Doe / 홍길동"
                 icon={<User size={20} />}
               />
-              <FormInput
-                label="Hospital Name / 병원 이름"
-                name="hospital"
-                placeholder="e.g., Seoul Medical Center / 예: 서울의료원"
-                icon={<Stethoscope size={20} />}
-              />
-              <FormInput
-                label="Hospital Address / 병원 주소"
-                name="hospitalAddress"
-              />
+              
+              {/* Hospital Search with Dropdown */}
+              <div className="space-y-2" ref={hospitalDropdownRef}>
+                <label className="block text-sm font-medium text-gray-700">Hospital Name / 병원 이름 *</label>
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <Building2 className="h-5 w-5 text-gray-400" />
+                  </div>
+                  <input
+                    type="text"
+                    value={hospitalSearch}
+                    onChange={handleHospitalChange}
+                    onKeyDown={handleHospitalKeyDown}
+                    onFocus={() => {
+                      if (hospitalSearch.trim() !== "" && hospitals?.length > 0) {
+                        setShowHospitalResults(true);
+                      }
+                    }}
+                    placeholder="Search hospital / 병원 검색"
+                    className={clsx(
+                      "w-full bg-gray-50 border-2 transition-all duration-200",
+                      "rounded-xl py-3 pl-10 pr-4 appearance-none",
+                      "focus:ring-4 focus:ring-blue-100 focus:border-blue-500 focus:bg-white",
+                      errors.hospital ? "border-red-300 focus:border-red-500 focus:ring-red-100" : "border-gray-200 hover:border-gray-300"
+                    )}
+                  />
+                  
+                  {/* Hidden field for hospital ID */}
+                  <input 
+                    type="hidden" 
+                    {...methods.register("hospital")}
+                  />
+                  
+                  {showHospitalResults && hospitals && hospitals.length > 0 && (
+                    <div className="absolute z-10 w-full mt-1 bg-white rounded-lg shadow-lg border border-gray-200 max-h-60 overflow-y-auto">
+                      {hospitals.map((hospital, index) => (
+                        <div
+                          key={hospital._id}
+                          className={`px-4 py-3 cursor-pointer border-b border-gray-100 ${
+                            index === selectedIndex ? 'bg-blue-100' : 'hover:bg-gray-50'
+                          }`}
+                          onClick={() => selectHospital(hospital)}
+                        >
+                          <div className="flex gap-2">
+                            <span className="flex items-center text-gray-700">
+                              <Building2 size={16} />
+                            </span>
+                            <div className="flex flex-col">
+                              <span className="font-medium">{hospital.name}</span>
+                              <span className="text-sm text-gray-600">{hospital.address}</span>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                {errors.hospital && (
+                  <p className="mt-1 text-sm text-red-600">{errors.hospital.message}</p>
+                )}
+              </div>
+
+              {/* Hospital Address Field */}
+              <div className="space-y-2">
+                <label className="block text-sm font-medium text-gray-700">
+                  Hospital Address / 병원 주소
+                </label>
+                <input
+                  type="text"
+                  className={clsx(
+                    "w-full bg-gray-50 border-2 transition-all duration-200",
+                    "rounded-xl py-3 px-4 appearance-none",
+                    "focus:ring-4 focus:ring-blue-100 focus:border-blue-500 focus:bg-white",
+                    errors.hospitalAddress ? "border-red-300" : "border-gray-200"
+                  )}
+                  {...methods.register("hospitalAddress")}
+                  readOnly={selectedHospital !== null}
+                  placeholder="Will be auto-filled when you select a hospital"
+                />
+                {errors.hospitalAddress && (
+                  <p className="mt-1 text-sm text-red-600">{errors.hospitalAddress.message}</p>
+                )}
+              </div>
+
               {/* Specialties */}
               <div className="space-y-2">
                 <label className="block text-sm font-medium text-gray-700 mb-2">Specialties / 전문 분야</label>
@@ -117,6 +304,7 @@ export default function AddDoctor() {
                     )}
                   />
                   <button
+                    type="button"
                     onClick={addSpecialty}
                     className="inline-flex cursor-pointer items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-indigo-600 hover:bg-indigo-700"
                   >
@@ -127,7 +315,11 @@ export default function AddDoctor() {
                   {specialties.map((specialty, index) => (
                     <div key={index} className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-indigo-100 text-indigo-800">
                       {specialty}
-                      <button type="button" onClick={() => removeSpecialty(index)} className="ml-2 p-2 rounded-full text-indigo-600 hover:text-indigo-800">
+                      <button 
+                        type="button" 
+                        onClick={() => removeSpecialty(index)} 
+                        className="ml-2 p-2 rounded-full text-indigo-600 hover:text-indigo-800"
+                      >
                         <X size={14} />
                       </button>
                     </div>

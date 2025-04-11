@@ -18,6 +18,7 @@ import UpdateDoctor from './components/update/DoctorProfile';
 import UpdateHosRating from './components/Edit/EdithosRating'
 import UpdateDocRating from './components/Edit/EditdocRating'
 import Myratings from './components/Myratings';
+import SavedDoctor from './components/SavedDoctor';
 
 const App = () => {
   return (
@@ -68,6 +69,11 @@ const App = () => {
          <Route path='/myratings' element={
           <Protectedroute>
             <Myratings/>
+          </Protectedroute>
+        } />
+         <Route path='/saved-doctors' element={
+          <Protectedroute>
+            <SavedDoctor/>
           </Protectedroute>
         } />
         <Route path='/login' element={<Login/>} />

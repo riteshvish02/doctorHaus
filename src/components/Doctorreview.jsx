@@ -30,25 +30,10 @@
     GraduationCap,
     Languages,
     Microscope,
-    Pill
+    Pill,
+    Bookmark
   } from 'lucide-react';
 
-  const MOCK_DOCTOR = {
-    id: '1',
-    name: 'Dr. Sarah Wilson',
-    specialty: 'Cardiologist',
-    imageUrl: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80&w=300&h=300',
-    averageRating: 4.5,
-    totalReviews: 128,
-    experience: '15+ years',
-    location: 'New York Medical Center',
-    availability: 'Mon-Fri, 9:00 AM - 5:00 PM',
-    phone: '+1 (555) 123-4567',
-    email: 'dr.wilson@medical.com',
-    website: 'www.drwilson.com',
-    patientsServed: '10,000+',
-    certifications: ['Board Certified', 'FACC', 'FAHA']
-  };
 
   const HASHTAGS = [
     "#KindAndCaring",
@@ -317,9 +302,8 @@
             <div className="flex flex-col md:flex-row gap-6">
               <motion.img
                 whileHover={{ scale: 1.05 }}
-                src={MOCK_DOCTOR.imageUrl}
-                alt={doctor.name}
-                className="w-40 h-40 rounded-xl object-cover shadow-lg"
+                src="/doctor-logo-removebg-preview.png"
+                className="w-40 h-40 rounded-xl object-contain shadow-lg"
               />
               <div className="flex-1">
                 <div className="flex items-start justify-between">
@@ -337,20 +321,15 @@
                     whileTap={{ scale: 0.95 }}
                     onClick={() => handlesaved(doctor._id)}
                     className={`p-2 rounded-lg transition-colors ${
-                      isLiked ? 'bg-red-50 text-red-500' : 'bg-black/4 text-gray-500'
+                      isLiked ? 'bg-gray-50 text-gray-700' : 'bg-black/4 text-gray-500'
                     }`}
                   >
-                    <Heart 
+                    <Bookmark 
                       className={isLiked ? 'fill-current' : ''} 
                       size={24} 
                     />
                   </motion.button>
-                    <motion.button
-                      whileTap={{ scale: 0.95 }}
-                      className="p-2 bg-black/4 text-gray-500 rounded-lg"
-                    >
-                      <Share2 size={24} />
-                    </motion.button>
+                    
                   </div>
                 </div>
 
