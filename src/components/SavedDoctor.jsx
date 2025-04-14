@@ -146,7 +146,7 @@ function SavedDoctors() {
     const doctor = useSelector((state) => state.Doctor);
     // Handle removing a doctor from saved list
     const handleRemoveDoctor = (doctorId) => {
-        dispatch(fetchSingleDoctor(doctorId));
+        dispatch(savedDoctorProfile(doctorId));
     };
 
     useEffect(() => {
