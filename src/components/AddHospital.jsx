@@ -8,6 +8,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { useSnackbar } from 'notistack';
 import { createHospital } from '../store/actions/hospitalaction';
+import Nav from './Nav';
 const specialties = [
   { en: 'General Hospital', ko: '종합병원' },
   { en: 'Internal Medicine', ko: '내과' },
@@ -77,7 +78,9 @@ export default function AddHospital() {
   }, [error, enqueueSnackbar]);
 
   return (
-    <div className="min-h-screen inset-0 bg-gradient-to-r bg-white py-12 px-4 sm:px-6 lg:px-8">
+     <>
+       <Nav/>
+    <div className="min-h-screen pt-[18vh] inset-0 bg-gradient-to-r bg-white py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-3xl mx-auto">
         <div className="text-center mb-8">
           <div className="inline-flex p-4 bg-purple-100 rounded-full mb-4">
@@ -148,5 +151,6 @@ export default function AddHospital() {
         </div>
       </div>
     </div>
+     </>
   );
 }

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link, useLocation, Outlet } from 'react-router-dom';
 import { UserCircle, Building2, Stethoscope } from 'lucide-react';
+import Nav from '../Nav';
 
 function Update() {
   const location = useLocation();
@@ -18,7 +19,9 @@ function Update() {
   };
 
   return (
-    <div className="min-h-screen bg-white flex items-center justify-center p-4">
+    <>
+    <Nav/>
+    <div className="min-h-screen pt-[18vh] bg-white flex items-center justify-center p-4">
       <div className="w-full max-w-4xl bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-400">
         {/* Header */}
         <div className="p-8 bg-gray-100">
@@ -66,6 +69,7 @@ function Update() {
         </div>
       </div>
     </div>
+    </>
   );
 }
 

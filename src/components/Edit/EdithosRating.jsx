@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useSnackbar } from 'notistack';
 import { fetchSingleHospital, clearHosError, clearHosMessage, updateHospitalReview } from "../../store/actions/hospitalaction";
+import Nav from '../Nav';
 
 const Tooltip = ({ text }) => (
   <div className="group relative">
@@ -235,7 +236,9 @@ function EdithosRating() {
   }
 
   return hospital && (
-    <div className="min-h-screen bg-white py-8 px-4">
+   <>
+   <Nav/>
+   <div className="min-h-screen pt-[18vh] bg-white py-8 px-4">
       <div className="max-w-4xl mx-auto">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-gray-900 mb-2">Update Your Hospital Rating</h1>
@@ -414,6 +417,7 @@ function EdithosRating() {
         </form>
       </div>
     </div>
+   </>
   );
 }
 

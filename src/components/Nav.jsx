@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Menu, X, Search, User, Heart, Building2, LogOut, UserCircle, Edit, Star, Stethoscope, Building } from 'lucide-react';
+import { Menu, X, Search, User, Heart, Building2, LogOut, UserCircle, Edit, Star, Stethoscope, Building, Home, ArrowLeft } from 'lucide-react';
 import gsap from 'gsap';
 import { useDispatch, useSelector } from 'react-redux';
 import { userLogout, fetchUserProfile } from '../store/actions/useraction';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 const Nav = () => {
   const { isAuthenticated, user } = useSelector((state) => state.User);
@@ -16,6 +16,11 @@ const Nav = () => {
   const profileRef = useRef(null);
   const searchRef = useRef(null);
   const dispatch = useDispatch();
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  // Check if we're on the root route
+  const isRootRoute = location.pathname === '/';
 
   useEffect(() => {
     if (menuRef.current) {
@@ -76,6 +81,10 @@ const Nav = () => {
     setIsProfileOpen(false);
   };
 
+  const handleGoBack = () => {
+    navigate(-1);
+  };
+
   useEffect(() => {
     const token = localStorage.getItem('userToken');
     if (token && !user) {
@@ -119,35 +128,53 @@ const Nav = () => {
   const handleSearchBlur = () => {
     setIsSearchFocused(false);
   };
-   useEffect(() => {
-      const token = localStorage.getItem('userToken');
-      if (token && !user) {  
-        dispatch(fetchUserProfile());
-      }
-    }, [dispatch]);
+  
+  useEffect(() => {
+    const token = localStorage.getItem('userToken');
+    if (token && !user) {  
+      dispatch(fetchUserProfile());
+    }
+  }, [dispatch]);
+
   return (
-    <div className=" w-full z-50 fixed bg-white">
-      <nav className="bg-white h-full shadow-2xl">
+    <div className="w-full z-50 fixed bg-white">
+      <nav className="bg-white h-full shadow-lg">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-18">
             {/* Logo */}
-            <div className="flex items-center space-x-8 ">
-              <div className="flex items-center">
+            <div className="flex items-center space-x-8">
+              <div className="flex items-center ">
                 <div className="ml-3">
-                <img src="./Screenshot 2025-04-04 103416.png" className=" w-28 md:w-32 absolute top-[-2px] md:top-[5px] left-[-5px] md:left-[] rounded-r-[40px]"/>
+                  <img src="/Screenshot 2025-04-04 103416.png" className="w-28 border-b-2 border-gray-300 md:w-32 absolute top-[-2px] md:top-[5px] left-[-5px] md:left-[] rounded-r-[40px]"/>
                 </div>
               </div>
             </div>
 
-           
-
             {/* Desktop Navigation */}
             <div className="hidden md:flex items-center space-x-4">
+              {/* Home Button */}
+              <Link
+                to="/"
+                className="flex items-center cursor-pointer hover:text-gray-200 transition-colors"
+              >
+                <Home className="h-7 w-7 text-black/45" />
+              </Link>
+              
+              {/* Back Button - only show if not on root route */}
+              {!isRootRoute && (
+                <button
+                  onClick={handleGoBack}
+                  className="flex items-center cursor-pointer hover:text-gray-200 transition-colors"
+                >
+                  <ArrowLeft className="h-7 w-7 text-black/45" />
+                </button>
+              )}
+              
               {isAuthenticated ? (
                 <div className="relative">
                   <button
                     onClick={() => setIsProfileOpen(!isProfileOpen)}
-                    className="flex items-center cursor-pointer  hover:text-gray-200 transition-colors"
+                    className="flex items-center cursor-pointer hover:text-gray-200 transition-colors"
                   >
                     <User className="h-7 w-7 text-black/45" />
                   </button>
@@ -156,9 +183,8 @@ const Nav = () => {
                   {isProfileOpen && (
                     <div
                       ref={profileRef}
-                      className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg border-2 border-black/25  py-2"
+                      className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg border-2 border-black/25 py-2"
                     >
-                      
                       <Link
                         to="/update/user"
                         className="flex items-center px-4 py-2 text-gray-700 hover:bg-gray-50 transition-colors"
@@ -205,7 +231,7 @@ const Nav = () => {
                   )}
                 </div>
               ) : (
-                <div className="flex items-center  space-x-4">
+                <div className="flex items-center space-x-4">
                   <Link
                     to="/register"
                     className="px-4 py-2 text-sm font-medium text-gray-700 border border-gray-300 rounded hover:bg-gray-100"
@@ -232,7 +258,6 @@ const Nav = () => {
               </button>
             </div>
           </div>
-
         </div>
 
         {/* Mobile menu */}
@@ -242,9 +267,28 @@ const Nav = () => {
             className="md:hidden bg-white backdrop-blur-lg border-t border-gray-500/30"
           >
             <div className="px-4 py-3 space-y-2">
+              {/* Home Link in Mobile Menu */}
+              <Link
+                to="/"
+                className="flex items-center px-4 py-3 text-gray-700 hover:bg-white/10 rounded-lg transition-colors"
+              >
+                <Home className="h-5 w-5 mr-3" />
+                홈
+              </Link>
+              
+              {/* Back Button in Mobile Menu - only if not on root route */}
+              {!isRootRoute && (
+                <button
+                  onClick={handleGoBack}
+                  className="flex items-center w-full px-4 py-3 text-gray-700 hover:bg-white/10 rounded-lg transition-colors"
+                >
+                  <ArrowLeft className="h-5 w-5 mr-3" />
+                  뒤로가기
+                </button>
+              )}
+              
               {isAuthenticated ? (
                 <>
-                 
                   <Link
                     to="/edit-profile"
                     className="flex items-center px-4 py-3 text-gray-700 hover:bg-white/10 rounded-lg transition-colors"
@@ -289,7 +333,7 @@ const Nav = () => {
                   </button>
                 </>
               ) : (
-                <div className="flex flex-col  space-y-2 px-4 py-2">
+                <div className="flex flex-col space-y-2 px-4 py-2">
                   <Link
                     to="/register"
                     className="w-full text-center text-black/55 border hover:bg-white/10 px-4 py-3 rounded-lg transition-colors"

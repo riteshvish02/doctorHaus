@@ -23,6 +23,8 @@ export const createDoctor = (info, navigate, enqueueSnackbar) => async (dispatch
     dispatch(isRequest());
     try {
       const { data } = await axios.get("/api/v1/doctors/get-doctor");
+      console.log(data);
+      
       if (data?.SuccessResponse?.success) {
         dispatch(isDoctorsSuccess(data.SuccessResponse.data));
       } else {
@@ -154,4 +156,20 @@ export const createDoctor = (info, navigate, enqueueSnackbar) => async (dispatch
     }
   };
   
-  
+export const updateDoctor =
+  (id,info, navigate, enqueueSnackbar) => async (dispatch) => {
+    dispatch(isRequest());
+    try {
+      const { data } = await axios.post(`/api/v1/doctors/update-doctor/${id}`, info);
+      if (data?.SuccessResponse?.success) {
+        dispatch(isSuccess());
+        enqueueSnackbar("doctor updated successfully", { variant: "success" });
+       await dispatch(fetchDoctors());
+        navigate("/update/doctor");
+      } else {
+        throw new Error(data?.ErrorResponse?.message || "Failed to update");
+      }
+    } catch (error) {
+      dispatch(isDoctorFail(error.message));
+    }
+  };

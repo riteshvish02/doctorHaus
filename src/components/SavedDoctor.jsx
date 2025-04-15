@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom';
 import { clearDocError, clearDocMessage, fetchSingleDoctor, } from '../store/actions/doctoraction';
 import {savedDoctorProfile,clearUserError,clearUserMessage} from '../store/actions/useraction'
 import { motion, AnimatePresence } from 'framer-motion';
+import Nav from './Nav';
 // Delete Confirmation Dialog Component
 function RemoveConfirmationDialog({ isOpen, onClose, onConfirm }) {
     if (!isOpen) return null;
@@ -97,7 +98,7 @@ function DoctorCard({ doctor, onRemoveDoctor }) {
                         <StarRating rating={doctor.rating || 0} />
                     </div>
                     <div className="mt-6 pt-4 border-t flex justify-between">
-                        <Link to={`/doctor/${doctor._id}`}>
+                        <Link to={`/${doctor._id}/doctorreview`}>
                             <button
                                 className="px-5 py-2.5 text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-xl transition-colors duration-200 flex items-center gap-2 font-medium"
                             >
@@ -176,14 +177,14 @@ function SavedDoctors() {
     }, [error, message, user, doctor.error, doctor.message, dispatch, enqueueSnackbar]);
 
     return user && (
-        <div className=''>
-            <div className="min-h-screen bg-gray-100">
-                <header className="bg-white shadow-sm sticky top-0 z-10">
+       <>
+       <Nav/>
+                <header className=" w-fit mx-auto fixed left-[50%] max-sm:hidden translate-x-[-50%] top-0 z-[999999999]">
                     <div className="max-w-6xl mx-auto px-4 py-4">
-                        <div className="flex items-center justify-center">
+                        <div className="flex items-center justify-center ">
                             <button
-                                className={`py-4 px-6 focus:outline-none transition-colors duration-200 ${true === true
-                                    ? 'border-b-2 border-blue-500 text-blue-600 bg-blue-50'
+                                className={`py-4 px-6 focus:outline-none  transition-colors duration-200 ${true === true
+                                    ? 'text-gray-500 '
                                     : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'
                                     }`}
                             >
@@ -195,6 +196,8 @@ function SavedDoctors() {
                         </div>
                     </div>
                 </header>
+        <div className=''>
+            <div className="min-h-screen bg-gray-100 pt-[18vh]">
 
                 <main className="max-w-6xl mx-auto px-4 py-8">
                     <div className="space-y-6">
@@ -211,7 +214,7 @@ function SavedDoctors() {
                                 <Heart className="w-16 h-16 text-blue-300 mx-auto mb-4" />
                                 <h3 className="text-xl font-semibold text-gray-800 mb-2">No Saved Doctors</h3>
                                 <p className="text-gray-600 mb-6">You haven't saved any doctors yet. Save doctors to quickly access their profiles later.</p>
-                                <Link to="/doctors">
+                                <Link to="/">
                                     <button className="px-6 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors">
                                         Find Doctors
                                     </button>
@@ -223,6 +226,7 @@ function SavedDoctors() {
 
             </div>
         </div>
+       </>
     );
 }
 

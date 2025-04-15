@@ -8,6 +8,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { useSnackbar } from 'notistack';
 import { format } from "date-fns";
+import Nav from './Nav';
 
 // Helper function to calculate average ratings
 function calculateAvgReviews(hospital) {
@@ -407,10 +408,12 @@ function HospitalReview() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-r bg-white">
+    <>
+    <Nav/>
+    <div className="min-h-screen bg-gradient-to-r pt-[18vh] bg-white ">
       <main className="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8 space-y-8">
         {/* Hospital Information Card */}
-        <div className="bg-white rounded-xl p-6 shadow-lg">
+        <div className="bg-white rounded-xl p-6 shadow-lg border border-gray-400">
           <div className="flex flex-col md:flex-row items-start md:items-center space-y-4 md:space-y-0 md:space-x-6 mb-8">
             <div className="w-32 h-32 bg-blue-100 rounded-xl flex items-center justify-center flex-shrink-0">
               <Building2 className="w-16 h-16 text-blue-600" />
@@ -516,6 +519,7 @@ function HospitalReview() {
         </div>
       </main>
     </div>
+    </>
   );
 }
 

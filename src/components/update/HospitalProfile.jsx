@@ -1,199 +1,104 @@
-import React, { useState } from 'react';
-import { Building2, MapPin, Phone, Globe, X } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Building2, MapPin, Phone, Globe, Star, Clock, Stethoscope } from 'lucide-react';
+import {fetchHospitals,clearHosError,clearHosMessage} from "../../store/actions/hospitalaction"
+import { useDispatch, useSelector } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
+// Mock data - replace with actual API calls
 
 function HospitalProfile() {
-  const [formData, setFormData] = useState({
-    name: '',
-    address: '',
-    phone: '',
-    website: ''
-  });
+  const [hospitals, setHospitals] = useState([]);
+  const navigate = useNavigate();
+  const hospital = useSelector((state)=>state.Hospital)
+  const dispatch = useDispatch();
+  const handleEdit = (id) => {
+     navigate(`/edit-hospital/${id}`)
+  };
+  useEffect(()=>{
+    console.log("hehehehe editt");
+    
+    dispatch(fetchHospitals());
+    setHospitals(hospital.hospitals);
+    
+  },[dispatch,hospital.hospitals.length])
+  
 
-  const [errors, setErrors] = useState({});
-  const [successMessage, setSuccessMessage] = useState('');
-
-  const validateForm = () => {
-    const newErrors = {};
-
-    if (!formData.name.trim()) {
-      newErrors.name = 'Hospital name is required';
-    }
-
-    if (!formData.address.trim()) {
-      newErrors.address = 'Address is required';
-    }
-
-    if (!formData.phone.trim()) {
-      newErrors.phone = 'Phone number is required';
-    } else if (!/^\+?[\d\s-]+$/.test(formData.phone)) {
-      newErrors.phone = 'Please enter a valid phone number';
-    }
-
-    if (formData.website && !/^https?:\/\/.+\..+/.test(formData.website)) {
-      newErrors.website = 'Please enter a valid website URL';
-    }
-
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+  const getHospitalTypeColor = (type) => {
+    const colors = {
+      'general': 'bg-blue-100 text-blue-800',
+      'university': 'bg-purple-100 text-purple-800',
+      'local clinic': 'bg-green-100 text-green-800',
+      'traditional korean medicine clinic': 'bg-amber-100 text-amber-800'
+    };
+    return colors[type] || 'bg-gray-100 text-gray-800';
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (validateForm()) {
-      console.log('Form submitted:', formData);
-      setSuccessMessage('Hospital profile updated successfully!');
-      setTimeout(() => setSuccessMessage(''), 3000);
-    }
-  };
+  return  (
+    <div className="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto">
+        <h1 className="text-3xl font-bold text-gray-900 mb-8">Hospitals Directory</h1>
+        {hospitals.length > 0 ? (
+        <div>
+        <div className="">
+          {hospitals.map(hospital => (
+            <div key={hospital._id} className="bg-white mt-3 w-full rounded-lg shadow-md  p-6">
+                <>
+                  <div className="flex justify-between items-start mb-4">
+                    <div>
+                      <h2 className="text-xl font-semibold text-gray-900">{hospital.name}</h2>
+                      <span className={`inline-flex capitalize items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getHospitalTypeColor(hospital.hospitalType)} mt-2`}>
+                        {hospital.hospitalType} Hospital
+                      </span>
+                    </div>
+                    {hospital.isVerified && (
+                      <span className="bg-blue-50 text-blue-700 text-xs px-2 py-1 rounded-full">Verified</span>
+                    )}
+                  </div>
+                  
+                  <div className="space-y-3 mb-4">
+                    <div className="flex items-center text-gray-600">
+                      <MapPin className="h-5 w-5 mr-2" />
+                      <span>{hospital.address}</span>
+                    </div>
+                    <div className="flex items-center text-gray-600">
+                      <Phone className="h-5 w-5 mr-2" />
+                      <span>{hospital.phone ? hospital.phone : "Not Added"}</span>
+                    </div>
+                    <div className="flex items-center text-gray-600">
+                      <Clock className="h-5 w-5 mr-2" />
+                      <span>{hospital.operatingHours}</span>
+                    </div>
+                    <div className="flex items-center text-gray-600">
+                      <Stethoscope className="h-5 w-5 mr-2" />
+                      <span>{hospital.specialties.join(', ')}</span>
+                    </div>
+                    <div className="flex items-center text-gray-600">
+                      <Star className="h-5 w-5 mr-2 text-yellow-400" />
+                      <span>{hospital.rating} / 5.0</span>
+                    </div>
+                  </div>
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }));
-    if (errors[name]) {
-      setErrors(prev => ({
-        ...prev,
-        [name]: undefined
-      }));
-    }
-  };
-
-  return (
-    <div className="bg-white rounded-lg shadow-md p-8">
-      <div className="flex justify-between items-center mb-8">
-        <h2 className="text-2xl font-semibold">Hospital Information</h2>
-        {successMessage && (
-          <div className="bg-green-100 text-green-700 px-4 py-2 rounded-md flex items-center">
-            {successMessage}
-            <button onClick={() => setSuccessMessage('')} className="ml-2">
-              <X size={20} />
-            </button>
-          </div>
-        )}
+                  <div className="flex justify-between items-center mt-4 pt-4 border-t border-gray-200">
+                    
+                    <button
+                      onClick={() => handleEdit(hospital._id)}
+                      className="px-4 py-2 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200"
+                    >
+                      Update
+                    </button>
+                  </div>
+                </>
+            </div>
+          ))}
+        </div>
+        </div>
+      ) : (
+        <div className="flex flex-col items-center justify-center text-center mt-20">
+         
+          <h2 className="text-xl font-semibold text-gray-700">No Hospitals Added Yet</h2>
+          <p className="text-gray-500 mt-2">Please add hospitals to see them listed here.</p>
+        </div>
+      )}
       </div>
-
-      <form onSubmit={handleSubmit} className="space-y-6">
-        <div className="grid grid-cols-1 gap-6">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Hospital Name
-            </label>
-            <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <Building2 className="h-5 w-5 text-gray-400" />
-              </div>
-              <input
-                type="text"
-                name="name"
-                value={formData.name}
-                onChange={handleChange}
-                className={`block w-full pl-10 pr-3 py-2 rounded-md border ${
-                  errors.name ? 'border-red-500' : 'border-gray-300'
-                } focus:outline-none focus:ring-1 focus:ring-blue-500`}
-              />
-            </div>
-            {errors.name && (
-              <p className="mt-1 text-sm text-red-500">{errors.name}</p>
-            )}
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Address
-            </label>
-            <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <MapPin className="h-5 w-5 text-gray-400" />
-              </div>
-              <input
-                type="text"
-                name="address"
-                value={formData.address}
-                onChange={handleChange}
-                className={`block w-full pl-10 pr-3 py-2 rounded-md border ${
-                  errors.address ? 'border-red-500' : 'border-gray-300'
-                } focus:outline-none focus:ring-1 focus:ring-blue-500`}
-              />
-            </div>
-            {errors.address && (
-              <p className="mt-1 text-sm text-red-500">{errors.address}</p>
-            )}
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Phone Number
-            </label>
-            <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <Phone className="h-5 w-5 text-gray-400" />
-              </div>
-              <input
-                type="tel"
-                name="phone"
-                value={formData.phone}
-                onChange={handleChange}
-                className={`block w-full pl-10 pr-3 py-2 rounded-md border ${
-                  errors.phone ? 'border-red-500' : 'border-gray-300'
-                } focus:outline-none focus:ring-1 focus:ring-blue-500`}
-              />
-            </div>
-            {errors.phone && (
-              <p className="mt-1 text-sm text-red-500">{errors.phone}</p>
-            )}
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Website
-            </label>
-            <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <Globe className="h-5 w-5 text-gray-400" />
-              </div>
-              <input
-                type="url"
-                name="website"
-                value={formData.website}
-                onChange={handleChange}
-                placeholder="https://"
-                className={`block w-full pl-10 pr-3 py-2 rounded-md border ${
-                  errors.website ? 'border-red-500' : 'border-gray-300'
-                } focus:outline-none focus:ring-1 focus:ring-blue-500`}
-              />
-            </div>
-            {errors.website && (
-              <p className="mt-1 text-sm text-red-500">{errors.website}</p>
-            )}
-          </div>
-        </div>
-
-        <div className="flex justify-end space-x-4">
-          <button
-            type="button"
-            className="px-6 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
-            onClick={() => {
-              setFormData({
-                name: '',
-                address: '',
-                phone: '',
-                website: ''
-              });
-              setErrors({});
-            }}
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            className="px-6 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
-          >
-            Save Changes
-          </button>
-        </div>
-      </form>
     </div>
   );
 }

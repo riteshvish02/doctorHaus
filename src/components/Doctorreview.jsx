@@ -33,6 +33,7 @@
     Pill,
     Bookmark
   } from 'lucide-react';
+import Nav from './Nav';
 
 
   const HASHTAGS = [
@@ -291,13 +292,15 @@
     }
 
     return (
-      <div className="min-h-screen inset-0 bg-gradient-to-r bg-white">
+     <>
+     <Nav/>
+      <div className="min-h-screen inset-0 bg-gradient-to-r pt-[18vh] bg-white">
         <div className="max-w-5xl mx-auto p-6">
           {/* Doctor Profile Header */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="bg-white rounded-xl shadow-lg p-6 mb-6"
+            className="bg-white rounded-xl shadow-lg p-6 mb-6 border border-gray-400"
           >
             <div className="flex flex-col md:flex-row gap-6">
               <motion.img
@@ -357,7 +360,7 @@
             <motion.div
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
-              className="bg-white rounded-xl shadow-lg p-6"
+              className="bg-white rounded-xl shadow-lg p-6 border border-gray-400"
             >
               <h2 className="text-xl font-semibold mb-6">Rating Distribution</h2>
               <RatingDistribution 
@@ -370,7 +373,7 @@
             <motion.div
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
-              className="bg-white rounded-xl shadow-lg p-6"
+              className="bg-white rounded-xl shadow-lg p-6 border border-gray-400"
             >
               <h2 className="text-xl font-semibold mb-6">Average Ratings</h2>
               <div className="space-y-4">
@@ -378,7 +381,7 @@
                   <motion.div
                     key={criteria.label}
                     whileHover={{ scale: 1.02 }}
-                    className={`flex items-center gap-4 p-4 rounded-lg cursor-pointer ${
+                    className={`flex items-center gap-4 p-4 rounded-lg cursor-pointer  ${
                       selectedCriteria === criteria.label
                         ? 'bg-blue-50 border border-blue-200'
                         : 'hover:bg-black/4'
@@ -400,11 +403,11 @@
           </div>
 
           {/* Certifications & Tags */}
-          <div className="grid md:grid-cols-2 gap-6 mt-6">
+          <div className="grid md:grid-cols-2 gap-6 mt-6 ">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="bg-white rounded-xl mx-auto shadow-lg p-6"
+              className="bg-white rounded-xl mx-auto shadow-lg p-6 border border-gray-400"
             >
               <h2 className="text-xl font-semibold mb-4">Common Tags</h2>
               <div className="flex flex-wrap gap-2">
@@ -425,7 +428,7 @@
           </div>
 
           {/* Additional Information Cards */}
-          <div className="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          {/* <div className="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -492,10 +495,10 @@
                 </div>
               </div>
             </motion.div>
-          </div>
+          </div> */}
 
           {/* Specializations */}
-          <motion.div
+          {/* <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             className="bg-white rounded-xl shadow-lg p-6 mt-6"
@@ -524,7 +527,7 @@
                 </motion.div>
               ))}
             </div>
-          </motion.div>
+          </motion.div> */}
           
           {/* Reviews */}
           <div className='mt-6 p-10 bg-black/4'>
@@ -539,6 +542,7 @@
           </div>
         </div>
       </div>
+     </>
     );
   }
 

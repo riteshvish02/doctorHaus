@@ -166,3 +166,20 @@ export const deleteHospitalReview = (id,navigate) => async (dispatch) => {
   }
 };
 
+export const updateHospital =
+  (id,info, navigate, enqueueSnackbar) => async (dispatch) => {
+    dispatch(isRequest());
+    try {
+      const { data } = await axios.post(`/api/v1/hospitals/update-hospital/${id}`, info);
+      if (data?.SuccessResponse?.success) {
+        dispatch(isSuccess());
+        enqueueSnackbar("Hospital updated successfully", { variant: "success" });
+       await dispatch(fetchHospitals());
+        navigate("/update/hospital");
+      } else {
+        throw new Error(data?.ErrorResponse?.message || "Failed to update");
+      }
+    } catch (error) {
+      dispatch(isHospitalFail(error.message));
+    }
+  };

@@ -4,6 +4,7 @@ import { fetchSingleDoctor, clearDocError, clearDocMessage, updateDoctorReview }
 import { useDispatch, useSelector } from 'react-redux';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useSnackbar } from 'notistack';
+import Nav from '../Nav';
 
 const RatingBox = ({ title, titleKo, value, onChange, icon, description, descriptionKo, error }) => {
   const getBackgroundColor = (rating, currentValue) => {
@@ -261,7 +262,9 @@ function EditdocRating() {
   }
 
   return doctor && (
-    <div className="min-h-screen bg-gradient-to-r bg-white py-8 px-4">
+   <>
+   <Nav/>
+   <div className="min-h-screen bg-gradient-to-r pt-[18vh] bg-white py-8 px-4">
       <div className="max-w-4xl mx-auto">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-gray-900 mb-2">Update Your Doctor Rating</h1>
@@ -420,6 +423,7 @@ function EditdocRating() {
         </form>
       </div>
     </div>
+   </>
   );
 }
 

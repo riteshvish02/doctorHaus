@@ -6,6 +6,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { format } from "date-fns";
 import { clearHosError, clearHosMessage, deleteHospitalReview } from '../store/actions/hospitalaction';
 import { clearDocError, clearDocMessage, deleteDoctorReview } from '../store/actions/doctoraction';
+import Nav from './Nav';
 
 // Delete Confirmation Dialog Component
 function DeleteConfirmationDialog({ isOpen, onClose, onConfirm, type }) {
@@ -331,9 +332,11 @@ function Myratings() {
   }, [error, message, user, hospital.error, hospital.message, doctor.error, doctor.message, dispatch, enqueueSnackbar]);
 
   return user && (
-    <div className=''>
-      <div className="min-h-screen bg-gray-100">
-        <nav className="bg-white shadow-sm sticky top-0 z-10">
+    <>
+    <Nav/>
+    <div className='bg-gray-100 pt-[15vh] md:px-[10vh] '>
+      <div className="min-h-screen overflow-hidden bg-gray-100 relative pt-[18vh] border-gray-400 rounded-lg border">
+        <nav className="bg-white w-full shadow-sm absolute left-[50%] translate-x-[-50%]  top-0 z-10">
           <div className="max-w-6xl mx-auto px-4">
             <div className="flex justify-center space-x-8">
               <button
@@ -382,7 +385,7 @@ function Myratings() {
                   <UserRound className="w-16 h-16 text-blue-300 mx-auto mb-4" />
                   <h3 className="text-xl font-semibold text-gray-800 mb-2">No Doctor Reviews Yet</h3>
                   <p className="text-gray-600 mb-6">You haven't reviewed any doctors yet. Your reviews help others make informed decisions.</p>
-                  <Link to="/doctors">
+                  <Link to="/">
                     <button className="px-6 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors">
                       Find Doctors to Review
                     </button>
@@ -403,7 +406,7 @@ function Myratings() {
                   <Building className="w-16 h-16 text-green-300 mx-auto mb-4" />
                   <h3 className="text-xl font-semibold text-gray-800 mb-2">No Hospital Reviews Yet</h3>
                   <p className="text-gray-600 mb-6">You haven't reviewed any hospitals yet. Your experiences can help improve healthcare.</p>
-                  <Link to="/hospitals">
+                  <Link to="/">
                     <button className="px-6 py-3 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-colors">
                       Find Hospitals to Review
                     </button>
@@ -415,6 +418,7 @@ function Myratings() {
         </main>
       </div>
     </div>
+    </>
   );
 }
 

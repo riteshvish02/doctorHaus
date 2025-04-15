@@ -48,7 +48,7 @@ const Home = () => {
     useEffect(() => {
         if (error) {
             enqueueSnackbar(error, { variant: "error" });
-            dispatch(clearError());
+            dispatch(clearHosError());
         } else if (doctorError) {
             enqueueSnackbar(doctorError, { variant: "error" });
         }
