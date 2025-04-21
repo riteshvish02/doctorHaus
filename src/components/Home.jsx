@@ -164,7 +164,7 @@ const Home = () => {
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
                                     onKeyDown={handleKeyDown}
-                                    placeholder={isDoctorSearch ? "의사 이름을 입력하세요" : "병원 이름을 입력하세요"} /*Enter the hospital name*/
+                                    placeholder={isDoctorSearch ? "의사 이름으로 검색하기" : "병원 이름으로 검색하기"} /*Enter the hospital name*/
                                     className="w-full px-10 py-3 bg-white text-gray-700 placeholder-gray-400 rounded-lg shadow-lg md:w-96 focus:outline-none focus:ring-2 focus:ring-blue-500"
                                 />
                             </div>

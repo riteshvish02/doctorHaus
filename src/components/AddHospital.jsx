@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Building2, Phone, MapPin, Clock } from 'lucide-react';
+import { Building2, Phone, MapPin } from 'lucide-react';
 import { hospitalSchema } from '../lib/Validation';
 import { FormInput, FormCheckboxGroup, FormToggle, FormSelect } from '../lib/FormInput';
 import { useDispatch, useSelector } from 'react-redux';
@@ -9,7 +9,10 @@ import { useNavigate } from 'react-router-dom';
 import { useSnackbar } from 'notistack';
 import { createHospital } from '../store/actions/hospitalaction';
 import Nav from './Nav';
+import { OperatingHoursInput } from './OperatingHoursInput'; // Import the new component
+
 const specialties = [
+  {en:"Dentistry" ,ko:'치과'},
   { en: 'General Hospital', ko: '종합병원' },
   { en: 'Internal Medicine', ko: '내과' },
   { en: 'Family Medicine', ko: '가정의학과' },
@@ -62,13 +65,51 @@ export default function AddHospital() {
     defaultValues: {
       specialties: [],
       insurance: [],
-      hospitalType: ''
+      hospitalType: '',
+      operatingHours: {
+        weekdayStart: '9:00 AM',
+        weekdayEnd: '6:00 PM',
+        saturdayOpen: false,
+        saturdayStart: '9:00 AM',
+        saturdayEnd: '2:00 PM',
+        sundayOpen: false,
+        sundayStart: '9:00 AM',
+        sundayEnd: '2:00 PM'
+      }
     }
   });
 
   const onSubmit = (data) => {
-    console.log(data);
-    dispatch(createHospital(data, navigate, enqueueSnackbar));
+    // Format operating hours into a readable string for storing
+    const formattedHours = formatOperatingHours(data.operatingHours);
+    
+    // Replace the operatingHours object with the formatted string
+    const formattedData = {
+      ...data,
+      operatingHours: formattedHours
+    };
+    
+    console.log(formattedData);
+    dispatch(createHospital(formattedData, navigate, enqueueSnackbar));
+  };
+  
+  // Function to format operating hours into a readable string
+  const formatOperatingHours = (hours) => {
+    let formatted = `Mon-Fri: ${hours.weekdayStart} - ${hours.weekdayEnd} / 평일: ${hours.weekdayStart} - ${hours.weekdayEnd}`;
+    
+    if (hours.saturdayOpen) {
+      formatted += `, Sat: ${hours.saturdayStart} - ${hours.saturdayEnd} / 토: ${hours.saturdayStart} - ${hours.saturdayEnd}`;
+    } else {
+      formatted += `, Sat: Closed / 토: 휴무`;
+    }
+    
+    if (hours.sundayOpen) {
+      formatted += `, Sun & Holidays: ${hours.sundayStart} - ${hours.sundayEnd} / 일 및 공휴일: ${hours.sundayStart} - ${hours.sundayEnd}`;
+    } else {
+      formatted += `, Sun & Holidays: Closed / 일 및 공휴일: 휴무`;
+    }
+    
+    return formatted;
   };
 
   useEffect(() => {
@@ -114,7 +155,6 @@ export default function AddHospital() {
                 icon={<Phone size={20} />}
               />
 
-
               <FormInput
                 label="Detailed Address / 상세주소"
                 name="address"
@@ -122,12 +162,8 @@ export default function AddHospital() {
                 icon={<MapPin size={20} />}
               />
 
-              <FormInput
-                label="Operating Hours / 운영 시간"
-                name="operatingHours"
-                placeholder="Mon-Fri 9:00-18:00 / 월-금 9:00-18:00"
-                icon={<Clock size={20} />}
-              />
+              {/* Replace the old operating hours text input with new component */}
+              <OperatingHoursInput />
 
               <FormToggle
                 label="Available for urgent care / 응급 진료 가능"

@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { 
   Star, MapPin, Phone, Building2, Clock, Users, Armchair, Stethoscope, 
-  Heart, Calendar, Award, Sparkles, ThumbsUp, Siren, Flag, HelpCircle, Ambulance
+  Heart, Calendar, Award, Sparkles, ThumbsUp, Siren, Flag, HelpCircle, Ambulance,
+  Hourglass
 } from 'lucide-react';
 import { fetchSingleHospital, clearHosError } from "../store/actions/hospitalaction";
 import { useDispatch, useSelector } from 'react-redux';
@@ -436,6 +437,12 @@ function HospitalReview() {
                 <div className="flex items-center space-x-2 bg-black/4 p-3 rounded-lg">
                   <Phone className="w-5 h-5 text-gray-400" />
                   <span>{hospital.phone ? `+91 ${hospital.phone}` : "Phone not available"}</span>
+                </div>
+                <div className="flex text-sm items-center space-x-2 bg-black/4 p-3 rounded-lg">
+                  <Hourglass className="w-5 h-5 text-gray-400" />
+                  <span>{hospital.operatingHours.split(', ').map((newdets)=>{
+                    return (<h3 >{newdets}</h3>)
+                  })}</span>
                 </div>
               </div>
             </div>
