@@ -138,14 +138,14 @@ const Nav = () => {
 
   return (
     <div className="w-full z-50 fixed bg-white">
-      <nav className="bg-white h-full shadow-lg">
+      <nav className="bg-white h-full shadow-lg relative">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-18">
+          <div className="flex items-center justify-between h-18  ">
             {/* Logo */}
-            <div className="flex items-center space-x-8">
+            <div className="flex items-center space-x-8 ">
               <div className="flex items-center ">
                 <div className="ml-3">
-                  <img src="/Screenshot 2025-04-04 103416.png" className="w-28 border-b-2 border-gray-300 md:w-32 absolute top-[-2px] md:top-[5px] left-[-5px] md:left-[] rounded-r-[40px]"/>
+                  <img src="/Screenshot 2025-04-04 103416.png" className="w-28  h-18 object-center object-cover border-gray-300 md:w-32 absolute left-0 top-0"/>
                 </div>
               </div>
             </div>
