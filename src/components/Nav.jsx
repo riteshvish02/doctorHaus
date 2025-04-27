@@ -144,9 +144,9 @@ const Nav = () => {
             {/* Logo */}
             <div className="flex items-center space-x-8 ">
               <div className="flex items-center ">
-                <div className="ml-3">
+                <a href='/' className="ml-3">
                   <img src="/Screenshot 2025-04-04 103416.png" className="w-28  h-18 object-center object-cover border-gray-300 md:w-32 absolute left-0 top-0"/>
-                </div>
+                </a>
               </div>
             </div>
 

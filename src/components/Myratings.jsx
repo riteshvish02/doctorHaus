@@ -68,10 +68,10 @@ function DoctorReviewCard({ review, onDeleteReview }) {
     ));
   };
 
-  // Render hashtag with appropriate color based on sentiment
-  const renderHashtag = (tag) => {
-    const positiveHashtags = ["#KindAndCaring", "#GreatListener", "#ExplainsClearly", "#ToughButEffective", "#Patient", "#Understanding", "#Knowledgeable", "#AccurateDiagnosis"];
-    const negativeHashtags = ["#RushedAppointments", "#CouldBeMoreAttentive", "#ConfusingExplanation", "#Late", "#PoorCommunication"];
+  // Render tag with appropriate color based on sentiment
+  const renderTag = (tag) => {
+    const positiveHashtags = ["#KindAndCaring", "#GreatListener", "#ExplainsClearly", "#Patient", "#Understanding", "#Knowledgeable", "#AccurateDiagnosis"];
+    const negativeHashtags = ["#RushedAppointments", "#ToughButEffective", "#CouldBeMoreAttentive", "#ConfusingExplanation", "#Late", "#PoorCommunication"];
     
     let bgColor = "bg-gray-100";
     let textColor = "text-gray-700";
@@ -92,6 +92,9 @@ function DoctorReviewCard({ review, onDeleteReview }) {
     );
   };
 
+  // Get overall rating from new structure
+  const overallRating = review.ratings?.overall || review.rating || 0;
+
   return (
     <>
       <div className="bg-white rounded-2xl shadow-lg p-8 hover:shadow-xl transition-shadow duration-300 border border-gray-100">
@@ -102,7 +105,7 @@ function DoctorReviewCard({ review, onDeleteReview }) {
             </div>
             <div>
               <h3 className="text-xl font-semibold text-gray-900">{review.doctor?.name || ''}</h3>
-              <p className="text-blue-600 font-medium text-sm mt-1">{review.doctor?.specialty.join(', ') || ''}</p>
+              <p className="text-blue-600 font-medium text-sm mt-1">{review.doctor?.specialty?.join(', ') || ''}</p>
             
               <div className="flex items-center gap-2 text-gray-500 text-sm mt-1">
                 <Clock className="w-4 h-4" />
@@ -111,29 +114,30 @@ function DoctorReviewCard({ review, onDeleteReview }) {
             </div>
           </div>
           <div className="px-4 py-2 bg-gradient-to-r from-blue-500 to-blue-600 rounded-xl shadow-sm">
-            <span className="font-bold text-white text-lg">{review.rating ? review.rating.toFixed(1) : ''}</span>
+            <span className="font-bold text-white text-lg">{overallRating.toFixed(1)}</span>
           </div>
         </div>
 
-        {/* Hashtags Section */}
-        {review.hashtags && review.hashtags.length > 0 && (
+        {/* Tags Section - updated from hashtags to tags */}
+        {review.tags && review.tags.length > 0 && (
           <div className="mb-6 flex flex-wrap">
-            {review.hashtags.map(tag => renderHashtag(tag))}
+            {review.tags.map(tag => renderTag(tag))}
           </div>
         )}
 
+        {/* Support both comment and comments field for backward compatibility */}
         <div className="bg-blue-50 rounded-xl p-6 mb-6">
           <MessageCircle className="w-5 h-5 text-blue-600 mb-2" />
-          <p className="text-gray-700">{review.comment || ''}</p>
+          <p className="text-gray-700">{review.comments || review.comment || ''}</p>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+        {/* Updated ratings grid */}
+        <div className="grid grid-cols-2 md:grid-cols-2 gap-4">
           {[
-            { label: 'Medical Accuracy', value: review.medicalAccuracy || 0 },
-            { label: 'Clarity in Explanation', value: review.clarityInExplanation || 0 },
-            { label: 'Communication Skills', value: review.communicationSkills || 0 },
-            { label: 'Punctuality', value: review.punctuality || 0 },
-            { label: 'Experience & Expertise', value: review.experienceAndExpertise || 0 },
+            { label: "Doctor's Attitude", value: review.ratings?.doctorAttitude || 0 },
+            { label: 'Consultation Time', value: review.ratings?.consultationTime || 0 },
+            { label: 'Waiting Time', value: review.ratings?.waitingTime || 0 },
+            { label: 'Willingness to Revisit', value: review.ratings?.willingness || 0 },
           ].map((rating, index) => (
             <div key={index} className="bg-gray-50 p-4 rounded-xl">
               <div className="flex flex-col md:flex-row md:items-center md:justify-between">
@@ -334,8 +338,8 @@ function Myratings() {
   return user && (
     <>
     <Nav/>
-    <div className='bg-gray-100 pt-[15vh] md:px-[10vh] '>
-      <div className="min-h-screen overflow-hidden bg-gray-100 relative pt-[18vh] border-gray-400 rounded-lg border">
+    <div className='bg-white pt-[15vh] md:px-[10vh] '>
+      <div className="min-h-screen overflow-hidden bg-gray-50 relative pt-[18vh] border-gray-400 rounded-lg border">
         <nav className="bg-white w-full shadow-sm absolute left-[50%] translate-x-[-50%]  top-0 z-10">
           <div className="max-w-6xl mx-auto px-4">
             <div className="flex justify-center space-x-8">
