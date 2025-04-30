@@ -37,21 +37,21 @@ import {
 } from 'lucide-react';
 import Nav from './Nav';
 
-// Updated hashtags to match the new rating form
+// Updated hashtags to match the new rating form with Korean translations
 const HASHTAGS = [
-  "#KindAndCaring",
-  "#GreatListener",
-  "#ExplainsClearly",
-  "#Patient",
-  "#Understanding",
-  "#Knowledgeable",
-  "#AccurateDiagnosis",
-  "#RushedAppointments",
-  "#ToughButEffective",
-  "#CouldBeMoreAttentive",
-  "#ConfusingExplanation",
-  "#Late",
-  "#PoorCommunication"
+  { en: "#KindAndCaring", ko: "#친절함" },
+  { en: "#GreatListener", ko: "#경청" },
+  { en: "#ExplainsClearly", ko: "#명확한설명" },
+  { en: "#Patient", ko: "#인내심" },
+  { en: "#Understanding", ko: "#이해심" },
+  { en: "#Knowledgeable", ko: "#전문성" },
+  { en: "#AccurateDiagnosis", ko: "#정확한진단" },
+  { en: "#RushedAppointments", ko: "#빠른진료" },
+  { en: "#ToughButEffective", ko: "#까다롭지만효과적" },
+  { en: "#CouldBeMoreAttentive", ko: "#더집중필요" },
+  { en: "#ConfusingExplanation", ko: "#혼란스러운설명" },
+  { en: "#Late", ko: "#지각" },
+  { en: "#PoorCommunication", ko: "#소통부족" },
 ];
 
 function calculateAvgReviews(reviews) {
@@ -65,11 +65,36 @@ function calculateAvgReviews(reviews) {
         willingness: 0,
       },
       averageRatings: [
-        { label: 'Overall Rating', icon: Star, rating: 0 },
-        { label: 'Doctor\'s Attitude', icon: ThumbsUp, rating: 0 },
-        { label: 'Consultation Time', icon: MessageSquare, rating: 0 },
-        { label: 'Waiting Time', icon: Clock, rating: 0 },
-        { label: 'Willingness to Revisit', icon: RefreshCw, rating: 0 }
+        { 
+          label: 'Overall Rating',
+          labelKo: '종합 평가', 
+          icon: Star, 
+          rating: 0 
+        },
+        { 
+          label: 'Doctor\'s Attitude',
+          labelKo: '의사 태도', 
+          icon: ThumbsUp, 
+          rating: 0 
+        },
+        { 
+          label: 'Consultation Time',
+          labelKo: '진료시간의 충분성', 
+          icon: MessageSquare, 
+          rating: 0 
+        },
+        { 
+          label: 'Waiting Time',
+          labelKo: '대기 시간', 
+          icon: Clock, 
+          rating: 0 
+        },
+        { 
+          label: 'Willingness to Revisit',
+          labelKo: '재방문의사', 
+          icon: RefreshCw, 
+          rating: 0 
+        }
       ]
     };
   }
@@ -100,11 +125,36 @@ function calculateAvgReviews(reviews) {
   return {
     averageData,
     averageRatings: [
-      { label: 'Overall Rating', icon: Star, rating: averageData.overall },
-      { label: 'Doctor\'s Attitude', icon: ThumbsUp, rating: averageData.doctorAttitude },
-      { label: 'Consultation Time', icon: MessageSquare, rating: averageData.consultationTime },
-      { label: 'Waiting Time', icon: Clock, rating: averageData.waitingTime },
-      { label: 'Willingness to Revisit', icon: RefreshCw, rating: averageData.willingness }
+      { 
+        label: 'Overall Rating', 
+        labelKo: '종합 평가',
+        icon: Star, 
+        rating: averageData.overall 
+      },
+      { 
+        label: 'Doctor\'s Attitude', 
+        labelKo: '의사 태도',
+        icon: ThumbsUp, 
+        rating: averageData.doctorAttitude 
+      },
+      { 
+        label: 'Consultation Time',
+        labelKo: '진료시간의 충분성', 
+        icon: MessageSquare, 
+        rating: averageData.consultationTime 
+      },
+      { 
+        label: 'Waiting Time',
+        labelKo: '대기 시간', 
+        icon: Clock, 
+        rating: averageData.waitingTime 
+      },
+      { 
+        label: 'Willingness to Revisit',
+        labelKo: '재방문의사', 
+        icon: RefreshCw, 
+        rating: averageData.willingness 
+      }
     ]
   };
 }
@@ -158,7 +208,9 @@ function RatingDistribution({ ratings, total }) {
           animate={{ opacity: 1, x: 0 }}
           className="flex items-center gap-3"
         >
-          <span className="w-12 text-sm font-medium">{rating} Star</span>
+          <span className="w-24 text-sm font-medium">
+            {rating} Star / 별점
+          </span>
           <div className="flex-1 h-10 bg-gray-100 overflow-hidden">
             <motion.div
               initial={{ width: 0 }}
@@ -174,7 +226,7 @@ function RatingDistribution({ ratings, total }) {
   );
 }
 
-// Updated ReviewCard to match the new rating structure
+// Updated ReviewCard to match the new rating structure with Korean translations
 const ReviewCard = ({ review }) => {
   if (!review) return null;
   
@@ -187,13 +239,13 @@ const ReviewCard = ({ review }) => {
       <div className="flex items-start gap-6">
         <div className="flex flex-col gap-4">
           <div>
-            <div className="text-sm text-gray-600 mb-1">OVERALL</div>
+            <div className="text-sm text-gray-600 mb-1">OVERALL / 종합</div>
             <div className="w-16 h-16 bg-emerald-200 flex items-center justify-center rounded">
               <span className="text-3xl font-bold">{overallRating.toFixed(1)}</span>
             </div>
           </div>
           <div>
-            <div className="text-sm text-gray-600 mb-1">WILL REVISIT</div>
+            <div className="text-sm text-gray-600 mb-1">WILL REVISIT / 재방문</div>
             <div className="w-16 h-16 bg-gray-200 flex items-center justify-center rounded">
               <span className="text-3xl font-bold">{willingnessRating.toFixed(1)}</span>
             </div>
@@ -204,7 +256,16 @@ const ReviewCard = ({ review }) => {
           <div className="flex justify-between items-start mb-4">
             <div className='flex flex-wrap gap-2'>
               {(review.tags || []).map((tag, index) => {
-                return <span key={index} className="text-md px-3 py-1 rounded-full bg-black/5 font-bold text-gray-900">{tag}</span>;
+                // Find the Korean translation for this tag
+                const hashtagObj = HASHTAGS.find(h => h.en === tag);
+                const koTag = hashtagObj ? hashtagObj.ko : "";
+                
+                return (
+                  <span key={index} className="text-md px-3 py-1 rounded-full bg-black/5 font-bold text-gray-900">
+                    {tag}
+                    {koTag && <span className="text-xs block">{koTag}</span>}
+                  </span>
+                );
               })}
             </div>
             <span className="text-sm text-gray-600 whitespace-nowrap">
@@ -212,11 +273,11 @@ const ReviewCard = ({ review }) => {
             </span>
           </div>
           
-          <p className="text-gray-700 bg-gray-50 rounded-md p-3 min-h-[15vh] mb-4">{review.comments || "No comment provided"}</p>
+          <p className="text-gray-700 bg-gray-50 rounded-md p-3 min-h-[15vh] mb-4">{review.comments || "No comment provided / 의견이 없습니다"}</p>
           
           <div className="flex items-center gap-6">
             <div className="flex items-center gap-4">
-              <span className="text-sm text-gray-600">Helpful</span>
+              <span className="text-sm text-gray-600">Helpful / 도움됨</span>
               <button className="flex items-center gap-1 hover:text-blue-600">
                 <ThumbsUp size={18} />
                 <span>{review.helpfulCount || 0}</span>
@@ -297,7 +358,7 @@ function DoctorReview() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <p className="text-xl font-medium">Loading doctor information...</p>
+        <p className="text-xl font-medium">Loading doctor information... / 의사 정보를 불러오는 중...</p>
       </div>
     );
   }
@@ -305,7 +366,7 @@ function DoctorReview() {
   if (!doctor) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <p className="text-xl font-medium">Doctor information not available</p>
+        <p className="text-xl font-medium">Doctor information not available / 의사 정보를 찾을 수 없습니다</p>
       </div>
     );
   }
@@ -356,7 +417,11 @@ function DoctorReview() {
                 <div className="flex justify-center flex-col gap-2 mt-4">
                   <span className="text-gray-600 text-xl">
                     <span className='text-4xl font-bold'>{doctor.rating ? doctor.rating.toFixed(1) : "0.0"}</span>/5 
-                    <span className='text-gray-800 text-sm'> Overall Quality Based on {doctor.reviews ? doctor.reviews.length : 0} ratings</span>
+                    <span className='text-gray-800 text-sm'> 
+                      Overall Quality Based on {doctor.reviews ? doctor.reviews.length : 0} ratings
+                      <br />
+                      <span className='text-xs'>전체 평가 품질 ({doctor.reviews ? doctor.reviews.length : 0}개의 평가 기준)</span>
+                    </span>
                   </span>
                   <StarRating rating={doctor.rating || 0} />
                 </div>
@@ -366,7 +431,9 @@ function DoctorReview() {
                   whileTap={{ scale: 0.98 }}
                   className="mt-6 w-full md:w-auto px-12 py-3 bg-blue-500 text-white rounded-xl font-medium flex items-center justify-center gap-2 hover:bg-blue-600 transition-colors"
                 >
-                  <Link to={`/${doctorId}/ratedoctor`}>Write Review</Link>
+                  <Link to={`/${doctorId}/ratedoctor`}>
+                    Write Review / 리뷰 작성하기
+                  </Link>
                 </motion.button>
               </div>
             </div>
@@ -379,7 +446,8 @@ function DoctorReview() {
               animate={{ opacity: 1, x: 0 }}
               className="bg-white rounded-xl shadow-lg p-6 border border-gray-400"
             >
-              <h2 className="text-xl font-semibold mb-6">Rating Distribution</h2>
+              <h2 className="text-xl font-semibold mb-2">Rating Distribution</h2>
+              <h3 className="text-lg font-medium text-gray-700 mb-6">평가 분포</h3>
               <RatingDistribution 
                 ratings={ratingDistribution} 
                 total={doctor.reviews ? doctor.reviews.length : 0} 
@@ -392,7 +460,8 @@ function DoctorReview() {
               animate={{ opacity: 1, x: 0 }}
               className="bg-white rounded-xl shadow-lg p-6 border border-gray-400"
             >
-              <h2 className="text-xl font-semibold mb-6">Average Ratings</h2>
+              <h2 className="text-xl font-semibold mb-2">Average Ratings</h2>
+              <h3 className="text-lg font-medium text-gray-700 mb-6">평균 평점</h3>
               <div className="space-y-4">
                 {averageRatings.map((criteria) => (
                   <motion.div
@@ -408,6 +477,7 @@ function DoctorReview() {
                     <criteria.icon className="text-blue-500" size={24} />
                     <div className="flex-1">
                       <div className="font-medium">{criteria.label}</div>
+                      <div className="text-sm text-gray-600">{criteria.labelKo}</div>
                       <StarRating rating={criteria.rating} size={16} />
                     </div>
                     <div className="text-lg font-semibold text-blue-600">
@@ -426,18 +496,22 @@ function DoctorReview() {
               animate={{ opacity: 1, y: 0 }}
               className="bg-white rounded-xl mx-auto shadow-lg p-6 border border-gray-400"
             >
-              <h2 className="text-xl font-semibold mb-4">Common Tags</h2>
+              <h2 className="text-xl font-semibold mb-2">Common Tags</h2>
+              <h3 className="text-lg font-medium text-gray-700 mb-4">일반 태그</h3>
               <div className="flex flex-wrap gap-2">
                 {HASHTAGS.map((tag, index) => (
                   <motion.span
-                    key={tag}
+                    key={tag.en}
                     initial={{ opacity: 0, scale: 0.8 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ delay: index * 0.05 }}
                     whileHover={{ scale: 1.05 }}
                     className="px-4 py-2 bg-blue-50 text-blue-600 rounded-full text-sm font-medium cursor-pointer hover:bg-blue-100 transition-colors"
                   >
-                    {tag}
+                    <div className="flex flex-col items-center">
+                      <span>{tag.en}</span>
+                      <span className="text-xs">{tag.ko}</span>
+                    </div>
                   </motion.span>
                 ))}
               </div>
@@ -446,13 +520,14 @@ function DoctorReview() {
           
           {/* Reviews */}
           <div className='mt-6 p-10 bg-black/4'>
-            <h2 className="text-xl font-semibold mb-4">Reviews</h2>
+            <h2 className="text-xl font-semibold mb-2">Reviews</h2>
+            <h3 className="text-lg font-medium text-gray-700 mb-4">리뷰</h3>
             {doctor.reviews && doctor.reviews.length > 0 ? (
               doctor.reviews.map((review) => (
                 <ReviewCard key={review._id} review={review} />
               ))
             ) : (
-              <p className="text-gray-500">No reviews available yet.</p>
+              <p className="text-gray-500">No reviews available yet. / 아직 리뷰가 없습니다.</p>
             )}
           </div>
         </div>

@@ -157,13 +157,13 @@ function RatingCard({ icon: Icon, label, labelKo, value, color, bgColor, tooltip
 }
 
 // Renders bar-style rating indicators in reviews
-function RatingBlocks({ label, value, color = "bg-green-400" }) {
+function RatingBlocks({ label,  koreanLabel, value, color = "bg-green-400" }) {
   // Safety check - ensure value is a number
   const ratingValue = typeof value === 'number' && !isNaN(value) ? value : 0;
   
   return (
     <div className="flex items-center justify-between gap-4">
-      <span className="text-sm font-medium">{label}</span>
+      <span className="text-sm font-medium">{label} ({koreanLabel})</span>
       <div className="flex gap-[2px]">
         {[1, 2, 3, 4, 5].map((block) => (
           <div
@@ -179,7 +179,6 @@ function RatingBlocks({ label, value, color = "bg-green-400" }) {
   );
 }
 
-// Component to display individual user reviews
 function UserReviewCard({ review }) {
   // Safety check - handle both new and old data structures
   const ratings = review.ratings || review;
@@ -221,9 +220,11 @@ function UserReviewCard({ review }) {
   return (
     <div className="bg-black/4 rounded-lg p-4 md:p-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-2">
-        <span className="text-sm text-gray-500"><span className="text-black font-medium">Created At</span> : {reviewDate}</span>
+        <span className="text-sm text-gray-500">
+          <span className="text-black font-medium">Created At <span className="text-gray-500">(작성일)</span></span> : {reviewDate}
+        </span>
         <div className="flex flex-col items-center">
-          <span className="font-medium">Overall</span>
+          <span className="font-medium">Overall <span className="text-gray-500">(전체 평점)</span></span>
           <div className="bg-yellow-200 px-3 py-1 sm:px-4 sm:py-2 rounded">
             <span className="text-lg sm:text-2xl font-bold">
               {typeof overallRating === 'number' ? overallRating.toFixed(1) : "N/A"}
@@ -233,13 +234,15 @@ function UserReviewCard({ review }) {
       </div>
 
       <div className="text-gray-900 mb-6 text-sm sm:text-base p-3 bg-gray-50 rounded-lg">
-        {review.comment || "No comment provided."}
+        <div className="text-gray-500 text-xs mb-1">Comment (의견)</div>
+        {review.comment || "No comment provided. (의견이 없습니다.)"}
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4">
         {/* Handle old data structure (staffBehavior) or new (staffFriendliness) */}
         <RatingBlocks 
           label="Staff Friendliness" 
+          koreanLabel="직원 친절도"
           value={getRating('staffFriendliness', 'staffBehavior')}
           color={getRatingColor(getRating('staffFriendliness', 'staffBehavior'))} 
         />
@@ -247,18 +250,21 @@ function UserReviewCard({ review }) {
         {/* Handle old data structure (cleanliness) or new (facilityClean) */}
         <RatingBlocks 
           label="Facility Cleanliness" 
+          koreanLabel="시설 청결도"
           value={getRating('facilityClean', 'cleanliness')}
           color={getRatingColor(getRating('facilityClean', 'cleanliness'))} 
         />
         
         <RatingBlocks 
           label="Waiting Time" 
+          koreanLabel="대기 시간"
           value={getRating('waitingTime')}
           color={getRatingColor(getRating('waitingTime'))} 
         />
         
         <RatingBlocks 
           label="Accessibility" 
+          koreanLabel="접근성"
           value={getRating('accessibility')}
           color={getRatingColor(getRating('accessibility'))}
         />
@@ -267,6 +273,7 @@ function UserReviewCard({ review }) {
         {getRating('appointmentEase') > 0 && (
           <RatingBlocks 
             label="Appointment Ease" 
+            koreanLabel="예약 편의성"
             value={getRating('appointmentEase')} 
             color={getRatingColor(getRating('appointmentEase'))} 
           />
@@ -276,6 +283,7 @@ function UserReviewCard({ review }) {
         {getRating('emergencyResponse') > 0 && (
           <RatingBlocks 
             label="Emergency Response" 
+            koreanLabel="응급 대응"
             value={getRating('emergencyResponse')} 
             color={getRatingColor(getRating('emergencyResponse'))} 
           />
@@ -283,7 +291,7 @@ function UserReviewCard({ review }) {
       </div>
 
       <div className="mt-6 flex flex-wrap items-center gap-4 text-sm text-gray-600">
-        <span className="font-medium">Helpful</span>
+        <span className="font-medium">Helpful <span className="text-gray-500">(도움이 됨)</span></span>
         <button className="flex items-center gap-1">
           <ThumbsUp className="w-4 h-4" /> 
         </button>
@@ -297,7 +305,6 @@ function UserReviewCard({ review }) {
     </div>
   );
 }
-
 // Main component
 function HospitalReview() {
   const { enqueueSnackbar } = useSnackbar();
