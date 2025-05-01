@@ -9,6 +9,7 @@ import {
   setUserMessage
 } from "../reducers/usersReducer";
 export {clearUserError,clearUserMessage} from '../reducers/usersReducer'
+import {fetchSingleDoctor} from './doctoraction'
 export const userLogin = (info,navigate,enqueueSnackbar) => async (dispatch) => {
   dispatch(isLoginRequest());
   try {
@@ -187,6 +188,62 @@ export const savedDoctorProfile = (id) => async (dispatch) => {
       return;
     }
     const { data } = await axios.get(`/api/v1/user/user/${id}`, {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    });
+    
+    if (data?.SuccessResponse?.success) {
+        dispatch(setUserMessage(data?.SuccessResponse?.message));
+        dispatch(fetchUserProfile());
+    } else {
+      const errorMessage = data?.ErrorResponse?.message || "Internal server Error";
+      dispatch(isUserFail(errorMessage));
+    }
+  } catch (error) {
+    const errorMessage = error?.ErrorResponse?.message || error.message ;
+    dispatch(isUserFail(errorMessage));
+  }
+};
+
+export const likeDoctorReview = (id) => async (dispatch) => {
+  dispatch(isLoginRequest());
+  try {
+    const token = localStorage.getItem('userToken');
+    
+    if (!token) {
+      dispatch(isUserFail("Please login to continue"));
+      return;
+    }
+    const { data } = await axios.get(`/api/v1/doctor-reviews/like/${id}`, {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    });
+    
+    if (data?.SuccessResponse?.success) {
+        dispatch(setUserMessage(data?.SuccessResponse?.message));
+        dispatch(fetchUserProfile());
+    } else {
+      const errorMessage = data?.ErrorResponse?.message || "Internal server Error";
+      dispatch(isUserFail(errorMessage));
+    }
+  } catch (error) {
+    const errorMessage = error?.ErrorResponse?.message || error.message ;
+    dispatch(isUserFail(errorMessage));
+  }
+};
+
+export const likeHospitalReview = (id) => async (dispatch) => {
+  dispatch(isLoginRequest());
+  try {
+    const token = localStorage.getItem('userToken');
+    
+    if (!token) {
+      dispatch(isUserFail("Please login to continue"));
+      return;
+    }
+    const { data } = await axios.get(`/api/v1/hospital-reviews/like/hospital/${id}`, {
       headers: {
         Authorization: `Bearer ${token}`
       }

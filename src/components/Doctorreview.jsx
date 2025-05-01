@@ -5,7 +5,12 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useSnackbar } from 'notistack';
 import { format } from "date-fns";
-import { savedDoctorProfile, clearUserError, clearUserMessage } from '../store/actions/useraction';
+import { 
+  savedDoctorProfile, 
+  clearUserError, 
+  clearUserMessage,
+  likeDoctorReview // Added the new action
+} from '../store/actions/useraction';
 import {
   ThumbsDown, Flag, 
   Heart, 
@@ -227,7 +232,28 @@ function RatingDistribution({ ratings, total }) {
 }
 
 // Updated ReviewCard to match the new rating structure with Korean translations
-const ReviewCard = ({ review }) => {
+const ReviewCard = ({ review,doctor }) => {
+  const dispatch = useDispatch();
+  const [isLiked, setIsLiked] = useState(false);
+  const user = useSelector((state) => state.User);
+  console.log(isLiked);
+  
+  useEffect(() => {
+    // Check if the user has already liked this review
+    if (user && user.user && user.user.likedReviews) {
+      const hasLiked = user.user.likedReviews.includes(review._id);
+      setIsLiked(hasLiked);
+    }
+  }, [user, review._id]);
+  
+  const handleLikeReview = async() => {
+    // Toggle like status
+    // Dispatch the like action with the review ID
+    await dispatch(likeDoctorReview(review._id));
+    setIsLiked(!isLiked);
+    console.log("likeee",isLiked);
+  };
+  
   if (!review) return null;
   
   // Get overall and willingness ratings for display
@@ -278,19 +304,22 @@ const ReviewCard = ({ review }) => {
           <div className="flex items-center gap-6">
             <div className="flex items-center gap-4">
               <span className="text-sm text-gray-600">Helpful / 도움됨</span>
-              <button className="flex items-center gap-1 hover:text-blue-600">
-                <ThumbsUp size={18} />
-                <span>{review.helpfulCount || 0}</span>
+              <button 
+                className={`flex items-center gap-1 hover:text-blue-600 ${isLiked ? 'text-blue-600' : ''}`}
+                onClick={handleLikeReview}
+              >
+                <ThumbsUp size={18} className={isLiked ? 'fill-blue-600' : ''} />
+                <span>{review.likes.length || 0}</span>
               </button>
-              <button className="flex items-center gap-1 hover:text-blue-600">
+              {/* <button className="flex items-center gap-1 hover:text-blue-600">
                 <ThumbsDown size={18} />
                 <span>{review.unhelpfulCount || 0}</span>
-              </button>
+              </button> */}
             </div>
             <div className="flex items-center gap-2">
-              <button className="p-2 hover:bg-gray-100 rounded-full">
+              {/* <button className="p-2 hover:bg-gray-100 rounded-full">
                 <Share2 size={18} />
-              </button>
+              </button> */}
               <button className="p-2 hover:bg-gray-100 rounded-full">
                 <Flag size={18} />
               </button>
@@ -301,10 +330,10 @@ const ReviewCard = ({ review }) => {
     </div>
   );
 };
-
 function DoctorReview() {
   const [selectedCriteria, setSelectedCriteria] = useState(null);
   const [isLiked, setIsLiked] = useState(false);
+  const [isLikedreview, setIsLikedreview] = useState(false);
   const [averageRatings, setAverageRatings] = useState([]);
   const [ratingDistribution, setRatingDistribution] = useState([]);
   const { enqueueSnackbar } = useSnackbar();
@@ -326,7 +355,12 @@ function DoctorReview() {
       );
       setIsLiked(isAlreadySaved);
     }
+    
+    
+    
+
   }, [user, doctor]);
+
 
   useEffect(() => {
     if (error) {
@@ -524,7 +558,7 @@ function DoctorReview() {
             <h3 className="text-lg font-medium text-gray-700 mb-4">리뷰</h3>
             {doctor.reviews && doctor.reviews.length > 0 ? (
               doctor.reviews.map((review) => (
-                <ReviewCard key={review._id} review={review} />
+                <ReviewCard key={review._id} review={review} doctor={doctor} />
               ))
             ) : (
               <p className="text-gray-500">No reviews available yet. / 아직 리뷰가 없습니다.</p>

@@ -10,7 +10,11 @@ import { Link, useParams, useNavigate } from 'react-router-dom';
 import { useSnackbar } from 'notistack';
 import { format } from "date-fns";
 import Nav from './Nav';
-
+import { 
+  clearUserError, 
+  clearUserMessage,
+  likeHospitalReview // Added the new action
+} from '../store/actions/useraction';
 // Helper function to calculate average ratings
 function calculateAvgReviews(hospital) {
   // Default average data structure
@@ -180,6 +184,26 @@ function RatingBlocks({ label,  koreanLabel, value, color = "bg-green-400" }) {
 }
 
 function UserReviewCard({ review }) {
+    const dispatch = useDispatch();
+    const [isLiked, setIsLiked] = useState(false);
+    const user = useSelector((state) => state.User);
+    console.log(isLiked);
+    
+    useEffect(() => {
+      // Check if the user has already liked this review
+      if (user && user.user && user.user.likedReviews) {
+        const hasLiked = user.user.likedReviews.includes(review._id);
+        setIsLiked(hasLiked);
+      }
+    }, [user, review._id]);
+    
+    const handleLikeReview = async() => {
+      // Toggle like status
+      // Dispatch the like action with the review ID
+      await dispatch(likeHospitalReview(review._id));
+      setIsLiked(!isLiked);
+      console.log("likeee",isLiked);
+    };
   // Safety check - handle both new and old data structures
   const ratings = review.ratings || review;
   
@@ -292,12 +316,13 @@ function UserReviewCard({ review }) {
 
       <div className="mt-6 flex flex-wrap items-center gap-4 text-sm text-gray-600">
         <span className="font-medium">Helpful <span className="text-gray-500">(도움이 됨)</span></span>
-        <button className="flex items-center gap-1">
+        <button  onClick={handleLikeReview} className="flex items-center gap-1">
           <ThumbsUp className="w-4 h-4" /> 
+          <span>{review.likes.length || 0}</span>
         </button>
-        <button className="flex items-center gap-1">
+        {/* <button className="flex items-center gap-1">
           <ThumbsUp className="w-4 h-4 rotate-180" /> 
-        </button>
+        </button> */}
         <button className="ml-auto">
           <Flag className="w-4 h-4" />
         </button>
@@ -312,7 +337,7 @@ function HospitalReview() {
   const navigate = useNavigate();
   const { error, hospital } = useSelector(state => state.Hospital);
   const hospitalId = useParams().id;
-  
+  const user = useSelector((state) => state.User);
   // Calculate averages when hospital data is available
   // Wrap in try/catch to prevent rendering errors
   let averageRatings = {};
@@ -401,9 +426,15 @@ function HospitalReview() {
       enqueueSnackbar(error, { variant: "error" });
       dispatch(clearHosError());
       navigate('/');
+    } else if(user.error){
+      enqueueSnackbar(user.error, { variant: "error" });
+      dispatch(clearUserError());
+    } else if(user.message){
+      enqueueSnackbar(user.message, { variant: "success" });
+      dispatch(clearUserMessage());
     }
-  }, [error, dispatch, enqueueSnackbar, navigate]);
-
+  }, [error, dispatch, enqueueSnackbar,user.error, user.message, navigate]);
+ 
   if (!hospital) {
     return (
       <div className="min-h-screen flex items-center justify-center">
