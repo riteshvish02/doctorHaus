@@ -26,10 +26,10 @@ function Update() {
         {/* Header */}
         <div className="p-8 bg-gray-100">
           <h1 className="text-3xl font-bold text-gray-700 text-center">
-            Update Information
+            정보 업데이트 (Update Information)
           </h1>
           <p className="text-black/50 text-center mt-2">
-            Select a category to update
+            업데이트할 카테고리 선택 (Select a category to update)
           </p>
         </div>
         
@@ -42,7 +42,7 @@ function Update() {
               className={getLinkStyles('/update/user')}
             >
               <UserCircle size={24} />
-              <span className="font-medium">Update User</span>
+              <span className="font-medium">사용자 업데이트 (Update User)</span>
             </Link>
             
             <Link 
@@ -50,7 +50,7 @@ function Update() {
               className={getLinkStyles('/update/hospital')}
             >
               <Building2 size={24} />
-              <span className="font-medium">Update Hospital</span>
+              <span className="font-medium">병원 업데이트 (Update Hospital)</span>
             </Link>
             
             <Link 
@@ -58,7 +58,7 @@ function Update() {
               className={getLinkStyles('/update/doctor')}
             >
               <Stethoscope size={24} />
-              <span className="font-medium">Update Doctor</span>
+              <span className="font-medium">의사 업데이트 (Update Doctor)</span>
             </Link>
           </div>
           

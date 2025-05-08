@@ -184,150 +184,155 @@ function RatingBlocks({ label,  koreanLabel, value, color = "bg-green-400" }) {
 }
 
 function UserReviewCard({ review }) {
-    const dispatch = useDispatch();
-    const [isLiked, setIsLiked] = useState(false);
-    const user = useSelector((state) => state.User);
-    console.log(isLiked);
-    
-    useEffect(() => {
-      // Check if the user has already liked this review
-      if (user && user.user && user.user.likedReviews) {
-        const hasLiked = user.user.likedReviews.includes(review._id);
-        setIsLiked(hasLiked);
-      }
-    }, [user, review._id]);
-    
-    const handleLikeReview = async() => {
-      // Toggle like status
-      // Dispatch the like action with the review ID
-      await dispatch(likeHospitalReview(review._id));
-      setIsLiked(!isLiked);
-      console.log("likeee",isLiked);
-    };
+  const dispatch = useDispatch();
+  const [isLiked, setIsLiked] = useState(false);
+  const user = useSelector((state) => state.User);
+  
+  useEffect(() => {
+    // Check if the user has already liked this review
+    if (user && user.user && user.user.likedReviews) {
+      const hasLiked = user.user.likedReviews.includes(review._id);
+      setIsLiked(hasLiked);
+    }
+  }, [user, review._id]);
+  
+  const handleLikeReview = async() => {
+    // Toggle like status
+    await dispatch(likeHospitalReview(review._id));
+    setIsLiked(!isLiked);
+  };
+
   // Safety check - handle both new and old data structures
   const ratings = review.ratings || review;
   
   // Helper functions to safely get rating values
   const getRating = (fieldName, alternateFieldName) => {
-    // Check primary field name
-    if (ratings && ratings[fieldName] !== undefined) {
-      return ratings[fieldName];
-    }
-    // Check alternate field name if provided
-    if (alternateFieldName && ratings && ratings[alternateFieldName] !== undefined) {
-      return ratings[alternateFieldName];
-    }
-    return 0;
+      if (ratings && ratings[fieldName] !== undefined) {
+          return ratings[fieldName];
+      }
+      if (alternateFieldName && ratings && ratings[alternateFieldName] !== undefined) {
+          return ratings[alternateFieldName];
+      }
+      return 0;
   };
   
   const getRatingColor = (value) => {
-    if (!value) return "bg-gray-300";
-    if (value < 3) return "bg-red-400";
-    if (value === 3) return "bg-yellow-400";
-    if (value === 4) return "bg-lime-400";
-    return "bg-green-500";
+      if (!value) return "bg-gray-300";
+      if (value < 3) return "bg-red-400";
+      if (value === 3) return "bg-yellow-400";
+      if (value === 4) return "bg-lime-400";
+      return "bg-green-500";
   };
 
-  // Get overall rating - could be stored as 'overall' or 'rating'
+  // Get overall rating
   const overallRating = getRating('overall', 'rating');
   
   // Get a display-friendly date
   let reviewDate = "N/A";
   try {
-    if (review.createdAt) {
-      reviewDate = format(new Date(review.createdAt), "PPpp");
-    }
+      if (review.createdAt) {
+          reviewDate = format(new Date(review.createdAt), "PPpp");
+      }
   } catch (error) {
-    console.error("Error formatting date:", error);
+      console.error("Error formatting date:", error);
   }
 
   return (
-    <div className="bg-black/4 rounded-lg p-4 md:p-6">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-2">
-        <span className="text-sm text-gray-500">
-          <span className="text-black font-medium">Created At <span className="text-gray-500">(작성일)</span></span> : {reviewDate}
-        </span>
-        <div className="flex flex-col items-center">
-          <span className="font-medium">Overall <span className="text-gray-500">(전체 평점)</span></span>
-          <div className="bg-yellow-200 px-3 py-1 sm:px-4 sm:py-2 rounded">
-            <span className="text-lg sm:text-2xl font-bold">
-              {typeof overallRating === 'number' ? overallRating.toFixed(1) : "N/A"}
-            </span>
+      <div className="bg-white rounded-lg shadow-sm p-4 md:p-6 w-full">
+          {/* Header section with date and overall rating */}
+          <div className="flex flex-col xs:flex-row justify-between items-start xs:items-center mb-4 gap-2">
+              <span className="text-xs sm:text-sm text-gray-600">
+                  <span className="text-black font-medium">Created At <span className="text-gray-500">(작성일)</span></span>: {reviewDate}
+              </span>
+              <div className="flex flex-col items-center">
+                  <span className="text-sm sm:text-base font-medium">Overall <span className="text-gray-500">(전체 평점)</span></span>
+                  <div className={`${getRatingColor(overallRating)} px-3 py-1 sm:px-4 sm:py-2 rounded text-white`}>
+                      <span className="text-lg sm:text-xl font-bold">
+                          {typeof overallRating === 'number' ? overallRating.toFixed(1) : "N/A"}
+                      </span>
+                  </div>
+              </div>
           </div>
-        </div>
-      </div>
 
-      <div className="text-gray-900 mb-6 text-sm sm:text-base p-3 bg-gray-50 rounded-lg">
-        <div className="text-gray-500 text-xs mb-1">Comment (의견)</div>
-        {review.comment || "No comment provided. (의견이 없습니다.)"}
-      </div>
+          {/* Comment section */}
+          <div className="text-gray-900 mb-6 text-sm sm:text-base p-3 bg-gray-50 rounded-lg">
+              <div className="text-gray-500 text-xs mb-1">Comment (의견)</div>
+              <p className="whitespace-pre-wrap">{review.comment || "No comment provided. (의견이 없습니다.)"}</p>
+          </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4">
-        {/* Handle old data structure (staffBehavior) or new (staffFriendliness) */}
-        <RatingBlocks 
-          label="Staff Friendliness" 
-          koreanLabel="직원 친절도"
-          value={getRating('staffFriendliness', 'staffBehavior')}
-          color={getRatingColor(getRating('staffFriendliness', 'staffBehavior'))} 
-        />
-        
-        {/* Handle old data structure (cleanliness) or new (facilityClean) */}
-        <RatingBlocks 
-          label="Facility Cleanliness" 
-          koreanLabel="시설 청결도"
-          value={getRating('facilityClean', 'cleanliness')}
-          color={getRatingColor(getRating('facilityClean', 'cleanliness'))} 
-        />
-        
-        <RatingBlocks 
-          label="Waiting Time" 
-          koreanLabel="대기 시간"
-          value={getRating('waitingTime')}
-          color={getRatingColor(getRating('waitingTime'))} 
-        />
-        
-        <RatingBlocks 
-          label="Accessibility" 
-          koreanLabel="접근성"
-          value={getRating('accessibility')}
-          color={getRatingColor(getRating('accessibility'))}
-        />
-        
-        {/* Only show appointment ease if it exists and is > 0 */}
-        {getRating('appointmentEase') > 0 && (
-          <RatingBlocks 
-            label="Appointment Ease" 
-            koreanLabel="예약 편의성"
-            value={getRating('appointmentEase')} 
-            color={getRatingColor(getRating('appointmentEase'))} 
-          />
-        )}
-        
-        {/* Only show emergency response if it exists and is > 0 */}
-        {getRating('emergencyResponse') > 0 && (
-          <RatingBlocks 
-            label="Emergency Response" 
-            koreanLabel="응급 대응"
-            value={getRating('emergencyResponse')} 
-            color={getRatingColor(getRating('emergencyResponse'))} 
-          />
-        )}
-      </div>
+          {/* Rating blocks - responsive grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+              <RatingBlocks 
+                  label="Staff Friendliness" 
+                  koreanLabel="직원 친절도"
+                  value={getRating('staffFriendliness', 'staffBehavior')}
+                  color={getRatingColor(getRating('staffFriendliness', 'staffBehavior'))} 
+                  className="text-xs sm:text-sm"
+              />
+              
+              <RatingBlocks 
+                  label="Facility Cleanliness" 
+                  koreanLabel="시설 청결도"
+                  value={getRating('facilityClean', 'cleanliness')}
+                  color={getRatingColor(getRating('facilityClean', 'cleanliness'))} 
+                  className="text-xs sm:text-sm"
+              />
+              
+              <RatingBlocks 
+                  label="Waiting Time" 
+                  koreanLabel="대기 시간"
+                  value={getRating('waitingTime')}
+                  color={getRatingColor(getRating('waitingTime'))} 
+                  className="text-xs sm:text-sm"
+              />
+              
+              <RatingBlocks 
+                  label="Accessibility" 
+                  koreanLabel="접근성"
+                  value={getRating('accessibility')}
+                  color={getRatingColor(getRating('accessibility'))}
+                  className="text-xs sm:text-sm"
+              />
+              
+              {getRating('appointmentEase') > 0 && (
+                  <RatingBlocks 
+                      label="Appointment Ease" 
+                      koreanLabel="예약 편의성"
+                      value={getRating('appointmentEase')} 
+                      color={getRatingColor(getRating('appointmentEase'))} 
+                      className="text-xs sm:text-sm"
+                  />
+              )}
+              
+              {getRating('emergencyResponse') > 0 && (
+                  <RatingBlocks 
+                      label="Emergency Response" 
+                      koreanLabel="응급 대응"
+                      value={getRating('emergencyResponse')} 
+                      color={getRatingColor(getRating('emergencyResponse'))} 
+                      className="text-xs sm:text-sm"
+                  />
+              )}
+          </div>
 
-      <div className="mt-6 flex flex-wrap items-center gap-4 text-sm text-gray-600">
-        <span className="font-medium">Helpful <span className="text-gray-500">(도움이 됨)</span></span>
-        <button  onClick={handleLikeReview} className="flex items-center gap-1">
-          <ThumbsUp className="w-4 h-4" /> 
-          <span>{review.likes.length || 0}</span>
-        </button>
-        {/* <button className="flex items-center gap-1">
-          <ThumbsUp className="w-4 h-4 rotate-180" /> 
-        </button> */}
-        <button className="ml-auto">
-          <Flag className="w-4 h-4" />
-        </button>
+          {/* Footer with actions */}
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-gray-600">
+              <div className="flex items-center gap-2">
+                  <span className="font-medium">Helpful <span className="text-gray-500">(도움이 됨)</span></span>
+                  <button 
+                      onClick={handleLikeReview} 
+                      className={`flex items-center gap-1 px-2 py-1 rounded ${isLiked ? 'bg-blue-100 text-blue-600' : 'hover:bg-gray-100'}`}
+                  >
+                      <ThumbsUp className="w-3 h-3 sm:w-4 sm:h-4" /> 
+                      <span>{review.likes?.length || 0}</span>
+                  </button>
+              </div>
+              <button className="flex items-center gap-1 px-2 py-1 rounded hover:bg-gray-100">
+                  <Flag className="w-3 h-3 sm:w-4 sm:h-4" />
+                  <span className="hidden sm:inline">Report</span>
+              </button>
+          </div>
       </div>
-    </div>
   );
 }
 // Main component

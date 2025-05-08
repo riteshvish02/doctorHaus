@@ -8,6 +8,32 @@ import { clearHosError, clearHosMessage, deleteHospitalReview } from '../store/a
 import { clearDocError, clearDocMessage, deleteDoctorReview } from '../store/actions/doctoraction';
 import Nav from './Nav';
 
+// Korean translations
+const translations = {
+  confirmDelete: "삭제 확인 / Confirm Delete",
+  areYouSure: "이 리뷰를 삭제하시겠습니까? 이 작업은 취소할 수 없습니다. / Are you sure you want to delete this review? This action cannot be undone.",
+  cancel: "취소 / Cancel",
+  delete: "삭제 / Delete",
+  edit: "편집 / Edit",
+  doctorReviews: "의사 리뷰 / Doctor Reviews",
+  hospitalReviews: "병원 리뷰 / Hospital Reviews",
+  noDoctorReviews: "아직 의사 리뷰가 없습니다 / No Doctor Reviews Yet",
+  noDoctorReviewsDesc: "아직 의사에 대한 리뷰를 작성하지 않았습니다. 당신의 리뷰는 다른 사람들이 정보에 입각한 결정을 내리는 데 도움이 됩니다. / You haven't reviewed any doctors yet. Your reviews help others make informed decisions.",
+  findDoctorsToReview: "리뷰할 의사 찾기 / Find Doctors to Review",
+  noHospitalReviews: "아직 병원 리뷰가 없습니다 / No Hospital Reviews Yet",
+  noHospitalReviewsDesc: "아직 병원에 대한 리뷰를 작성하지 않았습니다. 당신의 경험은 의료 서비스 개선에 도움이 될 수 있습니다. / You haven't reviewed any hospitals yet. Your experiences can help improve healthcare.",
+  findHospitalsToReview: "리뷰할 병원 찾기 / Find Hospitals to Review",
+  doctorAttitude: "의사의 태도 / Doctor's Attitude",
+  consultationTime: "상담 시간 / Consultation Time",
+  waitingTime: "대기 시간 / Waiting Time",
+  willingness: "재방문 의향 / Willingness to Revisit",
+  staffFriendliness: "직원 친절도 / Staff Friendliness",
+  facilityClean: "시설 청결도 / Facility Cleanliness",
+  accessibility: "접근성 / Accessibility",
+  appointmentEase: "예약 용이성 / Appointment Ease",
+  emergencyResponse: "응급 대응 / Emergency Response",
+};
+
 // Delete Confirmation Dialog Component
 function DeleteConfirmationDialog({ isOpen, onClose, onConfirm, type }) {
   if (!isOpen) return null;
@@ -16,26 +42,26 @@ function DeleteConfirmationDialog({ isOpen, onClose, onConfirm, type }) {
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center">
       <div className="bg-white rounded-2xl p-6 max-w-md w-full mx-4">
         <div className="flex justify-between items-center mb-4">
-          <h3 className="text-xl font-semibold text-gray-900">Confirm Delete</h3>
+          <h3 className="text-xl font-semibold text-gray-900">{translations.confirmDelete}</h3>
           <button onClick={onClose} className="text-gray-500 hover:text-gray-700">
             <X className="w-5 h-5" />
           </button>
         </div>
         <p className="text-gray-600 mb-6">
-          Are you sure you want to delete this {type} review? This action cannot be undone.
+          {translations.areYouSure}
         </p>
         <div className="flex justify-end gap-3">
           <button
             onClick={onClose}
             className="px-4 py-2 text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors duration-200"
           >
-            Cancel
+            {translations.cancel}
           </button>
           <button
             onClick={onConfirm}
             className="px-4 py-2 text-white bg-red-600 hover:bg-red-700 rounded-xl transition-colors duration-200"
           >
-            Delete
+            {translations.delete}
           </button>
         </div>
       </div>
@@ -134,10 +160,10 @@ function DoctorReviewCard({ review, onDeleteReview }) {
         {/* Updated ratings grid */}
         <div className="grid grid-cols-2 md:grid-cols-2 gap-4">
           {[
-            { label: "Doctor's Attitude", value: review.ratings?.doctorAttitude || 0 },
-            { label: 'Consultation Time', value: review.ratings?.consultationTime || 0 },
-            { label: 'Waiting Time', value: review.ratings?.waitingTime || 0 },
-            { label: 'Willingness to Revisit', value: review.ratings?.willingness || 0 },
+            { label: translations.doctorAttitude, value: review.ratings?.doctorAttitude || 0 },
+            { label: translations.consultationTime, value: review.ratings?.consultationTime || 0 },
+            { label: translations.waitingTime, value: review.ratings?.waitingTime || 0 },
+            { label: translations.willingness, value: review.ratings?.willingness || 0 },
           ].map((rating, index) => (
             <div key={index} className="bg-gray-50 p-4 rounded-xl">
               <div className="flex flex-col md:flex-row md:items-center md:justify-between">
@@ -156,7 +182,7 @@ function DoctorReviewCard({ review, onDeleteReview }) {
               className="px-5 py-2.5 text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-xl transition-colors duration-200 flex items-center gap-2 font-medium"
             >
               <Pencil className="w-4 h-4" />
-              <span>Edit</span>
+              <span>{translations.edit}</span>
             </button>
           </Link>
           <button 
@@ -164,7 +190,7 @@ function DoctorReviewCard({ review, onDeleteReview }) {
             onClick={handleDeleteClick}
           >
             <Trash2 className="w-4 h-4" />
-            <span>Delete</span>
+            <span>{translations.delete}</span>
           </button>
         </div>
       </div>
@@ -231,12 +257,12 @@ function HospitalReviewCard({ review, onDeleteReview }) {
 
         <div className="grid grid-cols-3 gap-4">
           {[
-            { label: 'Staff Friendliness', value: review.staffFriendliness },
-            { label: 'Facility Cleanliness', value: review.facilityClean },
-            { label: 'Waiting Time', value: review.waitingTime },
-            { label: 'Accessibility', value: review.accessibility },
-            { label: 'Appointment Ease', value: review.appointmentEase },
-            { label: 'Emergency Response', value: review.emergencyResponse },
+            { label: translations.staffFriendliness, value: review.staffFriendliness },
+            { label: translations.facilityClean, value: review.facilityClean },
+            { label: translations.waitingTime, value: review.waitingTime },
+            { label: translations.accessibility, value: review.accessibility },
+            { label: translations.appointmentEase, value: review.appointmentEase },
+            { label: translations.emergencyResponse, value: review.emergencyResponse },
           ].map((item, index) => (
             <div key={index} className="bg-gray-50 p-4 rounded-xl">
               <div className="space-y-2">
@@ -255,7 +281,7 @@ function HospitalReviewCard({ review, onDeleteReview }) {
               className="px-5 py-2.5 text-green-600 bg-green-50 hover:bg-green-100 rounded-xl transition-colors duration-200 flex items-center gap-2 font-medium"
             >
               <Pencil className="w-4 h-4" />
-              <span>Edit</span>
+              <span>{translations.edit}</span>
             </button>
           </Link>
           <button 
@@ -263,7 +289,7 @@ function HospitalReviewCard({ review, onDeleteReview }) {
             onClick={handleDeleteClick}
           >
             <Trash2 className="w-4 h-4" />
-            <span>Delete</span>
+            <span>{translations.delete}</span>
           </button>
         </div>
       </div>
@@ -353,7 +379,7 @@ function Myratings() {
               >
                 <div className="flex items-center gap-2">
                   <UserRound className="w-5 h-5" />
-                  <span>Doctor Reviews</span>
+                  <span>{translations.doctorReviews}</span>
                 </div>
               </button>
               <button
@@ -366,7 +392,7 @@ function Myratings() {
               >
                 <div className="flex items-center gap-2">
                   <Building className="w-5 h-5" />
-                  <span>Hospital Reviews</span>
+                  <span>{translations.hospitalReviews}</span>
                 </div>
               </button>
             </div>
@@ -387,11 +413,11 @@ function Myratings() {
               ) : (
                 <div className="bg-white rounded-2xl shadow p-8 text-center">
                   <UserRound className="w-16 h-16 text-blue-300 mx-auto mb-4" />
-                  <h3 className="text-xl font-semibold text-gray-800 mb-2">No Doctor Reviews Yet</h3>
-                  <p className="text-gray-600 mb-6">You haven't reviewed any doctors yet. Your reviews help others make informed decisions.</p>
+                  <h3 className="text-xl font-semibold text-gray-800 mb-2">{translations.noDoctorReviews}</h3>
+                  <p className="text-gray-600 mb-6">{translations.noDoctorReviewsDesc}</p>
                   <Link to="/">
                     <button className="px-6 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors">
-                      Find Doctors to Review
+                      {translations.findDoctorsToReview}
                     </button>
                   </Link>
                 </div>
@@ -408,11 +434,11 @@ function Myratings() {
               ) : (
                 <div className="bg-white rounded-2xl shadow p-8 text-center">
                   <Building className="w-16 h-16 text-green-300 mx-auto mb-4" />
-                  <h3 className="text-xl font-semibold text-gray-800 mb-2">No Hospital Reviews Yet</h3>
-                  <p className="text-gray-600 mb-6">You haven't reviewed any hospitals yet. Your experiences can help improve healthcare.</p>
+                  <h3 className="text-xl font-semibold text-gray-800 mb-2">{translations.noHospitalReviews}</h3>
+                  <p className="text-gray-600 mb-6">{translations.noHospitalReviewsDesc}</p>
                   <Link to="/">
                     <button className="px-6 py-3 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-colors">
-                      Find Hospitals to Review
+                      {translations.findHospitalsToReview}
                     </button>
                   </Link>
                 </div>

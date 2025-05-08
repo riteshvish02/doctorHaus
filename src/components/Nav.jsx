@@ -158,6 +158,7 @@ const Nav = () => {
                 className="flex items-center cursor-pointer hover:text-gray-200 transition-colors"
               >
                 <Home className="h-7 w-7 text-black/45" />
+                <span className="ml-1 text-sm font-medium text-black/75">홈</span>
               </Link>
               
               {/* Back Button - only show if not on root route */}
@@ -167,6 +168,7 @@ const Nav = () => {
                   className="flex items-center cursor-pointer hover:text-gray-200 transition-colors"
                 >
                   <ArrowLeft className="h-7 w-7 text-black/45" />
+                  <span className="ml-1 text-sm font-medium text-black/75">뒤로가기</span>
                 </button>
               )}
               
@@ -177,6 +179,7 @@ const Nav = () => {
                     className="flex items-center cursor-pointer hover:text-gray-200 transition-colors"
                   >
                     <User className="h-7 w-7 text-black/45" />
+                    <span className="ml-1 text-sm font-medium text-black/75">계정</span>
                   </button>
 
                   {/* Profile Dropdown */}
@@ -190,42 +193,42 @@ const Nav = () => {
                         className="flex items-center px-4 py-2 text-gray-700 hover:bg-gray-50 transition-colors"
                       >
                         <Edit className="h-5 w-5 mr-2" />
-                        Edit Profile
+                        프로필 수정
                       </Link>
                       <Link
                         to="/myratings"
                         className="flex items-center px-4 py-2 text-gray-700 hover:bg-gray-50 transition-colors"
                       >
                         <Star className="h-5 w-5 mr-2" />
-                        My Ratings
+                        내 평가
                       </Link>
                       <Link
                         to="/add/doctor"
                         className="flex items-center px-4 py-2 text-gray-700 hover:bg-gray-50 transition-colors"
                       >
                         <Stethoscope className="h-5 w-5 mr-2" />
-                        Add a Doctor
+                        의사 추가
                       </Link>
                       <Link
                         to="/add/hospital"
                         className="flex items-center px-4 py-2 text-gray-700 hover:bg-gray-50 transition-colors"
                       >
                         <Building className="h-5 w-5 mr-2" />
-                        Add a Hospital
+                        병원 추가
                       </Link>
                       <Link
                         to="/saved-doctors"
                         className="flex items-center px-4 py-2 text-gray-700 hover:bg-gray-50 transition-colors"
                       >
                         <Heart className="h-5 w-5 mr-2" />
-                        Saved Doctors
+                        저장된 의사
                       </Link>
                       <button
                         onClick={handleLogout}
                         className="flex items-center w-full text-left px-4 py-2 text-gray-700 hover:bg-gray-50 transition-colors"
                       >
                         <LogOut className="h-5 w-5 mr-2" />
-                        Logout
+                        로그아웃
                       </button>
                     </div>
                   )}

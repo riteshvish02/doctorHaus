@@ -232,14 +232,12 @@ function RatingDistribution({ ratings, total }) {
 }
 
 // Updated ReviewCard to match the new rating structure with Korean translations
-const ReviewCard = ({ review,doctor }) => {
+const ReviewCard = ({ review, doctor }) => {
   const dispatch = useDispatch();
   const [isLiked, setIsLiked] = useState(false);
   const user = useSelector((state) => state.User);
-  console.log(isLiked);
   
   useEffect(() => {
-    // Check if the user has already liked this review
     if (user && user.user && user.user.likedReviews) {
       const hasLiked = user.user.likedReviews.includes(review._id);
       setIsLiked(hasLiked);
@@ -247,81 +245,79 @@ const ReviewCard = ({ review,doctor }) => {
   }, [user, review._id]);
   
   const handleLikeReview = async() => {
-    // Toggle like status
-    // Dispatch the like action with the review ID
     await dispatch(likeDoctorReview(review._id));
     setIsLiked(!isLiked);
-    console.log("likeee",isLiked);
   };
   
   if (!review) return null;
   
-  // Get overall and willingness ratings for display
   const overallRating = review.ratings?.overall || 0;
   const willingnessRating = review.ratings?.willingness || 0;
   
   return (
-    <div className="bg-white mt-3 rounded-lg shadow-md p-6 w-full">
-      <div className="flex items-start gap-6">
-        <div className="flex flex-col gap-4">
-          <div>
-            <div className="text-sm text-gray-600 mb-1">OVERALL / 종합</div>
-            <div className="w-16 h-16 bg-emerald-200 flex items-center justify-center rounded">
-              <span className="text-3xl font-bold">{overallRating.toFixed(1)}</span>
+    <div className="bg-white mt-3 rounded-lg shadow-md p-4 sm:p-6 w-full">
+      <div className="flex flex-col sm:flex-row items-start gap-4 sm:gap-6">
+        {/* Rating boxes - now stacked on mobile */}
+        <div className="flex flex-row sm:flex-col gap-3 sm:gap-4 w-full sm:w-auto">
+          <div className="flex-1 sm:flex-none">
+            <div className="text-xs sm:text-sm text-gray-600 mb-1">OVERALL / 종합</div>
+            <div className="w-full sm:w-16 h-16 bg-emerald-200 flex items-center justify-center rounded">
+              <span className="text-2xl sm:text-3xl font-bold">{overallRating.toFixed(1)}</span>
             </div>
           </div>
-          <div>
-            <div className="text-sm text-gray-600 mb-1">WILL REVISIT / 재방문</div>
-            <div className="w-16 h-16 bg-gray-200 flex items-center justify-center rounded">
-              <span className="text-3xl font-bold">{willingnessRating.toFixed(1)}</span>
+          <div className="flex-1 sm:flex-none">
+            <div className="text-xs sm:text-sm text-gray-600 mb-1">WILL REVISIT / 재방문</div>
+            <div className="w-full sm:w-16 h-16 bg-gray-200 flex items-center justify-center rounded">
+              <span className="text-2xl sm:text-3xl font-bold">{willingnessRating.toFixed(1)}</span>
             </div>
           </div>
         </div>
         
-        <div className="flex-1">
-          <div className="flex justify-between items-start mb-4">
-            <div className='flex flex-wrap gap-2'>
+        {/* Main content area */}
+        <div className="flex-1 w-full">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-3 sm:mb-4">
+            <div className='flex flex-wrap gap-1 sm:gap-2'>
               {(review.tags || []).map((tag, index) => {
-                // Find the Korean translation for this tag
                 const hashtagObj = HASHTAGS.find(h => h.en === tag);
                 const koTag = hashtagObj ? hashtagObj.ko : "";
                 
                 return (
-                  <span key={index} className="text-md px-3 py-1 rounded-full bg-black/5 font-bold text-gray-900">
+                  <span 
+                    key={index} 
+                    className="text-xs sm:text-sm px-2 sm:px-3 py-1 rounded-full bg-black/5 font-medium sm:font-bold text-gray-900"
+                  >
                     {tag}
                     {koTag && <span className="text-xs block">{koTag}</span>}
                   </span>
                 );
               })}
             </div>
-            <span className="text-sm text-gray-600 whitespace-nowrap">
+            <span className="text-xs sm:text-sm text-gray-600 whitespace-nowrap">
               {review.createdAt ? format(new Date(review.createdAt), "PPpp") : "Date unavailable"}
             </span>
           </div>
           
-          <p className="text-gray-700 bg-gray-50 rounded-md p-3 min-h-[15vh] mb-4">{review.comments || "No comment provided / 의견이 없습니다"}</p>
+          <p className="text-sm sm:text-base text-gray-700 bg-gray-50 rounded-md p-3 min-h-[10vh] sm:min-h-[15vh] mb-3 sm:mb-4">
+            {review.comments || "No comment provided / 의견이 없습니다"}
+          </p>
           
-          <div className="flex items-center gap-6">
-            <div className="flex items-center gap-4">
-              <span className="text-sm text-gray-600">Helpful / 도움됨</span>
+          {/* Action buttons - responsive layout */}
+          <div className="flex flex-col xs:flex-row justify-between items-start xs:items-center gap-3">
+            <div className="flex items-center gap-2 sm:gap-4">
+              <span className="text-xs sm:text-sm text-gray-600">Helpful / 도움됨</span>
               <button 
                 className={`flex items-center gap-1 hover:text-blue-600 ${isLiked ? 'text-blue-600' : ''}`}
                 onClick={handleLikeReview}
               >
-                <ThumbsUp size={18} className={isLiked ? 'fill-blue-600' : ''} />
-                <span>{review.likes.length || 0}</span>
+                <ThumbsUp size={16} className={isLiked ? 'fill-blue-600' : ''} />
+                <span className="text-sm">{review.likes?.length || 0}</span>
               </button>
-              {/* <button className="flex items-center gap-1 hover:text-blue-600">
-                <ThumbsDown size={18} />
-                <span>{review.unhelpfulCount || 0}</span>
-              </button> */}
             </div>
-            <div className="flex items-center gap-2">
-              {/* <button className="p-2 hover:bg-gray-100 rounded-full">
-                <Share2 size={18} />
-              </button> */}
-              <button className="p-2 hover:bg-gray-100 rounded-full">
-                <Flag size={18} />
+            
+            <div className="flex items-center gap-1 sm:gap-2">
+              <button className="p-1 sm:p-2 hover:bg-gray-100 rounded-full">
+                <Flag size={16} />
+                <span className="ml-1 text-xs sm:text-sm hidden sm:inline">Report</span>
               </button>
             </div>
           </div>
