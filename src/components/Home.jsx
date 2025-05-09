@@ -229,7 +229,7 @@ const Home = () => {
 
                         {/* Link */}
                         <p  onClick={() => setIsDoctorSearch((prev) => !prev)}
-                            className="block mt-4 text-sm md:text-lg bg-white py-2 w-[65%] mx-auto rounded-xl text-black hover:cursor-pointer underline hover:text-blue-400"
+                            className="block mt-4 text-sm md:text-xl bg-white py-2 w-[65%] mx-auto rounded-xl text-blue-500 hover:cursor-pointer underline hover:text-blue-400"
                         >
                             {isDoctorSearch ? "의사 이름으로 검색하기" : "병원 이름으로 검색하기 "}
                             {/* Search by doctor name */}
