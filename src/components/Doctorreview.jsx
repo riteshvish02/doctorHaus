@@ -420,14 +420,27 @@ function DoctorReview() {
               <div className="flex-1">
                 <div className="flex items-start justify-between">
                   <div>
-                    <h1 className="text-3xl font-bold text-gray-900">{doctor.name}</h1>
-                    <div className="flex items-center gap-2 mt-1">
-                      <Stethoscope className="text-blue-500" size={18} />
-                      <p className="text-blue-600 font-medium">
-                        {Array.isArray(doctor.specialty) ? doctor.specialty.join(', ') : doctor.specialty}
-                      </p>
-                    </div>
-                  </div>
+  <h1 className="text-3xl font-bold text-gray-900">{doctor.name}</h1>
+  <div className="flex items-center gap-2 mt-1">
+    <Stethoscope className="text-blue-500" size={18} />
+    <p className="text-blue-600 font-medium">
+      {Array.isArray(doctor.specialty) ? doctor.specialty.join(', ') : doctor.specialty}
+    </p>
+  </div>
+
+  {/* Hospital Name */}
+  <div className="flex items-center gap-2 mt-2">
+    <span className="text-gray-700 font-semibold">Hospital:</span>
+    <p className="text-gray-800">{doctor.hospital?.name}</p>
+  </div>
+
+  {/* Hospital Address */}
+  <div className="flex items-center gap-2">
+    <span className="text-gray-700 font-semibold">Address:</span>
+    <p className="text-gray-800">{doctor.hospital?.address}</p>
+  </div>
+</div>
+
                   <div className="flex gap-2">
                     <motion.button
                       whileTap={{ scale: 0.95 }}

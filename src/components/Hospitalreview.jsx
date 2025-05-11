@@ -479,7 +479,7 @@ function HospitalReview() {
                 </div>
                 <div className="flex items-center space-x-2 bg-black/4 p-3 rounded-lg">
                   <Phone className="w-5 h-5 text-gray-400" />
-                  <span>{hospital.phone ? `+91 ${hospital.phone}` : "Phone not available"}</span>
+                  <span>{hospital.phone ? `${hospital.phone}` : "Phone not available"}</span>
                 </div>
                 <div className="flex text-sm items-center space-x-2 bg-black/4 p-3 rounded-lg">
                   <Hourglass className="w-5 h-5 text-gray-400" />

@@ -231,7 +231,7 @@ const Home = () => {
                         <p  onClick={() => setIsDoctorSearch((prev) => !prev)}
                             className="block mt-4 text-sm md:text-xl bg-white py-2 w-[65%] mx-auto rounded-xl text-blue-500 hover:cursor-pointer underline hover:text-blue-400"
                         >
-                            {isDoctorSearch ? "의사 이름으로 검색하기" : "병원 이름으로 검색하기 "}
+                            {!isDoctorSearch ? "의사 이름으로 검색하기" : "병원 이름으로 검색하기 "}
                             {/* Search by doctor name */}
                         </p>
                     </div>
@@ -241,7 +241,7 @@ const Home = () => {
         {/* Main Content */}
         <div className="text-center max-w-2xl mx-auto">
           <h2 className="text-2xl sm:text-3xl font-bold md:text-4xl py-2 px-4 rounded-md inline-block">
-            다시 오신 것을 환영합니다! Doctor Haus 가족이 되어주세요
+            다시 오신 것을 환영합니다! <br /> Doctor Haus 가족이 되어주세요
             {/* Welcome back! Join the Doctor Haus family */}
           </h2>
           <p className="mt-4 text-gray-700 px-3 text-sm sm:text-base">
