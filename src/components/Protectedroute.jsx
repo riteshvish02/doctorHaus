@@ -19,7 +19,7 @@ function Protectedroute({ children }) {
         <>
             {children}
         </>
-    ) : navigate('/login');
-}
+    ) : navigate('/login'); 
+}   
 
 export default Protectedroute

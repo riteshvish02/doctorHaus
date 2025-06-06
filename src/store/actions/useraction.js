@@ -242,7 +242,7 @@ export const likeHospitalReview = (id) => async (dispatch) => {
     if (!token) {
       dispatch(isUserFail("Please login to continue"));
       return;
-    }
+    }   
     const { data } = await axios.get(`/api/v1/hospital-reviews/like/hospital/${id}`, {
       headers: {
         Authorization: `Bearer ${token}`

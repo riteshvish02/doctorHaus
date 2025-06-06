@@ -18,7 +18,6 @@ const Nav = () => {
   const dispatch = useDispatch();
   const location = useLocation();
   const navigate = useNavigate();
-
   // Check if we're on the root route
   const isRootRoute = location.pathname === '/';
 

@@ -44,7 +44,6 @@ const Login = () => {
     // Validate form data using Zod
     try {
       LoginSchema.parse(formData);
-      console.log('Form data submitted:', formData);
       setIsLoading(true);
       dispatch(userLogin(formData, navigate, enqueueSnackbar))
         .finally(() => setIsLoading(false));
@@ -55,7 +54,6 @@ const Login = () => {
 
   // Handle Google login success
   const handleGoogleLoginSuccess = (credentialResponse) => {
-    console.log('Google login successful:', credentialResponse);
     setIsLoading(true);
     dispatch(googleLogin(credentialResponse.credential, navigate, enqueueSnackbar))
       .finally(() => setIsLoading(false));
@@ -76,13 +74,11 @@ const Login = () => {
     setIsLoading(true);
     window.Kakao.Auth.login({
       success: (authObj) => {
-        console.log('Kakao login successful:', authObj);
         
         // Get user info
         window.Kakao.API.request({
           url: '/v2/user/me',
           success: (res) => {
-            console.log('Kakao user info:', res);
             const kakaoUserData = {
               accessToken: authObj.access_token,
               userId: res.id,
