@@ -21,6 +21,7 @@ import Myratings from './components/Myratings';
 import SavedDoctor from './components/SavedDoctor';
 import EditHospital from './components/Edit/EditHospital'
 import EditDoctor from './components/Edit/EditDoctor';
+import Chatbot from './components/Chatbot';
 const App = () => {
   return (
     <>
@@ -89,6 +90,7 @@ const App = () => {
         } />
         <Route path='/login' element={<Login/>} />
         <Route path='/search' element={<Doctorsearch/>} />
+        <Route path='/bot' element={<Chatbot/>} />
         <Route path='/register' element={<Signup/>} />
         
         {/* New update routes with the UpdateLayout */}
