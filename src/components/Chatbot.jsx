@@ -104,7 +104,7 @@ const Chatbot = () => {
       <div className="max-w-4xl mx-auto p-4 py-20">
         <div className="bg-white rounded-2xl shadow-xl overflow-hidden">
           {/* Chat Header */}
-          <div className="bg-gradient-to-r from-blue-500 to-indigo-500 p-6">
+          <div className="fixed bg-gradient-to-r from-blue-500 to-indigo-500 p-6">
             <div className="flex items-center space-x-3">
               <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center">
                 <Bot className="w-6 h-6 text-white" />

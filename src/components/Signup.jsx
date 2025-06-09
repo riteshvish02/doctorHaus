@@ -133,18 +133,18 @@ const Signup = () => {
       <div className='z-50'>
         <div className="text-center mb-8">
           <h1 className="text-4xl font-bold text-white">DoctorHaus</h1>
-          <p className="text-gray-50 mt-2">Find trusted doctors and hospitals</p>
+          <p className="text-gray-50 mt-2">Find trusted doctors and hospitals <span className="text-sm">(신뢰할 수 있는 의사와 병원을 찾아보세요)</span></p>
         </div>
 
         {/* Signup Form */}
         <div className="bg-[#F9FAFB] p-8 rounded-lg shadow-md w-full max-w-md">
-          <h2 className="text-2xl text-indigo-500 font-bold mb-6 text-center">Sign Up</h2>
+          <h2 className="text-2xl text-indigo-500 font-bold mb-6 text-center">Sign Up <span className="text-sm">(회원가입)</span></h2>
           {error && <p className="text-red-500 text-sm mb-4 text-center">{error}</p>}
           <form onSubmit={handleSubmit} className="space-y-4">
             <input
               type="text"
               name="username"
-              placeholder="Username"
+              placeholder="Username (사용자 이름)"
               value={formData.username}
               onChange={handleChange}
               className="w-full px-4 py-2 border-gray-300 text-gray-600 border-1 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-300"
@@ -153,7 +153,7 @@ const Signup = () => {
             <input
               type="email"
               name="email"
-              placeholder="Email"
+              placeholder="Email (이메일)"
               value={formData.email}
               onChange={handleChange}
               className="w-full px-4 py-2 border-gray-300 text-gray-600 border-1 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-300"
@@ -162,7 +162,7 @@ const Signup = () => {
             <input
               type="password"
               name="password"
-              placeholder="Password"
+              placeholder="Password (비밀번호)"
               value={formData.password}
               onChange={handleChange}
               className="w-full px-4 py-2 border-gray-300 text-gray-600 border-1 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-300"
@@ -175,7 +175,7 @@ const Signup = () => {
                 isLoading ? 'opacity-70 cursor-not-allowed' : 'hover:bg-blue-700'
               }`}
             >
-              {isLoading ? 'Signing up...' : 'Sign Up'}
+              {isLoading ? 'Signing up... (가입 중...)' : 'Sign Up (가입하기)'}
             </button>
           </form>
 
@@ -183,7 +183,7 @@ const Signup = () => {
           <div className="mt-6 flex flex-col justify-center items-center space-y-4">
             <div className="flex w-full items-center">
               <div className="flex-grow border-t border-gray-300"></div>
-              <span className="px-4 text-sm text-gray-500">OR</span>
+              <span className="px-4 text-sm text-gray-500">OR (또는)</span>
               <div className="flex-grow border-t border-gray-300"></div>
             </div>
             
@@ -203,7 +203,7 @@ const Signup = () => {
                   disabled
                   className="w-full bg-gray-300 text-gray-700 py-2 rounded-lg opacity-70 cursor-not-allowed"
                 >
-                  Signing up with Google...
+                  Signing up with Google... (구글 계정으로 가입 중...)
                 </button>
               )}
             </div>
@@ -216,7 +216,7 @@ const Signup = () => {
               }`}
             >
               {isLoading ? (
-                'Signing up with Kakao...'
+                'Signing up with Kakao... (카카오 계정으로 가입 중...)'
               ) : (
                 <>
                   <img 
@@ -224,7 +224,7 @@ const Signup = () => {
                     alt="Kakao Logo" 
                     className="w-5 h-5 mr-2"
                   />
-                  Sign up with Kakao
+                  Sign up with Kakao (카카오로 가입하기)
                 </>
               )}
             </button>
@@ -233,9 +233,9 @@ const Signup = () => {
           {/* Footer */}
           <div className="mt-6 text-center">
             <p className="text-gray-600">
-              Already have an account?{' '}
+              Already have an account? (이미 계정이 있으신가요?){' '}
               <Link to="/login" className={`text-blue-600 ${isLoading ? 'pointer-events-none opacity-70' : 'hover:underline'}`}>
-                Log in
+                Log in (로그인)
               </Link>
             </p>
           </div>
