@@ -14,6 +14,7 @@ import {
   Building,
   Home,
   ArrowLeft,
+  MessageSquare,
 } from "lucide-react";
 import gsap from "gsap";
 import { useDispatch, useSelector } from "react-redux";
