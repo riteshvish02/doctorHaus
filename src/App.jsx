@@ -91,8 +91,12 @@ const App = () => {
         } />
         <Route path='/login' element={<Login/>} />
         <Route path='/search' element={<Doctorsearch/>} />
-        <Route path='/bot' element={<Chatbot/>} />
-        <Route path='/chat' element={<MedicalChatbot/>} />
+        <Route path='/chat' element={
+          <Protectedroute>
+            <Chatbot/>
+          </Protectedroute>
+        } />
+        {/* <Route path='/chat' element={<MedicalChatbot/>} /> */}
         <Route path='/register' element={<Signup/>} />
         
         {/* New update routes with the UpdateLayout */}

@@ -1,16 +1,31 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Menu, X, Search, User, Heart, Building2, LogOut, UserCircle, Edit, Star, Stethoscope, Building, Home, ArrowLeft } from 'lucide-react';
-import gsap from 'gsap';
-import { useDispatch, useSelector } from 'react-redux';
-import { userLogout, fetchUserProfile } from '../store/actions/useraction';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import React, { useEffect, useRef, useState } from "react";
+import {
+  Menu,
+  X,
+  Search,
+  User,
+  Heart,
+  Building2,
+  LogOut,
+  UserCircle,
+  Edit,
+  Star,
+  Stethoscope,
+  Building,
+  Home,
+  ArrowLeft,
+} from "lucide-react";
+import gsap from "gsap";
+import { useDispatch, useSelector } from "react-redux";
+import { userLogout, fetchUserProfile } from "../store/actions/useraction";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 
 const Nav = () => {
   const { isAuthenticated, user } = useSelector((state) => state.User);
   const [isOpen, setIsOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [searchError, setSearchError] = useState('');
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchError, setSearchError] = useState("");
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const menuRef = useRef(null);
   const profileRef = useRef(null);
@@ -19,7 +34,7 @@ const Nav = () => {
   const location = useLocation();
   const navigate = useNavigate();
   // Check if we're on the root route
-  const isRootRoute = location.pathname === '/';
+  const isRootRoute = location.pathname === "/";
 
   useEffect(() => {
     if (menuRef.current) {
@@ -27,14 +42,14 @@ const Nav = () => {
         gsap.fromTo(
           menuRef.current,
           { opacity: 0, x: -100 },
-          { opacity: 1, x: 0, duration: 0.5, ease: 'power2.out' }
+          { opacity: 1, x: 0, duration: 0.5, ease: "power2.out" }
         );
       } else {
         gsap.to(menuRef.current, {
           opacity: 0,
           x: -100,
           duration: 0.3,
-          ease: 'power2.in',
+          ease: "power2.in",
         });
       }
     }
@@ -46,14 +61,14 @@ const Nav = () => {
         gsap.fromTo(
           profileRef.current,
           { opacity: 0, y: -20 },
-          { opacity: 1, y: 0, duration: 0.3, ease: 'power2.out' }
+          { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }
         );
       } else {
         gsap.to(profileRef.current, {
           opacity: 0,
           y: -20,
           duration: 0.2,
-          ease: 'power2.in',
+          ease: "power2.in",
         });
       }
     }
@@ -63,14 +78,14 @@ const Nav = () => {
     if (searchRef.current && isSearchFocused) {
       gsap.fromTo(
         searchRef.current,
-        { width: '100%' },
-        { width: '120%', duration: 0.3, ease: 'power2.out' }
+        { width: "100%" },
+        { width: "120%", duration: 0.3, ease: "power2.out" }
       );
     } else if (searchRef.current) {
       gsap.to(searchRef.current, {
-        width: '100%',
+        width: "100%",
         duration: 0.3,
-        ease: 'power2.in',
+        ease: "power2.in",
       });
     }
   }, [isSearchFocused]);
@@ -85,7 +100,7 @@ const Nav = () => {
   };
 
   useEffect(() => {
-    const token = localStorage.getItem('userToken');
+    const token = localStorage.getItem("userToken");
     if (token && !user) {
       dispatch(fetchUserProfile());
     }
@@ -93,12 +108,12 @@ const Nav = () => {
 
   const validateSearch = (query) => {
     if (query.trim().length < 2) {
-      return 'Search query must be at least 2 characters long';
+      return "Search query must be at least 2 characters long";
     }
     if (query.trim().length > 50) {
-      return 'Search query cannot exceed 50 characters';
+      return "Search query cannot exceed 50 characters";
     }
-    return '';
+    return "";
   };
 
   const handleSearchChange = (e) => {
@@ -115,22 +130,22 @@ const Nav = () => {
       return;
     }
     // Implement search functionality
-    console.log('Searching for:', searchQuery);
-    setSearchError('');
+    console.log("Searching for:", searchQuery);
+    setSearchError("");
   };
 
   const handleSearchFocus = () => {
     setIsSearchFocused(true);
-    setSearchError('');
+    setSearchError("");
   };
 
   const handleSearchBlur = () => {
     setIsSearchFocused(false);
   };
-  
+
   useEffect(() => {
-    const token = localStorage.getItem('userToken');
-    if (token && !user) {  
+    const token = localStorage.getItem("userToken");
+    if (token && !user) {
       dispatch(fetchUserProfile());
     }
   }, [dispatch]);
@@ -143,8 +158,11 @@ const Nav = () => {
             {/* Logo */}
             <div className="flex items-center space-x-8 ">
               <div className="flex items-center ">
-                <a href='/' className="ml-3">
-                  <img src="/Screenshot 2025-04-04 103416.png" className="w-28  h-18 object-center object-cover border-gray-300 md:w-32 absolute left-0 top-0"/>
+                <a href="/" className="ml-3">
+                  <img
+                    src="/Screenshot 2025-04-04 103416.png"
+                    className="w-28  h-18 object-center object-cover border-gray-300 md:w-32 absolute left-0 top-0"
+                  />
                 </a>
               </div>
             </div>
@@ -157,9 +175,11 @@ const Nav = () => {
                 className="flex items-center cursor-pointer hover:text-gray-200 transition-colors"
               >
                 <Home className="h-7 w-7 text-black/45" />
-                <span className="ml-1 text-sm font-medium text-black/75">홈</span>
+                <span className="ml-1 text-sm font-medium text-black/75">
+                  홈
+                </span>
               </Link>
-              
+
               {/* Back Button - only show if not on root route */}
               {!isRootRoute && (
                 <button
@@ -167,10 +187,12 @@ const Nav = () => {
                   className="flex items-center cursor-pointer hover:text-gray-200 transition-colors"
                 >
                   <ArrowLeft className="h-7 w-7 text-black/45" />
-                  <span className="ml-1 text-sm font-medium text-black/75">뒤로가기</span>
+                  <span className="ml-1 text-sm font-medium text-black/75">
+                    뒤로가기
+                  </span>
                 </button>
               )}
-              
+
               {isAuthenticated ? (
                 <div className="relative">
                   <button
@@ -178,7 +200,9 @@ const Nav = () => {
                     className="flex items-center cursor-pointer hover:text-gray-200 transition-colors"
                   >
                     <User className="h-7 w-7 text-black/45" />
-                    <span className="ml-1 text-sm font-medium text-black/75">계정</span>
+                    <span className="ml-1 text-sm font-medium text-black/75">
+                      계정
+                    </span>
                   </button>
 
                   {/* Profile Dropdown */}
@@ -198,8 +222,7 @@ const Nav = () => {
                         to="/myratings"
                         className="flex items-center px-4 py-2 text-gray-700 hover:bg-gray-50 transition-colors"
                       >
-                        <Star className="h-5 w-5 mr-2" />
-                        내 평가
+                        <Star className="h-5 w-5 mr-2" />내 평가
                       </Link>
                       <Link
                         to="/add/doctor"
@@ -221,6 +244,13 @@ const Nav = () => {
                       >
                         <Heart className="h-5 w-5 mr-2" />
                         저장된 의사
+                      </Link>
+                      <Link
+                        to="/chat"
+                        className="flex items-center px-4 py-2 text-gray-700 hover:bg-gray-50 transition-colors"
+                      >
+                        <MessageSquare className="h-5 w-5 mr-2" />
+                        의료 상담
                       </Link>
                       <button
                         onClick={handleLogout}
@@ -256,7 +286,11 @@ const Nav = () => {
                 onClick={() => setIsOpen(!isOpen)}
                 className="text-white hover:text-gray-200 focus:outline-none transition-colors p-2"
               >
-                {isOpen ? <X className="h-6 w-6 text-black/45" /> : <Menu className="h-6 w-6 text-black/45" />}
+                {isOpen ? (
+                  <X className="h-6 w-6 text-black/45" />
+                ) : (
+                  <Menu className="h-6 w-6 text-black/45" />
+                )}
               </button>
             </div>
           </div>
@@ -264,8 +298,8 @@ const Nav = () => {
 
         {/* Mobile menu */}
         {isOpen && (
-          <div 
-            ref={menuRef} 
+          <div
+            ref={menuRef}
             className="md:hidden bg-white backdrop-blur-lg border-t border-gray-500/30"
           >
             <div className="px-4 py-3 space-y-2">
@@ -274,10 +308,9 @@ const Nav = () => {
                 to="/"
                 className="flex items-center px-4 py-3 text-gray-700 hover:bg-white/10 rounded-lg transition-colors"
               >
-                <Home className="h-5 w-5 mr-3" />
-                홈
+                <Home className="h-5 w-5 mr-3" />홈
               </Link>
-              
+
               {/* Back Button in Mobile Menu - only if not on root route */}
               {!isRootRoute && (
                 <button
@@ -288,7 +321,7 @@ const Nav = () => {
                   뒤로가기
                 </button>
               )}
-              
+
               {isAuthenticated ? (
                 <>
                   <Link
@@ -302,8 +335,7 @@ const Nav = () => {
                     to="/myratings"
                     className="flex items-center px-4 py-3 text-gray-700 hover:bg-white/10 rounded-lg transition-colors"
                   >
-                    <Star className="h-5 w-5 mr-3" />
-                    내 평가
+                    <Star className="h-5 w-5 mr-3" />내 평가
                   </Link>
                   <Link
                     to="/add/doctor"
@@ -325,6 +357,13 @@ const Nav = () => {
                   >
                     <Heart className="h-5 w-5 mr-3" />
                     저장된 의사
+                  </Link>
+                  <Link
+                    to="/chat"
+                    className="flex items-center px-4 py-3 text-gray-700 hover:bg-white/10 rounded-lg transition-colors"
+                  >
+                    <MessageSquare className="h-5 w-5 mr-2" />
+                        의료 상담
                   </Link>
                   <button
                     onClick={handleLogout}
