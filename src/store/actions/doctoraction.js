@@ -80,7 +80,7 @@ export const createDoctor = (info, navigate, enqueueSnackbar) => async (dispatch
   export const searchDoctors = (searchQuery) => async (dispatch) => {
     dispatch(isRequest());
     try {
-      const { data } = await axios.get("/api/v1/doctors/find-doctor", {
+      const { data }   = await axios.get("/api/v1/doctors/find-doctor", {
         params: searchQuery, // Send search parameters in the query string
       });
   

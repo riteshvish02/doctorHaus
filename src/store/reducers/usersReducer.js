@@ -6,6 +6,7 @@ const initialState = {
   isAuthenticated: false,
   error: null,
   message: null,
+  users: [],
 };
 
 export const userSlice = createSlice({
@@ -21,6 +22,11 @@ export const userSlice = createSlice({
         state.isAuthenticated = true;
         state.user = action.payload;
         state.error = null;
+    },
+    isUsersSuccess: (state, action) => {
+      state.loading = false;
+      state.users = action.payload;
+      state.error = null;
     },
     isUserFail: (state, action) => {
       state.loading = false;
@@ -53,6 +59,10 @@ export const userSlice = createSlice({
     clearUserMessage: (state) => {
       state.message = null;
    }
+   ,
+   clearUsers:(state)=>{
+      state.users = [];
+   }  
   },
 });
 
@@ -65,8 +75,9 @@ export const {
   isUserSuccess,
   clearUserError,
   clearUserMessage,
-  clearUser
- 
+  clearUser,
+  isUsersSuccess,
+  clearUsers
 } = userSlice.actions;
 
 export default userSlice.reducer;

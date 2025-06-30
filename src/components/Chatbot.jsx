@@ -32,7 +32,7 @@ const Chatbot = () => {
       return;
     }
 
-    const newSocket = io("https://rate-my-doctor.onrender.com", {
+    const newSocket = io("http://localhost:5000", {
       auth: { token: userToken },
       transports: ["websocket", "polling"],
     });

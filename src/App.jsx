@@ -23,6 +23,8 @@ import EditHospital from './components/Edit/EditHospital'
 import EditDoctor from './components/Edit/EditDoctor';
 import Chatbot from './components/Chatbot';
 import MedicalChatbot from './components/MedicalChatBot';
+import AdminDashboardUser from './components/Admin/AdminDashboardUser';
+import ProtectedAdmin from './components/ProtectedAdmin';
 const App = () => {
   return (
     <>
@@ -111,6 +113,15 @@ const App = () => {
           {/* Redirect to user update by default */}
           <Route index element={<UpdateUser/>} />
         </Route>
+
+        {/* Admin Routes */}
+        <Route path='/admin/dashboard/user' element={
+          <ProtectedAdmin>
+            <AdminDashboardUser/>
+          </ProtectedAdmin>
+        } />
+       
+
       </Routes>
     </>
   );

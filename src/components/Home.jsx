@@ -76,7 +76,6 @@ const Home = () => {
                 setShowDocResults(false);
             }
         }
-        console.log(isDoctorSearch, "isdc");
 
     }, [hospitals, doctors, isDoctorSearch]);
 
