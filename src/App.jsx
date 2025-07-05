@@ -23,8 +23,15 @@ import EditHospital from './components/Edit/EditHospital'
 import EditDoctor from './components/Edit/EditDoctor';
 import Chatbot from './components/Chatbot';
 import MedicalChatbot from './components/MedicalChatBot';
-import AdminDashboardUser from './components/Admin/AdminDashboardUser';
+import AdminDashboardUser from './components/Admin/user/AdminDashboardUser';
 import ProtectedAdmin from './components/ProtectedAdmin';
+import AdminDashboardDoctor from './components/Admin/doctor/AdminDashboardDoctor';
+import AdminAddDoctor from './components/Admin/doctor/AdminAddDoctor'
+import AdminEditDoctor from './components/Admin/doctor/AdminEditDoctor'
+import AdminDashboardHospital from './components/Admin/hospital/AdminDashboardHospital';
+import AdminEditHospitalPage from './components/Admin/hospital/AdminEditHospitalPage';
+import AdminAddHospital from './components/Admin/hospital/AdminAddhospital';
+import AdminDashboardDoctorRating from './components/Admin/doctorreview/AdminDashboardDoctorRating';
 const App = () => {
   return (
     <>
@@ -120,7 +127,47 @@ const App = () => {
             <AdminDashboardUser/>
           </ProtectedAdmin>
         } />
+
+
+          <Route path='/admin/dashboard/doctor' element={
+          <ProtectedAdmin>
+            <AdminDashboardDoctor/>
+          </ProtectedAdmin>
+        } />
+           <Route path='/admin/dashboard/doctor/add' element={
+          <ProtectedAdmin>
+            <AdminAddDoctor/>
+          </ProtectedAdmin>
+        } />
        
+          <Route path='/admin/dashboard/doctor/edit/:doctorId' element={
+          <ProtectedAdmin>
+            <AdminEditDoctor/>
+          </ProtectedAdmin>
+        } />
+
+
+         <Route path='/admin/dashboard/hospital' element={
+          <ProtectedAdmin>
+            <AdminDashboardHospital/>
+          </ProtectedAdmin>
+        } />
+          <Route path='/admin/dashboard/hospital/add' element={
+          <ProtectedAdmin>
+            <AdminAddHospital/>
+          </ProtectedAdmin>
+        } />
+         <Route path='/admin/dashboard/hospital/edit/:hospitalId' element={
+          <ProtectedAdmin>
+            <AdminEditHospitalPage/>
+          </ProtectedAdmin>
+        } />
+
+         <Route path='/admin/dashboard/docreview' element={
+          <ProtectedAdmin>
+            <AdminDashboardDoctorRating/>
+          </ProtectedAdmin>
+        } />
 
       </Routes>
     </>

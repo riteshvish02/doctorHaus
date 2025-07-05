@@ -1,14 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Building2, Phone, MapPin, Clock } from 'lucide-react';
+import { Building2, Phone, MapPin } from 'lucide-react';
 import { hospitalSchema } from '../../lib/Validation';
 import { FormInput, FormCheckboxGroup, FormToggle, FormSelect } from '../../lib/FormInput';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useSnackbar } from 'notistack';
-import { updateHospital, fetchSingleHospital,clearHosError,clearHosMessage } from '../../store/actions/hospitalaction';
+import { updateHospital, fetchSingleHospital, clearHosError, clearHosMessage } from '../../store/actions/hospitalaction';
 import Nav from '../Nav';
+import { OperatingHoursInput } from '../OperatingHoursInput';
 
 const specialties = [
   { en: 'General Hospital', ko: '종합병원' },
@@ -60,16 +61,101 @@ export default function EditHospital() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
-  console.log(hospitalId);
   
   const methods = useForm({
     resolver: zodResolver(hospitalSchema),
     defaultValues: {
       specialties: [],
       insurance: [],
-      hospitalType: ''
+      hospitalType: '',
+      operatingHours: {
+        weekdayStart: '9:00 AM',
+        weekdayEnd: '6:00 PM',
+        saturdayOpen: false,
+        saturdayStart: '9:00 AM',
+        saturdayEnd: '2:00 PM',
+        sundayOpen: false,
+        sundayStart: '9:00 AM',
+        sundayEnd: '2:00 PM'
+      }
     }
   });
+
+  // Function to parse operating hours string into structured object
+  const parseOperatingHours = (hoursString) => {
+    if (!hoursString) {
+      return {
+        weekdayStart: '9:00 AM',
+        weekdayEnd: '6:00 PM',
+        saturdayOpen: false,
+        saturdayStart: '9:00 AM',
+        saturdayEnd: '2:00 PM',
+        sundayOpen: false,
+        sundayStart: '9:00 AM',
+        sundayEnd: '2:00 PM'
+      };
+    }
+
+    // Default values
+    const result = {
+      weekdayStart: '9:00 AM',
+      weekdayEnd: '6:00 PM',
+      saturdayOpen: false,
+      saturdayStart: '9:00 AM',
+      saturdayEnd: '2:00 PM',
+      sundayOpen: false,
+      sundayStart: '9:00 AM',
+      sundayEnd: '2:00 PM'
+    };
+
+    // Parse weekday hours
+    const weekdayMatch = hoursString.match(/Mon-Fri: (.*?) - (.*?) \/ 평일: (.*?) - (.*?)(,|$)/);
+    if (weekdayMatch) {
+      result.weekdayStart = weekdayMatch[1];
+      result.weekdayEnd = weekdayMatch[2];
+    }
+
+    // Parse Saturday hours
+    const saturdayMatch = hoursString.match(/Sat: (.*?) - (.*?) \/ 토: (.*?) - (.*?)(,|$)/);
+    if (saturdayMatch) {
+      result.saturdayOpen = true;
+      result.saturdayStart = saturdayMatch[1];
+      result.saturdayEnd = saturdayMatch[2];
+    } else if (hoursString.includes('Sat: Closed')) {
+      result.saturdayOpen = false;
+    }
+
+    // Parse Sunday hours
+    const sundayMatch = hoursString.match(/Sun & Holidays: (.*?) - (.*?) \/ 일 및 공휴일: (.*?) - (.*?)(,|$)/);
+    if (sundayMatch) {
+      result.sundayOpen = true;
+      result.sundayStart = sundayMatch[1];
+      result.sundayEnd = sundayMatch[2];
+    } else if (hoursString.includes('Sun & Holidays: Closed')) {
+      result.sundayOpen = false;
+    }
+
+    return result;
+  };
+
+  // Function to format operating hours into a readable string
+  const formatOperatingHours = (hours) => {
+    let formatted = `Mon-Fri: ${hours.weekdayStart} - ${hours.weekdayEnd} / 평일: ${hours.weekdayStart} - ${hours.weekdayEnd}`;
+    
+    if (hours.saturdayOpen) {
+      formatted += `, Sat: ${hours.saturdayStart} - ${hours.saturdayEnd} / 토: ${hours.saturdayStart} - ${hours.saturdayEnd}`;
+    } else {
+      formatted += `, Sat: Closed / 토: 휴무`;
+    }
+    
+    if (hours.sundayOpen) {
+      formatted += `, Sun & Holidays: ${hours.sundayStart} - ${hours.sundayEnd} / 일 및 공휴일: ${hours.sundayStart} - ${hours.sundayEnd}`;
+    } else {
+      formatted += `, Sun & Holidays: Closed / 일 및 공휴일: 휴무`;
+    }
+    
+    return formatted;
+  };
 
   useEffect(() => {
     dispatch(fetchSingleHospital(hospitalId))
@@ -82,13 +168,16 @@ export default function EditHospital() {
 
   useEffect(() => {
     if (hospital && !loading) {
+      // Parse operating hours
+      const parsedHours = parseOperatingHours(hospital.operatingHours);
+      
       // Reset form with hospital data
       methods.reset({
         name: hospital.name || '',
         hospitalType: hospital.hospitalType || '',
         phone: hospital.phone || '',
         address: hospital.address || '',
-        operatingHours: hospital.operatingHours || '',
+        operatingHours: parsedHours,
         providesUrgentCare: hospital.providesUrgentCare || false,
         specialties: hospital.specialties || [],
         insurance: hospital.insurance || []
@@ -97,19 +186,27 @@ export default function EditHospital() {
   }, [hospital, loading, methods]);
 
   const onSubmit = (data) => {
-    console.log(data);
-    dispatch(updateHospital(hospitalId, data, navigate, enqueueSnackbar));
+    // Format operating hours into a readable string for storing
+    const formattedHours = formatOperatingHours(data.operatingHours);
+    
+    // Replace the operatingHours object with the formatted string
+    const formattedData = {
+      ...data,
+      operatingHours: formattedHours
+    };
+    
+    dispatch(updateHospital(hospitalId, formattedData, navigate, enqueueSnackbar));
   };
 
   useEffect(() => {
-    if(message){
-        dispatch(clearHosMessage());
+    if (message) {
+      dispatch(clearHosMessage());
     }
     if (error) {
       enqueueSnackbar(error, { variant: 'error' });
-      dispatch(clearHosError);
+      dispatch(clearHosError());
     }
-  }, [error, enqueueSnackbar]);
+  }, [error, message, enqueueSnackbar, dispatch]);
 
   if (loading) {
     return (
@@ -121,86 +218,81 @@ export default function EditHospital() {
 
   return (
     <>
-        <Nav/>
-        <div className="min-h-screen pt-[18vh] inset-0 bg-gradient-to-r bg-white py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-3xl mx-auto">
-        <div className="text-center mb-8">
-          <div className="inline-flex p-4 bg-purple-100 rounded-full mb-4">
-            <Building2 className="h-12 w-12 text-indigo-700" />
+      <Nav />
+      <div className="min-h-screen pt-[18vh] inset-0 bg-gradient-to-r bg-white py-12 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-3xl mx-auto">
+          <div className="text-center mb-8">
+            <div className="inline-flex p-4 bg-purple-100 rounded-full mb-4">
+              <Building2 className="h-12 w-12 text-indigo-700" />
+            </div>
+            <h2 className="text-3xl font-bold text-gray-900 mb-2">Edit Hospital / 병원 정보 수정</h2>
+            <p className="text-gray-600">Update your hospital information / 병원 정보를 최신 상태로 유지하세요</p>
           </div>
-          <h2 className="text-3xl font-bold text-gray-900 mb-2">Edit Hospital / 병원 정보 수정</h2>
-          <p className="text-gray-600">Update your hospital information / 병원 정보를 최신 상태로 유지하세요</p>
-        </div>
 
-        <div className="bg-white backdrop-blur-lg p-8 rounded-2xl shadow-xl border border-gray-300">
-          <FormProvider {...methods}>
-            <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-6">
-              <FormInput
-                label="Hospital Name / 병원명"
-                name="name"
-                placeholder="Seoul Central Hospital / 서울 중앙 병원"
-                icon={<Building2 size={20} />}
-              />
+          <div className="bg-white backdrop-blur-lg p-8 rounded-2xl shadow-xl border border-gray-300">
+            <FormProvider {...methods}>
+              <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-6">
+                <FormInput
+                  label="Hospital Name / 병원명"
+                  name="name"
+                  placeholder="Seoul Central Hospital / 서울 중앙 병원"
+                  icon={<Building2 size={20} />}
+                />
 
-              <FormSelect
-                label="Hospital Type / 병원 유형"
-                name="hospitalType"
-                options={hospitalTypes}
-                icon={<Building2 size={20} />}
-              />
+                <FormSelect
+                  label="Hospital Type / 병원 유형"
+                  name="hospitalType"
+                  options={hospitalTypes}
+                  icon={<Building2 size={20} />}
+                />
 
-              <FormInput
-                label="Phone Number / 전화번호"
-                name="phone"
-                placeholder="02-1234-5678"
-                icon={<Phone size={20} />}
-              />
+                <FormInput
+                  label="Phone Number / 전화번호"
+                  name="phone"
+                  placeholder="02-1234-5678"
+                  icon={<Phone size={20} />}
+                />
 
-              <FormInput
-                label="Detailed Address / 상세주소"
-                name="address"
-                placeholder="123 Teheran-ro / 테헤란로 123"
-                icon={<MapPin size={20} />}
-              />
+                <FormInput
+                  label="Detailed Address / 상세주소"
+                  name="address"
+                  placeholder="123 Teheran-ro / 테헤란로 123"
+                  icon={<MapPin size={20} />}
+                />
 
-              <FormInput
-                label="Operating Hours / 운영 시간"
-                name="operatingHours"
-                placeholder="Mon-Fri 9:00-18:00 / 월-금 9:00-18:00"
-                icon={<Clock size={20} />}
-              />
+                <OperatingHoursInput />
 
-              <FormToggle
-                label="Available for urgent care / 응급 진료 가능"
-                name="providesUrgentCare"
-              />
+                <FormToggle
+                  label="Available for urgent care / 응급 진료 가능"
+                  name="providesUrgentCare"
+                />
 
-              <FormCheckboxGroup
-                label="Specialties / 전문 분야"
-                name="specialties"
-                options={specialties}
-              />
+                <FormCheckboxGroup
+                  label="Specialties / 전문 분야"
+                  name="specialties"
+                  options={specialties}
+                />
 
-              <div className="flex space-x-4">
-                <button
-                  type="button"
-                  onClick={() => navigate(-1)}
-                  className="w-1/3 bg-gray-200 text-gray-800 py-3 px-4 rounded-xl font-medium hover:bg-gray-300 transition duration-200"
-                >
-                  Cancel / 취소
-                </button>
-                <button
-                  type="submit"
-                  className="w-2/3 bg-gradient-to-r from-indigo-300 to-blue-500 text-white py-3 px-4 rounded-xl font-medium hover:from-indigo-600 hover:to-blue-600 transition duration-200 shadow-lg shadow-purple-500/30"
-                >
-                  Update / 수정하기
-                </button>
-              </div>
-            </form>
-          </FormProvider>
+                <div className="flex space-x-4">
+                  <button
+                    type="button"
+                    onClick={() => navigate(-1)}
+                    className="w-1/3 bg-gray-200 text-gray-800 py-3 px-4 rounded-xl font-medium hover:bg-gray-300 transition duration-200"
+                  >
+                    Cancel / 취소
+                  </button>
+                  <button
+                    type="submit"
+                    className="w-2/3 bg-gradient-to-r from-indigo-300 to-blue-500 text-white py-3 px-4 rounded-xl font-medium hover:from-indigo-600 hover:to-blue-600 transition duration-200 shadow-lg shadow-purple-500/30"
+                  >
+                    Update / 수정하기
+                  </button>
+                </div>
+              </form>
+            </FormProvider>
+          </div>
         </div>
       </div>
-    </div>
     </>
   );
 }

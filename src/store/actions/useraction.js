@@ -9,6 +9,7 @@ import {
   clearUser,
   setUserMessage,
   isUsersSuccess,
+  isSuccess
 } from "../reducers/usersReducer";
 export {
   clearUserError,
@@ -289,6 +290,7 @@ export const userLogout = () => (dispatch) => {
   dispatch(logoutUser());
 };
 
+
 //admin
 
 export const searchUsers = (searchQuery, page) => async (dispatch) => {
@@ -322,5 +324,34 @@ export const searchUsers = (searchQuery, page) => async (dispatch) => {
     }
   } catch (error) {
     dispatch(isUserFail(error.message));
+  }
+};
+
+export const deleteAdminUserProfile = (id, enqueueSnackbar) => async (dispatch) => {
+  dispatch(isRequest());
+  try {
+    const token = localStorage.getItem("userToken");
+
+    if (!token) {
+      dispatch(isUserFail("Please login to continue"));
+      return;
+    }
+    const { data } = await axios.get(`/api/v1/user/admin-delete-user/${id}`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    if (data?.SuccessResponse?.success) {
+      enqueueSnackbar("user deleted successfully", { variant: "success" });
+      dispatch(isSuccess());
+    } else {
+      const errorMessage =
+        data?.ErrorResponse?.message || "Internal server Error";
+        dispatch(isUserFail(errorMessage));
+    }
+  } catch (error) {
+    const errorMessage = error?.ErrorResponse?.message || error.message;
+    await dispatch(isUserFail(errorMessage));
+    enqueueSnackbar(errorMessage, { variant: "error" });
   }
 };

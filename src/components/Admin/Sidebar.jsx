@@ -1,15 +1,16 @@
-import { Building2, Menu, Star, UserCheck, Users, X } from 'lucide-react';
+import { Building2,  Menu, Star, UserCheck, Users, X } from 'lucide-react';
 import React, { useState } from 'react'
+import { Link } from 'react-router-dom';
 
 const Sidebar = () => {
   const [activeSection, setActiveSection] = useState('users');
   const [sidebarOpen, setSidebarOpen] = useState(true);
   
   const sidebarItems = [
-    { id: 'users', label: '사용자 관리', en:'(Manage Users)',icon: Users },
-    { id: 'ratings', label: '평점 관리' ,en:'(Manage Ratings)',icon: Star },
-    { id: 'doctors', label: '의사 관리 ', en:'(Manage Doctors)',icon: UserCheck },
-    { id: 'hospitals', label: '병원 관리', en:'(Manage Hospitals)',icon: Building2 }
+    {href:"/admin/dashboard/user" ,id: 'users', label: '사용자 관리', en:'(Manage Users)',icon: Users },
+    {href:"/admin/dashboard/doctor" ,id: 'ratings', label: '평점 관리' ,en:'(Manage Ratings)',icon: Star },
+    {href:"/admin/dashboard/" ,id: 'doctors', label: '의사 관리 ', en:'(Manage Doctors)',icon: UserCheck },
+    {href:"/admin/dashboard/" ,id: 'hospitals', label: '병원 관리', en:'(Manage Hospitals)',icon: Building2 }
   ];
 
   return (
@@ -39,7 +40,8 @@ const Sidebar = () => {
             {sidebarItems.map((item) => {
               const Icon = item.icon;
               return (
-                <button
+                <Link
+                  to={`${item.href}`}
                   key={item.id}
                   onClick={() => setActiveSection(item.id)}
                   className={`w-full flex items-center ${sidebarOpen ? 'px-4' : 'justify-center'} py-3 rounded-lg transition-colors ${
@@ -53,7 +55,7 @@ const Sidebar = () => {
                      {sidebarOpen && <h2 className="ml-3">{item.label}</h2>}
                   {sidebarOpen && <h2 className="ml-3">{item.en}</h2>}
                   </div>
-                </button>
+                </Link>
               );
             })}
           </div>

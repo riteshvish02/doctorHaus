@@ -3,12 +3,14 @@ import {
   Search, 
   Edit, 
   Trash2, 
+  X,
+  AlertTriangle
 } from 'lucide-react';
 import { useSnackbar } from 'notistack';
-import Sidebar from './Sidebar';
-import { searchUsers, clearUserError, clearUserMessage, clearUsers } from '../../store/actions/useraction';
+import Sidebar from '../Sidebar';
+import { searchUsers, clearUserError, clearUserMessage,deleteAdminUserProfile, clearUsers } from '../../../store/actions/useraction';
 import { useDispatch, useSelector } from 'react-redux';
-import axios from '../../utils/Axios'
+import axios from '../../../utils/Axios'
 
 const AdminDashboardUser = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -17,7 +19,14 @@ const AdminDashboardUser = () => {
   const [localUsers, setLocalUsers] = useState([]); // Local state for users
   const [localLoading, setLocalLoading] = useState(false); // Local loading state
   const [localError, setLocalError] = useState(null); // Local error state
-  const [totalUsers, setTotalUsers] = useState(0); // For pagination info
+  const [totalUsers, setTotalUsers] = useState(0); // For total user count
+  const [totalPages, setTotalPages] = useState(0); // For total pages
+  const [usersPerPage] = useState(10); // Items per page
+  
+  // Delete confirmation modal state
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [userToDelete, setUserToDelete] = useState(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const dispatch = useDispatch();
   const { enqueueSnackbar } = useSnackbar();
@@ -42,6 +51,36 @@ const AdminDashboardUser = () => {
     return 'An unexpected error occurred';
   };
 
+  // Handle delete user - show confirmation modal
+  const handleDeleteUser = (user) => {
+    setUserToDelete(user);
+    setShowDeleteModal(true);
+  };
+
+  // Confirm delete user
+  const confirmDeleteUser = async () => {
+    if (!userToDelete) return;
+    
+    setIsDeleting(true);
+    try {
+      await dispatch(deleteAdminUserProfile(userToDelete.id || userToDelete._id, enqueueSnackbar));
+      // Refresh the user list after successful deletion
+      fetchUsers(debouncedSearchTerm);
+      setShowDeleteModal(false);
+      setUserToDelete(null);
+    } catch (error) {
+      console.error('Delete error:', error);
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  // Cancel delete
+  const cancelDelete = () => {
+    setShowDeleteModal(false);
+    setUserToDelete(null);
+  };
+
   // Debounce search term
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -53,7 +92,6 @@ const AdminDashboardUser = () => {
 
   // Fetch users function
   const fetchUsers = async (searchTerm = '') => {
-    console.log(searchTerm);
     
     setLocalLoading(true);
     setLocalError(null);
@@ -83,8 +121,14 @@ const AdminDashboardUser = () => {
 
       // Check for success response
       if (data.SuccessResponse && data.SuccessResponse.success) {
-        setLocalUsers(data.SuccessResponse.data.users || []);
-        setTotalUsers(data.SuccessResponse.data.totalPages || 0);
+        const responseData = data.SuccessResponse.data;
+        
+        setLocalUsers(responseData.users || []);
+        
+        // Fix: Set totalUsers and totalPages correctly
+        setTotalUsers(responseData.totalUsers || responseData.total || 0);
+        setTotalPages(responseData.totalPages || Math.ceil((responseData.totalUsers || responseData.total || 0) / usersPerPage));
+        
         setLocalError(null); // Clear any previous errors
       } else if (data.ErrorResponse) {
         // Handle API error response
@@ -92,12 +136,16 @@ const AdminDashboardUser = () => {
         setLocalError(errorMsg);
         enqueueSnackbar(errorMsg, { variant: 'error' });
         setLocalUsers([]);
+        setTotalUsers(0);
+        setTotalPages(0);
       } else {
         // Handle unexpected response structure
         const errorMsg = 'Unexpected response format';
         setLocalError(errorMsg);
         enqueueSnackbar(errorMsg, { variant: 'error' });
         setLocalUsers([]);
+        setTotalUsers(0);
+        setTotalPages(0);
       }
       
     } catch (err) {
@@ -106,6 +154,8 @@ const AdminDashboardUser = () => {
       setLocalError(errorMsg);
       enqueueSnackbar(errorMsg, { variant: 'error' });
       setLocalUsers([]);
+      setTotalUsers(0);
+      setTotalPages(0);
     } finally {
       setLocalLoading(false);
     }
@@ -131,55 +181,6 @@ const AdminDashboardUser = () => {
       fetchUsers(debouncedSearchTerm);
     }
   }, [currentPage]);
-
-  // Handle delete user
-  const handleDeleteUser = useCallback(async (userId) => {
-    if (window.confirm('이 사용자를 삭제하시겠습니까? (Are you sure you want to delete this user?)')) {
-      try {
-        const token = localStorage.getItem("userToken");
-        
-        if (!token) {
-          const errorMsg = "Please login to continue";
-          setLocalError(errorMsg);
-          enqueueSnackbar(errorMsg, { variant: 'error' });
-          return;
-        }
-
-        const response = await axios.delete(`/api/v1/user/delete/${userId}`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
-
-        // Check response for success/error
-        if (response.data?.SuccessResponse?.success) {
-          // Remove deleted user from local state
-          setLocalUsers(prevUsers => prevUsers.filter(user => 
-            (user.id || user._id) !== userId
-          ));
-          
-          enqueueSnackbar('사용자가 성공적으로 삭제되었습니다 (User deleted successfully)', { 
-            variant: 'success' 
-          });
-        } else if (response.data?.ErrorResponse) {
-          const errorMsg = response.data.ErrorResponse.message || 'Failed to delete user';
-          enqueueSnackbar(errorMsg, { variant: 'error' });
-        } else {
-          enqueueSnackbar('User deleted successfully', { variant: 'success' });
-          // Remove from local state anyway if no clear error
-          setLocalUsers(prevUsers => prevUsers.filter(user => 
-            (user.id || user._id) !== userId
-          ));
-        }
-        
-      } catch (err) {
-        console.error('Delete error:', err);
-        const errorMsg = getErrorMessage(err);
-        setLocalError(errorMsg);
-        enqueueSnackbar(errorMsg, { variant: 'error' });
-      }
-    }
-  }, [enqueueSnackbar]);
 
   // Handle search input change
   const handleSearchChange = (e) => {
@@ -280,7 +281,7 @@ const AdminDashboardUser = () => {
                   {displayUsers && displayUsers.length > 0 ? (
                     displayUsers.map((user, index) => (
                       <tr key={user.id || user._id || index} className="hover:bg-gray-50">
-                        <td className="py-3 px-4 text-gray-900">{(currentPage - 1) * 10 + index + 1}</td>
+                        <td className="py-3 px-4 text-gray-900">{(currentPage - 1) * usersPerPage + index + 1}</td>
                         <td className="py-3 px-4">
                           <div className="flex items-center">
                             <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
@@ -301,21 +302,8 @@ const AdminDashboardUser = () => {
                         <td className="py-3 px-4">
                           <div className="flex items-center gap-2">
                             <button 
-                              className="p-1 text-gray-600 hover:bg-gray-100 rounded transition-colors"
-                              title="수정 (Edit)"
-                              onClick={() => {
-                                // Implement edit functionality
-                                console.log('Edit user:', user.id || user._id);
-                                enqueueSnackbar('편집 기능이 곧 제공됩니다 (Edit functionality coming soon)', { 
-                                  variant: 'info' 
-                                });
-                              }}
-                            >
-                              <Edit className="w-4 h-4" />
-                            </button>
-                            <button 
-                              onClick={() => handleDeleteUser(user.id || user._id)}
-                              className="p-1 text-red-600 hover:bg-red-100 rounded transition-colors"
+                              onClick={() => handleDeleteUser(user)}
+                              className="cursor-pointer p-1 text-red-600 hover:bg-red-100 rounded transition-colors"
                               title="삭제 (Delete)"
                               disabled={displayLoading}
                             >
@@ -348,8 +336,8 @@ const AdminDashboardUser = () => {
           {displayUsers && displayUsers.length > 0 && !displayError && (
             <div className="mt-6 flex items-center justify-between">
               <p className="text-sm text-gray-600">
-                총 {totalUsers || displayUsers.length}명 중 {displayUsers.length}명 표시 중 
-                (Showing {displayUsers.length} of {totalUsers || displayUsers.length} users)
+                총 {totalUsers}명 중 {(currentPage - 1) * usersPerPage + 1}-{Math.min(currentPage * usersPerPage, totalUsers)}명 표시 중 
+                (Showing {(currentPage - 1) * usersPerPage + 1}-{Math.min(currentPage * usersPerPage, totalUsers)} of {totalUsers} users)
               </p>
               <div className="flex items-center gap-2">
                 <button 
@@ -360,9 +348,10 @@ const AdminDashboardUser = () => {
                   이전 (Previous)
                 </button>
                 <span className="px-3 py-1 bg-blue-600 text-white rounded">{currentPage}</span>
+                <span className="px-2 py-1 text-gray-600">of {totalPages}</span>
                 <button 
                   onClick={() => setCurrentPage(prev => prev + 1)}
-                  disabled={displayLoading || displayUsers.length < 10}
+                  disabled={displayLoading || currentPage >= totalPages}
                   className="px-3 py-1 border border-gray-300 rounded hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   다음 (Next)
@@ -372,6 +361,75 @@ const AdminDashboardUser = () => {
           )}
         </main>
       </div>
+
+      {/* Delete Confirmation Modal */}
+      {showDeleteModal && (
+        <div className="fixed inset-0 bg-black/50  flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center">
+                <AlertTriangle className="w-6 h-6 text-red-600 mr-2" />
+                <h3 className="text-lg font-semibold text-gray-900">
+                  사용자 삭제 확인 (Confirm Delete User)
+                </h3>
+              </div>
+              <button
+                onClick={cancelDelete}
+                className="text-gray-400 hover:text-gray-600"
+                disabled={isDeleting}
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            
+            <div className="mb-6">
+              <p className="text-gray-600 mb-2">
+                정말로 이 사용자를 삭제하시겠습니까? (Are you sure you want to delete this user?)
+              </p>
+              {userToDelete && (
+                <div className="bg-gray-50 p-3 rounded-lg">
+                  <p className="font-medium text-gray-900">
+                    {userToDelete.name || userToDelete.username || 'N/A'}
+                  </p>
+                  <p className="text-sm text-gray-600">
+                    {userToDelete.email || 'N/A'}
+                  </p>
+                </div>
+              )}
+              <p className="text-sm text-red-600 mt-2">
+                이 작업은 되돌릴 수 없습니다. (This action cannot be undone.)
+              </p>
+            </div>
+            
+            <div className="flex justify-end space-x-3">
+              <button
+                onClick={cancelDelete}
+                disabled={isDeleting}
+                className="px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                취소 (Cancel)
+              </button>
+              <button
+                onClick={confirmDeleteUser}
+                disabled={isDeleting}
+                className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
+              >
+                {isDeleting ? (
+                  <>
+                    <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    삭제 중... (Deleting...)
+                  </>
+                ) : (
+                  '삭제 (Delete)'
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -183,3 +183,123 @@ export const updateHospital =
       dispatch(isHospitalFail(error.message));
     }
   };
+
+   export const deleteHospital = (id, enqueueSnackbar) => async (dispatch) => {
+      dispatch(isRequest());
+      try {
+        const token = localStorage.getItem("userToken");
+    
+        if (!token) {
+          dispatch(isHospitalFail("Please login to continue"));
+          return;
+        }
+        const { data } = await axios.get(`/api/v1/hospitals/delete-hospital/${id}`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+        if (data?.SuccessResponse?.success) {
+          enqueueSnackbar("Hospital deleted successfully", { variant: "success" });
+        } else {
+          const errorMessage =
+            data?.ErrorResponse?.message || "Internal server Error";
+          dispatch(isHospitalFail(errorMessage));
+        }
+      } catch (error) {
+        const errorMessage = error?.ErrorResponse?.message || error.message;
+        await dispatch(isHospitalFail(errorMessage));
+        enqueueSnackbar(errorMessage, { variant: "error" });
+      }
+    };
+  
+//admin
+
+  export const AdmincreateHospital = (info, navigate, enqueueSnackbar) => async (dispatch) => {
+    dispatch(isRequest());
+    try {
+      const { data } = await axios.post("/api/v1/hospitals/add-hospital", info);
+      if (data?.SuccessResponse?.success) {
+        dispatch(isHospitalSuccess(data.SuccessResponse.data));
+        enqueueSnackbar("Hospital added successfully", { variant: "success" });
+      } else {
+        throw new Error(data?.ErrorResponse?.message || "Failed to create");
+      }
+    } catch (error) {
+      
+      dispatch(isHospitalFail(error.message));
+    }
+  };
+
+  export const  AdminupdateHospital =
+  (id,info, navigate, enqueueSnackbar) => async (dispatch) => {
+    dispatch(isRequest());
+    try {
+      const { data } = await axios.post(`/api/v1/hospitals/update-hospital/${id}`, info);
+      if (data?.SuccessResponse?.success) {
+        dispatch(isSuccess());
+        enqueueSnackbar("Hospital updated successfully", { variant: "success" });
+      } else {
+        throw new Error(data?.ErrorResponse?.message || "Failed to update");
+      }
+    } catch (error) {
+      dispatch(isHospitalFail(error.message));
+    }
+  };
+
+export const deleteAdminHospital = (id, enqueueSnackbar) => async (dispatch) => {
+    dispatch(isRequest());
+    try {
+      const token = localStorage.getItem("userToken");
+  
+      if (!token) {
+        dispatch(isHospitalFail("Please login to continue"));
+        return;
+      }
+      const { data } = await axios.get(`/api/v1/hospitals/delete/${id}`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      if (data?.SuccessResponse?.success) {
+        enqueueSnackbar("Hospital deleted successfully", { variant: "success" });
+        dispatch(isSuccess());
+      } else {
+        const errorMessage =
+          data?.ErrorResponse?.message || "Internal server Error";
+          dispatch(isHospitalFail(errorMessage));
+      }
+    } catch (error) {
+      const errorMessage = error?.ErrorResponse?.message || error.message;
+      await dispatch(isHospitalFail(errorMessage));
+      enqueueSnackbar(errorMessage, { variant: "error" });
+    }
+  };
+
+export const verifyeAdminHospital = (id, enqueueSnackbar) => async (dispatch) => {
+    dispatch(isRequest());
+    try {
+      const token = localStorage.getItem("userToken");
+  
+      if (!token) {
+        dispatch(isHospitalFail("Please login to continue"));
+        return;
+      }
+      const { data } = await axios.get(`/api/v1/hospitals/verify/${id}`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      if (data?.SuccessResponse?.success) {
+        enqueueSnackbar("successfully completed the request", { variant: "success" });
+        dispatch(isSuccess());
+      } else {
+        const errorMessage =
+          data?.ErrorResponse?.message || "Internal server Error";
+          dispatch(isHospitalFail(errorMessage));
+      }
+    } catch (error) {
+      const errorMessage = error?.ErrorResponse?.message || error.message;
+      await dispatch(isHospitalFail(errorMessage));
+      enqueueSnackbar(errorMessage, { variant: "error" });
+    }
+  };

@@ -166,7 +166,6 @@ export default function EditDoctor() {
   const specialties = methods.watch('specialties') || [];
 
   const onSubmit = (data) => {
-    console.log("Form submitted with data:", data);
     // Custom validation for hospital selection
     if (!data.hospital) {
       setError('hospital', {
@@ -175,10 +174,6 @@ export default function EditDoctor() {
       });
       return;
     }
-    
-    // Log the hospital ID being sent
-    console.log("Hospital ID being sent:", data.hospital);
-    
     dispatch(updateDoctor(doctorId, data, navigate, enqueueSnackbar));
   };
 

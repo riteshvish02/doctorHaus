@@ -39,6 +39,10 @@ export const userSlice = createSlice({
     isRequest: (state, action) => {
         state.loading = true;
     },
+    isSuccess: (state, action) => {
+        state.loading = false;
+        state.error = null;
+    },
    
     logoutUser: (state) => {
       state.user = null;
@@ -77,7 +81,8 @@ export const {
   clearUserMessage,
   clearUser,
   isUsersSuccess,
-  clearUsers
+  clearUsers,
+  isSuccess
 } = userSlice.actions;
 
 export default userSlice.reducer;
