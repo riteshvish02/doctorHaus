@@ -206,11 +206,11 @@ export default function AddDoctor() {
 
   return (
     <>
-      <div className="min-h-screen items-center  flex inset-0 bg-gradient-to-r bg-white ">
+      <div className="h-screen items-center  flex inset-0 bg-gradient-to-r bg-white ">
         <Sidebar />
         <div className="flex-1 flex flex-col">
           <header className="bg-white shadow-sm border-b px-6 py-4">
-            <div className="flex items-center justify-between">
+            <div className=" max-md:flex-col flex items-center justify-between">
               <div>
                 <h1 className="text-2xl font-bold text-gray-900">
                   의사 관리 (Doctor Management)
@@ -229,7 +229,7 @@ export default function AddDoctor() {
               </button>
             </div>
           </header>
-          <div className="max-w-2xl mx-auto">
+          <div className="w-[60%] max-md:w-full mx-auto h-[80vh]   overflow-y-scroll">
             <div className="text-center mb-8">
               <h2 className="text-xl font-bold text-gray-900 my-2">
                 Doctor Registration / 의사 등록

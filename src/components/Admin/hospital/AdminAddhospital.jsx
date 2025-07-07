@@ -128,11 +128,11 @@ export default function AdminAddHospital() {
 
   return (
     <>
-      <div className="min-h-screen flex">
+      <div className="h-screen flex">
         <Sidebar />
         <div className="flex-1 flex flex-col">
           <header className="bg-white shadow-sm border-b px-6 py-4">
-            <div className="flex items-center justify-between">
+            <div className="max-md:flex-col flex items-center justify-between">
               <div>
                 <h1 className="text-2xl font-bold text-gray-900">
                   의사 관리 (Doctor Management)
@@ -156,7 +156,7 @@ export default function AdminAddHospital() {
               scrollbarWidth: "none", // Firefox
               msOverflowStyle: "none", // IE/Edge
             }}
-            className="w-[60%] mx-auto h-[80vh]   overflow-y-scroll"
+            className="w-[60%] max-md:w-full mx-auto h-[80vh]   overflow-y-scroll"
           >
             <div className="max-w-3xl mx-auto">
               <div className="text-center mb-8">

@@ -32,6 +32,9 @@ import AdminDashboardHospital from './components/Admin/hospital/AdminDashboardHo
 import AdminEditHospitalPage from './components/Admin/hospital/AdminEditHospitalPage';
 import AdminAddHospital from './components/Admin/hospital/AdminAddhospital';
 import AdminDashboardDoctorRating from './components/Admin/doctorreview/AdminDashboardDoctorRating';
+import AdminEditdocreview from './components/Admin/doctorreview/AdminEditdocreview';
+import AdminDashboardHospitalRating from './components/Admin/hospitalreview/AdminDashboardHospitalRating';
+import AdminEdithosreview from './components/Admin/hospitalreview/AdminEdithosreview';
 const App = () => {
   return (
     <>
@@ -168,7 +171,23 @@ const App = () => {
             <AdminDashboardDoctorRating/>
           </ProtectedAdmin>
         } />
+         <Route path='/admin/dashboard/docreview/edit/:id/:reviewId' element={
+          <ProtectedAdmin>
+            <AdminEditdocreview/>
+          </ProtectedAdmin>
+        } />
 
+
+         <Route path='/admin/dashboard/hosreview' element={
+          <ProtectedAdmin>
+            <AdminDashboardHospitalRating/>
+          </ProtectedAdmin>
+        } />
+        <Route path='/admin/dashboard/hosreview/edit/:id/:reviewId' element={
+          <ProtectedAdmin>
+            <AdminEdithosreview/>
+          </ProtectedAdmin>
+        } />
       </Routes>
     </>
   );

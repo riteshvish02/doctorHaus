@@ -303,3 +303,59 @@ export const verifyeAdminHospital = (id, enqueueSnackbar) => async (dispatch) =>
       enqueueSnackbar(errorMessage, { variant: "error" });
     }
   };
+
+  export const deleteAdminHospitalReview = (id,enqueueSnackbar) => async (dispatch) => {
+  dispatch(isRequest());
+  try {
+    const token = localStorage.getItem("userToken");
+
+    if (!token) {
+      dispatch(isUserFail("Please login to continue"));
+      return;
+    }
+    const { data } = await axios.get(`/api/v1/hospital-reviews/delete/${id}`,{
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    });
+    
+
+    if (data?.SuccessResponse?.success) {
+      enqueueSnackbar("successfully completed the request", { variant: "success" });
+      dispatch(isSuccess(data.SuccessResponse.message));
+    } else {
+      throw new Error(
+        data?.ErrorResponse?.message || "something wrong happened"
+      );
+    }
+  } catch (error) {
+    dispatch(isHospitalFail(error.message));
+  }
+};
+
+export const  updateAdminDoctorReview = (info, id,navigate) => async (dispatch) => {
+  dispatch(isRequest());
+  try {
+    const token = localStorage.getItem("userToken");
+
+    if (!token) {
+      dispatch(isUserFail("Please login to continue"));
+      return;
+    }
+    const { data } = await axios.post(`/api/v1/hospital-reviews/update-review/${id}`,info,{
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    });
+
+    if (data?.SuccessResponse?.success) {
+      dispatch(isSuccess(data.SuccessResponse.message));
+    } else {
+      throw new Error(
+        data?.ErrorResponse?.message || "something wrong happened"
+      );
+    }
+  } catch (error) {
+    dispatch(isHospitalFail(error.message));
+  }
+};

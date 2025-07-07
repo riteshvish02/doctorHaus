@@ -275,7 +275,6 @@ export const deleteAdminDoctorReview = (id,navigate) => async (dispatch) => {
   
       if (!token) {
         dispatch(isUserFail("Please login to continue"));
-        navigate('/myratings')
         return;
       }
       const { data } = await axios.get(`/api/v1/doctor-reviews/delete/${id}`,{
@@ -286,8 +285,7 @@ export const deleteAdminDoctorReview = (id,navigate) => async (dispatch) => {
   
       if (data?.SuccessResponse?.success) {
         dispatch(isSuccess(data.SuccessResponse.message));
-        dispatch(fetchUserProfile())
-        navigate('/myratings')
+           enqueueSnackbar("successfully completed the request", { variant: "success" });
       } else {
         throw new Error(
           data?.ErrorResponse?.message || "something wrong happened"
@@ -295,6 +293,32 @@ export const deleteAdminDoctorReview = (id,navigate) => async (dispatch) => {
       }
     } catch (error) {
       dispatch(isDoctorFail(error.message));
-      navigate('/myratings')
+    }
+  };
+
+    export const updateAdminDoctorReview = (info, id,navigate) => async (dispatch) => {
+    dispatch(isRequest());
+    try {
+      const token = localStorage.getItem("userToken");
+  
+      if (!token) {
+        dispatch(isUserFail("Please login to continue"));
+        return;
+      }
+      const { data } = await axios.post(`/api/v1/doctor-reviews/update-review/${id}`,info,{
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      });
+  
+      if (data?.SuccessResponse?.success) {
+        dispatch(isSuccess(data.SuccessResponse.message));
+      } else {
+        throw new Error(
+          data?.ErrorResponse?.message || "something wrong happened"
+        );
+      }
+    } catch (error) {
+      dispatch(isDoctorFail(error.message));
     }
   };

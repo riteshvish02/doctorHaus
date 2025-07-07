@@ -244,7 +244,7 @@ const AdminDashboardDoctor = () => {
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Header */}
         <header className="bg-white shadow-sm border-b px-6 py-4">
-          <div className="flex items-center justify-between">
+          <div className="max-md:flex-col flex items-center justify-between">
             <div>
               <h1 className="text-2xl font-bold text-gray-900">의사 관리 (Doctor Management)</h1>
               <p className="text-gray-600">의사 계정 관리 및 모니터링 (Manage and monitor doctor accounts)</p>

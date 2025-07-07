@@ -240,11 +240,11 @@ export default function AdminEditHospitalPage() {
 
   return (
     <>
-      <div className="min-h-screen flex">
+      <div className="h-screen flex">
         <Sidebar />
         <div className="flex-1 flex flex-col">
           <header className="bg-white shadow-sm border-b px-6 py-4">
-            <div className="flex items-center justify-between">
+            <div className="max-md:flex-col flex items-center justify-between">
               <div>
                 <h1 className="text-2xl font-bold text-gray-900">
                   의사 관리 (Doctor Management)
@@ -267,7 +267,7 @@ export default function AdminEditHospitalPage() {
               scrollbarWidth: "none", // Firefox
               msOverflowStyle: "none", // IE/Edge
             }}
-            className="w-[60%] mx-auto h-[80vh]   overflow-y-scroll">
+            className="w-[60%] max-md:w-full mx-auto h-[80vh]   overflow-y-scroll">
             <div >
               <div className="text-center mb-8">
                 <div className="inline-flex p-4 bg-purple-100 rounded-full mb-4">

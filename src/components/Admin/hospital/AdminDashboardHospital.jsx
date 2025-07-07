@@ -281,7 +281,7 @@ const AdminDashboardHospital = () => {
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Header */}
         <header className="bg-white shadow-sm border-b px-6 py-4">
-          <div className="flex items-center justify-between">
+          <div className="max-md:flex-col flex items-center justify-between">
             <div>
               <h1 className="text-2xl font-bold text-gray-900">
                 병원 관리 (Hospital Management)

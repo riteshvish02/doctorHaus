@@ -19,6 +19,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import axios from '../../../utils/Axios';
 // import { Link, useNavigate } from 'react-router-dom';
 import {deleteAdminDoctorReview} from '../../../store/actions/doctoraction'
+import { useNavigate } from 'react-router-dom';
 
 const AdminDashboardDoctorRating = () => {
   // Search states
@@ -51,10 +52,7 @@ const AdminDashboardDoctorRating = () => {
   
   const dispatch = useDispatch();
   const { enqueueSnackbar } = useSnackbar();
-  const navigate = (path) => {
-    console.log('Navigate to:', path);
-    // In real app, this would be useNavigate() hook
-  };
+   const navigate = useNavigate();
   
   // Helper function to extract error message
   const getErrorMessage = (error) => {
@@ -75,7 +73,10 @@ const AdminDashboardDoctorRating = () => {
 
   // Handle edit review
   const handleEditReview = (review) => {
-    navigate(`/admin/dashboard/doctor-rating/edit/${review._id}`)
+    console.log("hccc");
+    
+    const doctorId = review.doctor._id;
+    navigate(`/admin/dashboard/docreview/edit/${doctorId}/${review._id}`)
   };
 
   // Debounce search filters
@@ -262,7 +263,7 @@ const AdminDashboardDoctorRating = () => {
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Header */}
         <header className="bg-white shadow-sm border-b px-6 py-4">
-          <div className="flex items-center justify-between">
+          <div className="max-md:flex-col flex items-center justify-between">
             <div>
               <h1 className="text-2xl font-bold text-gray-900">의사 평가 관리 (Doctor Rating Management)</h1>
               <p className="text-gray-600">의사 평가 및 리뷰 관리 (Manage doctor ratings and reviews)</p>

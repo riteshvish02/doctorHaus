@@ -15,6 +15,7 @@ import {
   Home,
   ArrowLeft,
   MessageSquare,
+  LayoutDashboard,
 } from "lucide-react";
 import gsap from "gsap";
 import { useDispatch, useSelector } from "react-redux";
@@ -219,6 +220,15 @@ const Nav = () => {
                         <Edit className="h-5 w-5 mr-2" />
                         프로필 수정
                       </Link>
+                      {user && user.role === "admin" && (
+                        <Link
+                          to="/admin/dashboard/user"
+                          className="flex items-center px-4 py-2 text-gray-700 hover:bg-gray-50 transition-colors"
+                        >
+                          <LayoutDashboard className="h-5 w-5 mr-2" />
+                          관리자 대시보드
+                        </Link>
+                      )}
                       <Link
                         to="/myratings"
                         className="flex items-center px-4 py-2 text-gray-700 hover:bg-gray-50 transition-colors"
@@ -332,12 +342,22 @@ const Nav = () => {
                     <Edit className="h-5 w-5 mr-3" />
                     프로필 수정
                   </Link>
+                  {user && user.role === "admin" && (
+                    <Link
+                      to="/admin/dashboard/user"
+                      className="flex items-center px-4 py-3 text-gray-700 hover:bg-white/10 rounded-lg transition-colors"
+                    >
+                      <LayoutDashboard className="h-5 w-5 mr-3" />
+                      관리자 대시보드
+                    </Link>
+                  )}
                   <Link
                     to="/myratings"
                     className="flex items-center px-4 py-3 text-gray-700 hover:bg-white/10 rounded-lg transition-colors"
                   >
                     <Star className="h-5 w-5 mr-3" />내 평가
                   </Link>
+
                   <Link
                     to="/add/doctor"
                     className="flex items-center px-4 py-3 text-gray-700 hover:bg-white/10 rounded-lg transition-colors"
@@ -364,7 +384,7 @@ const Nav = () => {
                     className="flex items-center px-4 py-3 text-gray-700 hover:bg-white/10 rounded-lg transition-colors"
                   >
                     <MessageSquare className="h-5 w-5 mr-2" />
-                        의료 상담
+                    의료 상담
                   </Link>
                   <button
                     onClick={handleLogout}

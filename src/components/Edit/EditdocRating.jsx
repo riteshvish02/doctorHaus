@@ -195,12 +195,10 @@ function EditdocRating() {
             waitingTime: reviewToEdit.ratings.waitingTime || 0,
             willingness: reviewToEdit.ratings.willingness || 0
           },
-          // Handle multiple potential formats for comments
           comments: reviewToEdit.comment || 
                   reviewToEdit.comments || 
                   (reviewToEdit.comments && reviewToEdit.comments.en) || 
                   '',
-          // Map hashtags correctly from the database
           tags: reviewToEdit.hashtags || reviewToEdit.tags || [],
         });
       } else {
@@ -225,9 +223,46 @@ function EditdocRating() {
   const validateForm = () => {
     const newErrors = {};
 
-    // Only validate overall rating as required
+    // Required fields validation
     if (formData.ratings.overall === 0) {
-      newErrors["ratings.overall"] = "Overall evaluation is required / 종합 평가는 필수입니다";
+      newErrors["ratings.overall"] =
+        "Overall evaluation is required / 종합 평가는 필수입니다";
+    }
+
+    if (formData.ratings.willingness === 0) {
+      newErrors["ratings.willingness"] =
+        "Willingness to revisit is required / 재방문 의사는 필수입니다";
+    }
+
+    // Optional but recommended fields validation
+    if (formData.ratings.doctorAttitude === 0) {
+      newErrors["ratings.doctorAttitude"] =
+        "Doctor's attitude rating is recommended / 의사 태도 평가를 권장합니다";
+    }
+
+    if (formData.ratings.consultationTime === 0) {
+      newErrors["ratings.consultationTime"] =
+        "Consultation time rating is recommended / 진료 시간 평가를 권장합니다";
+    }
+
+    if (formData.ratings.waitingTime === 0) {
+      newErrors["ratings.waitingTime"] =
+        "Waiting time rating is recommended / 대기 시간 평가를 권장합니다";
+    }
+
+    // Comments validation - encourage but don't require
+    if (!formData.comments.trim()) {
+      newErrors["comments"] =
+        "Additional comments help other patients / 추가 의견은 다른 환자들에게 도움이 됩니다";
+    } else if (formData.comments.trim().length < 10) {
+      newErrors["comments"] =
+        "Please provide more detailed comments (minimum 10 characters) / 더 자세한 의견을 제공해주세요 (최소 10자)";
+    }
+
+    // Tags validation - encourage at least one tag
+    if (formData.tags.length === 0) {
+      newErrors["tags"] =
+        "Please select at least one tag to help categorize your experience / 경험을 분류하는 데 도움이 되도록 최소 하나의 태그를 선택해주세요";
     }
 
     return newErrors;
@@ -239,7 +274,13 @@ function EditdocRating() {
     const newErrors = validateForm();
     setErrors(newErrors);
 
-    if (Object.keys(newErrors).length === 0) {
+    // Check if there are any critical errors (required fields)
+    const criticalErrors = Object.keys(newErrors).filter(key => 
+      key.includes('overall') || key.includes('willingness')
+    );
+
+    if (criticalErrors.length === 0) {
+      
       // Format the data according to what the backend expects
       const reviewData = {
         ratings: formData.ratings,
@@ -249,6 +290,12 @@ function EditdocRating() {
       
       console.log('Form submitted for update:', reviewData);
       dispatch(updateDoctorReview(reviewData, reviewId, navigate));
+    } else {
+      // Scroll to first error
+      const firstErrorElement = document.querySelector('.text-red-500');
+      if (firstErrorElement) {
+        firstErrorElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
     }
   };
 
@@ -317,7 +364,7 @@ function EditdocRating() {
               icon={<ThumbsUp className="w-4 h-4" />}
               description="Was the doctor's attitude respectful and kind during your visit?"
               descriptionKo="진료 중 의사의 태도는 존중하고 친절했나요?"
-              error={null}
+              error={isSubmitted ? errors["ratings.doctorAttitude"] : null}
             />
 
             <RatingBox
@@ -331,7 +378,7 @@ function EditdocRating() {
               icon={<MessageSquare className="w-4 h-4" />}
               description="Did the doctor provide enough time and clear explanations during the consultation?"
               descriptionKo="의사가 충분한 시간을 들여 명확히 설명해주었나요?"
-              error={null}
+              error={isSubmitted ? errors["ratings.consultationTime"] : null}
             />
 
             <RatingBox
@@ -345,7 +392,7 @@ function EditdocRating() {
               icon={<Clock className="w-4 h-4" />}
               description="Did the doctor start your consultation close to the reserved time?"
               descriptionKo="예약한 시간에 맞춰 진료가 시작되었나요?"
-              error={null}
+              error={isSubmitted ? errors["ratings.waitingTime"] : null}
             />
 
             <RatingBox
@@ -359,7 +406,8 @@ function EditdocRating() {
               icon={<RefreshCw className="w-4 h-4" />}
               description="Would you choose to visit this doctor again in the future?"
               descriptionKo="향후 이 의사를 다시 방문하고 싶나요?"
-              error={null}
+              error={isSubmitted ? errors["ratings.willingness"] : null}
+              required={true}
             />
 
             <div className="bg-white rounded-xl p-6 shadow-md mb-4">
@@ -387,6 +435,9 @@ function EditdocRating() {
                   />
                 ))}
               </div>
+              {isSubmitted && errors["tags"] && (
+                <p className="text-orange-500 text-xs mt-2">{errors["tags"]}</p>
+              )}
             </div>
 
             <div className="bg-white rounded-xl p-6 shadow-md">
@@ -412,6 +463,9 @@ function EditdocRating() {
                 <p className="text-xs text-gray-500 mt-1">
                   {formData.comments.length}/500 characters
                 </p>
+                {isSubmitted && errors["comments"] && (
+                  <p className="text-orange-500 text-xs mt-2">{errors["comments"]}</p>
+                )}
               </div>
             </div>
 
