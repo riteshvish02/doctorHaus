@@ -1,14 +1,14 @@
 import React, { useEffect, useState } from 'react'
 import Navbar from './Navbar';
 import { Link, useNavigate } from 'react-router-dom';
-import { Building2, MessageSquare, Search, Stethoscope } from 'lucide-react';
+import { Building2, MessageSquare, MessageSquareHeart, Search, Stethoscope } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import Nav from './Nav';
 import { useDispatch, useSelector } from 'react-redux';
 import { searchHospitals, clearHosError, clearHospitals } from '../store/actions/hospitalaction'
 import { searchDoctors, clearDoctors } from '../store/actions/doctoraction'
 import { FaStethoscope } from "react-icons/fa";
-
+import { FaRobot } from "react-icons/fa"; // AI brain icon
 const Home = () => {
     const { enqueueSnackbar } = useSnackbar();
 
@@ -135,6 +135,14 @@ const Home = () => {
     return (
         <>
             <div className="min-h-screen">
+                 <div className="fixed top-40 right-6 z-50">
+        <button
+          onClick={() => navigate("/chat")}
+          className="bg-blue-600 hover:bg-blue-700 text-white rounded-full p-4 shadow-lg animate-bounce"
+        >
+          <FaRobot className="w-6 h-6" />
+        </button>
+      </div>
                 {/* Navbar */}
                 <Nav />
             <div className=''>
@@ -235,13 +243,13 @@ const Home = () => {
             >
                 {!isDoctorSearch ? "의사 이름으로 검색하기" : "병원 이름으로 검색하기 "}
             </p>
-            <Link 
+            {/* <Link 
                 to="/chat"
                 className="mt-4 inline-flex items-center justify-center px-6 py-3 bg-blue-500 hover:bg-blue-600 text-white rounded-lg shadow-lg transition-colors duration-300"
             >
                 <MessageSquare className="h-5 w-5 mr-2" />
                 의료 상담
-            </Link>
+            </Link> */}
         </div>
     </section>
 </div>
