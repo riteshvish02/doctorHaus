@@ -261,7 +261,7 @@ const Nav = () => {
                         className="flex items-center px-4 py-2 text-gray-700 hover:bg-gray-50 transition-colors"
                       >
                         <MessageSquare className="h-5 w-5 mr-2" />
-                        의료 상담
+                        AI 증상체크
                       </Link>
                       <button
                         onClick={handleLogout}
@@ -384,7 +384,7 @@ const Nav = () => {
                     className="flex items-center px-4 py-3 text-gray-700 hover:bg-white/10 rounded-lg transition-colors"
                   >
                     <MessageSquare className="h-5 w-5 mr-2" />
-                    의료 상담
+                    AI 증상체크
                   </Link>
                   <button
                     onClick={handleLogout}
